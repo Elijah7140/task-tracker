@@ -7,7 +7,8 @@ free for this public repository. There are no self-hosted runners.
 |---|---|---|
 | [CI](../.github/workflows/workspace.yml) | Checks, browser tests and packaged smoke on `ubuntu-latest` and `windows-latest` | Every pull request and push to `main` that changes more than Markdown, or **Actions → CI → Run workflow** |
 | [Windows screenshots](../.github/workflows/windows-screenshots.yml) | Capture every browser-test screenshot on `windows-latest` for review | **Actions → Windows screenshots → Run workflow** on any branch |
-| [Release](../.github/workflows/release.yml) | Package on `windows-latest`, `ubuntu-latest` and `macos-latest`, then publish on `ubuntu-latest` | Push of a `v*` tag. **Actions → Release → Run workflow** runs a dry run that publishes nothing |
+| [Release](../.github/workflows/release.yml) | Package on `windows-latest`, `ubuntu-latest` and `macos-latest`, then publish on `ubuntu-latest` | Push of a `v*` tag, or a dispatch on a `v*` tag with `publish` set. **Actions → Release → Run workflow** without `publish` runs a dry run that publishes nothing |
+| [Nightly release](../.github/workflows/nightly.yml) | Tag `main` with the next patch version and dispatch Release on `ubuntu-latest` | 03:00 UTC daily when `main` changed and CI passed, or **Actions → Nightly release → Run workflow** |
 | Local gate (`scripts/ci-local.*`) | Developer machine | Optional, before pushing |
 
 ## CI
@@ -157,7 +158,10 @@ Windows images out of commits.
 
 The repository is public, so anyone can open a pull request. Workflows use
 `pull_request`, never `pull_request_target`, so fork pull requests run without
-secrets and with a read-only token. Both workflows default to
+secrets and with a read-only token. All workflows default to
 `contents: read` and check out without persisting credentials. Only the Release
-publish job has `contents: write`. Its publish step, the only step given the
-token, runs only for a pushed tag, which needs write access to the repository. No workflow uses repository secrets.
+publish job and the Nightly release tag job have `contents: write`. The publish
+step, the only Release step given the token, runs only for a pushed tag or a
+dispatch on a tag with `publish` set, both of which need write access to the
+repository. The nightly job also has `actions: write` to dispatch Release, and
+only tags a commit whose CI passed. No workflow uses repository secrets.

@@ -178,6 +178,20 @@ The macOS build is Apple silicon only and has no auto-update (see
 fails for a transient reason, re-run the failed jobs and the publish job resumes
 the draft. A fix that needs a new commit needs a new version tag.
 
+### Nightly releases
+
+The [nightly workflow](.github/workflows/nightly.yml) runs at 03:00 UTC. When
+`main` has changed beyond Markdown since the newest stable tag and the CI run on
+its newest non-Markdown commit passed, it tags `main` with the next patch version
+(`v0.6.0` becomes `v0.6.1`) and dispatches the release workflow on that tag with
+`publish` set. Otherwise it skips the night and says why in its log. A tag pushed
+with the workflow token starts no workflow, hence the dispatch.
+
+Nightly releases are stable, so installed builds offer them. Cut a minor or major
+release by hand as above; the next nightly continues from its patch number. Run
+one now with `gh workflow run nightly.yml`. If a nightly release fails, re-run its
+failed jobs; the next night otherwise moves on to the following patch number.
+
 ## Verify a release
 
 Build on native Windows x64, Linux x64, and macOS arm64 using the same version

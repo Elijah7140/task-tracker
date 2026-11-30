@@ -1305,7 +1305,8 @@ Its exact packaging and update decisions are recorded in `legacy-final:docs/PLAN
   the release version to each packager. Upload all verified artifacts before publishing the
   GitHub Release. A retry resumes an incomplete draft by matching uploaded assets by name and
   checksum, refuses a conflicting draft and never deletes a release. A published release stays intact.
-  Prereleases are excluded from stable update checks. PR and push CI build and smoke-test
+  Prereleases are excluded from stable update checks. A nightly workflow releases main as the
+  next patch version when it changed and CI passed (decision 31, §12). PR and push CI build and smoke-test
   Windows and Linux packages as verification. CI must never publish on a PR.
 - **Build hosting.** All CI and release jobs run on GitHub-hosted runners (decision 10, §12).
   A `v*` tag packages Windows x64 on `windows-latest`, Linux x64 on `ubuntu-latest` and macOS
@@ -2277,6 +2278,10 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
 30. **Compact cards (30 Nov 2026).** Cards no longer stretch to their row's height. The
     tallest card still sets the row, and shorter cards keep their own height at the top of the
     row (§7.17).
+31. **Nightly releases (30 Nov 2026).** Every night at 03:00 UTC, main is released as the
+    next patch version of the newest stable tag when it has changed beyond Markdown since
+    that tag and CI passed on its newest checked commit. Otherwise the night is skipped.
+    Nightly releases are stable, so installed builds offer them (§7.13).
 
 ## Appendix A. Historical review log
 
