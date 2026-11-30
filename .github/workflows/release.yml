@@ -7,13 +7,20 @@ on:
     tags: ["v*"]
   # A dry run does everything a release does except publish: it packages and
   # smoke-tests every platform and verifies the assembled files. Run it before
-  # tagging, because nothing else builds the macOS package.
+  # tagging, because nothing else builds the macOS package. The nightly release
+  # dispatches this workflow on the tag it created with publish set, because a tag
+  # pushed with the workflow token starts no run of its own.
   workflow_dispatch:
     inputs:
       version:
-        description: Version to rehearse, such as v0.2.0. Nothing is published.
+        description: Version to rehearse, such as v0.2.0. Nothing is published unless publish is set.
         required: true
         type: string
+      publish:
+        description: Publish the release. Only takes effect when run on the tag named by version.
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -106,8 +113,10 @@ jobs:
           path: release-bundles/mac-arm64
       - name: Verify the release assembly
         run: node apps/desktop/scripts/publish-release.ts "$RELEASE_TAG" release-bundles
+      # A pushed tag publishes. So does a dispatch on that same tag with publish set,
+      # which is how the nightly release runs.
       - name: Upload and publish the verified draft
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || (inputs.publish && github.ref_type == 'tag' && github.ref_name == inputs.version)
         env:
           GH_TOKEN: ${{ github.token }}
         run: node apps/desktop/scripts/publish-release.ts "$RELEASE_TAG" release-bundles --publish
