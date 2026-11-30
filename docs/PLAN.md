@@ -1672,9 +1672,10 @@ below were made while building it and are listed for review.
   2560-wide screen at half width, 4 becomes 2. The grid measures again when the window resizes
   or moves to another screen. With the option off, the grid always shows Cards per row. Either
   way a column is never narrower than 220 px, so a narrow pane uses fewer columns.
-- **Height** (owner, 25 Nov 2026). A grid row is exactly as tall as its tallest card's content,
-  and the other cards in the row stretch to that height. There is no minimum, so small cards
-  make short rows; taller content makes its row taller and the pane scrolls.
+- **Height** (owner, 25 Nov 2026; revised 30 Nov 2026). A grid row is exactly as tall as its
+  tallest card's content. Every other card in the row keeps its own content height and sits at
+  the top of the row, so cards with less on them stay compact. There is no minimum, so small
+  cards make short rows; taller content makes its row taller and the pane scrolls.
 - **Add-item line position** (owner, 25 Nov 2026). A global setting, **Top** (default) or
   **Bottom**, places every card's "Add a ToDo…" line above its outline, under the notes, or
   below the outline, and the level's add bar above or below the priority sections. At the top the line
@@ -2268,6 +2269,9 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
     under one heading per project, then priority (none first), then Card order. Projects list in
     a position set in Project Settings, used by the sidebar, Home and the tray, or by name when
     App Settings › Project order is Alphabetical (§6.5, §7.17, §7.18).
+30. **Compact cards (30 Nov 2026).** Cards no longer stretch to their row's height. The
+    tallest card still sets the row, and shorter cards keep their own height at the top of the
+    row (§7.17).
 
 ## Appendix A. Historical review log
 

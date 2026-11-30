@@ -290,7 +290,7 @@ describe("Workspace priority card grid", () => {
     expect(page.getByTestId("item-card-header").elements()).toHaveLength(2);
   });
 
-  it("Sizes each row to its tallest card's content with no minimum height", async () => {
+  it("Sizes each row to its tallest card and keeps shorter cards at their own height", async () => {
     await openProject({
       name: "Heights",
       items: [
@@ -311,7 +311,9 @@ describe("Workspace priority card grid", () => {
     const height = (name: string) => surface(name).element().getBoundingClientRect().height;
     const pane = page.getByRole("main").element().clientHeight;
 
-    expect(Math.abs(height("Short card") - height("Tall card"))).toBeLessThanOrEqual(1);
+    const top = (name: string) => surface(name).element().getBoundingClientRect().top;
+    expect(height("Short card")).toBeLessThan(height("Tall card") - 60);
+    expect(Math.abs(top("Short card") - top("Tall card"))).toBeLessThanOrEqual(1);
     expect(Math.abs(height("Small high") - height("Other small high"))).toBeLessThanOrEqual(1);
     expect(height("Small high")).toBeLessThan(height("Tall card") - 60);
     expect(height("Small high")).toBeLessThan(pane / 4);

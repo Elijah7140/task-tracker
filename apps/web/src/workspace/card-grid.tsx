@@ -47,7 +47,7 @@ function cardScreen(windowScreen: WindowScreen | null, gridWidth: number): CardS
  * Lays cards out in equal-width columns (§7.17). With `scaleToWindow`, `preferredColumns` is
  * the count at full-screen width and narrower windows show fewer cards of about that width;
  * otherwise the grid shows `preferredColumns`. Columns never shrink below 220 px. Each row is
- * as tall as its tallest card's content, and the other cards in the row stretch to match.
+ * as tall as its tallest card's content; shorter cards keep their own height at the row's top.
  */
 export function CardGrid({
   preferredColumns,
@@ -68,7 +68,7 @@ export function CardGrid({
       aria-labelledby={labelledBy}
       data-testid="card-grid"
       data-columns={columns}
-      className="grid list-none items-stretch p-0"
+      className="grid list-none items-start p-0"
       style={{
         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
         gap: `${CARD_GRID_SPACING}px`,
