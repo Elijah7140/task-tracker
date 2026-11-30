@@ -1,6 +1,6 @@
 import { allSiblings, findItemNode, type ItemNode, type ItemSiblings } from "./item-outline.js";
+import type { CardComparator } from "./card-order.js";
 import type { PriorityGroup } from "./priority-groups.js";
-import { cardStatusId, type StatusRank } from "./status-rank.js";
 import type { ItemDropPosition } from "./use-item-drag.js";
 
 /**
@@ -37,15 +37,18 @@ function otherTopLevel(nodes: ItemSiblings, sourceId: string): ReadonlyArray<Ite
     .toSorted((left, right) => left.item.sortOrder - right.item.sortOrder);
 }
 
-/** The range of slots among a section's cards that keeps a card of `rank` in status order. */
-function statusRun(cards: ReadonlyArray<ItemNode>, statusRank: StatusRank, rank: number) {
-  const rankAt = (index: number) => statusRank(cardStatusId(cards[index]!));
+/**
+ * The range of slots among a section's sorted cards that keeps `source` in card order: after
+ * every card that sorts before it and before every card that sorts after it.
+ */
+function tieRun(cards: ReadonlyArray<ItemNode>, compareCards: CardComparator, source: ItemNode) {
+  const orderAt = (index: number) => compareCards(cards[index]!, source);
   let lower = 0;
-  while (lower < cards.length && rankAt(lower) < rank) {
+  while (lower < cards.length && orderAt(lower) < 0) {
     lower += 1;
   }
   let upper = lower;
-  while (upper < cards.length && rankAt(upper) === rank) {
+  while (upper < cards.length && orderAt(upper) === 0) {
     upper += 1;
   }
   return { lower, upper };
@@ -58,9 +61,9 @@ interface CardAnchor {
 }
 
 /**
- * The card a move lands beside for a slot among a section's other cards. It prefers a card with
- * the moved card's status, so the saved sibling order puts the card exactly in that slot of its
- * status run; with no such card, any neighbour keeps the status order.
+ * The card a move lands beside for a slot among a section's other cards. It prefers a card that
+ * ties with the moved card in card order, so the saved sibling order puts the card exactly in
+ * that slot of its run; with no such card, any neighbour keeps the card order.
  */
 function anchorAt(
   cards: ReadonlyArray<ItemNode>,
@@ -83,8 +86,8 @@ function anchorAt(
 
 /**
  * Places `source` at the slot of `group` nearest `desiredIndex` among the section's other cards
- * that keeps it among the cards with its status: after every card with an earlier status and
- * before every card with a later one (§7.17). When that is the desired slot itself, the move
+ * that keeps it in card order (§7.17): after every card that sorts before it, such as an earlier
+ * due date, and before every card that sorts after it. When that is the desired slot itself, the move
  * keeps the `requested` card and side, such as the card under the pointer. Returns `null` when
  * the section has no other card to land beside.
  */
@@ -96,7 +99,7 @@ function placeInGroup(
   requested?: CardAnchor,
 ): CardPlacement | null {
   const cards = group.cards.filter((card) => card.item.id !== source.item.id);
-  const run = statusRun(cards, group.statusRank, group.statusRank(cardStatusId(source)));
+  const run = tieRun(cards, group.compareCards, source);
   const slot = Math.min(run.upper, Math.max(run.lower, desiredIndex));
   const anchor =
     slot === desiredIndex && requested !== undefined ? requested : anchorAt(cards, run, slot);
@@ -129,8 +132,9 @@ function movableSource(nodes: ItemSiblings, sourceId: string) {
 
 /**
  * Places a dragged item before or after an open card, in that card's priority section. Cards
- * sort by status inside a section, so a drop beside a card with another status lands at the
- * nearest slot among the cards with the item's own status; the status never changes. Returns
+ * sort by the chosen Card order inside a section, so a drop beside a card that sorts elsewhere
+ * lands at the nearest slot among the cards the item ties with; due date and status never
+ * change. Returns
  * `null` for drops onto self, outside the open card grid, from a finished item, or for
  * `"into"` drops (which make a sub-item and are handled by `DropItem`).
  */
@@ -154,7 +158,7 @@ export function mapCardDrop(
 
 /**
  * Places a dragged item at the end of a section (a drop on its header): after the section's last
- * card with the item's status, or where that status sorts when the section has none.
+ * card it ties with, or where it sorts when the section has none.
  */
 export function mapCardDropToGroupEnd(
   nodes: ItemSiblings,
@@ -173,10 +177,10 @@ function assignableGroups(groups: ReadonlyArray<PriorityGroup>, cardId: string) 
 }
 
 /**
- * Moves an open card one place in reading order among the cards with its status (§7.17).
- * Inside a section it swaps with its neighbour when that card has the same status. Otherwise
- * it enters the neighbouring section: at the end of the section above, or at the start of the
- * section below, within that section's cards of its status. Archived sections other than the
+ * Moves an open card one place in reading order among the cards it ties with in card order
+ * (§7.17). Inside a section it swaps with its neighbour when the two tie. Otherwise it enters
+ * the neighbouring section: at the end of the section above, or at the start of the section
+ * below, within that section's cards it ties with. Archived sections other than the
  * card's own are skipped, since an archived level cannot be assigned. Returns `null` at either
  * end of the grid.
  */
@@ -197,10 +201,8 @@ export function stepCard(
   }
   const cardIndex = group.cards.findIndex((card) => card.item.id === cardId);
   const neighbour = group.cards[cardIndex + offset];
-  const sameStatus =
-    neighbour !== undefined &&
-    group.statusRank(cardStatusId(neighbour)) === group.statusRank(cardStatusId(source));
-  if (sameStatus) {
+  const ties = neighbour !== undefined && group.compareCards(neighbour, source) === 0;
+  if (ties) {
     return mapCardDrop(nodes, groups, cardId, neighbour.item.id, offset > 0 ? "after" : "before");
   }
   const next = order[groupIndex + offset];

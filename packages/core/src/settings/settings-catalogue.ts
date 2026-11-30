@@ -11,6 +11,8 @@ import { wholeNumberCodec } from "./whole-number-codec.js";
 import {
   ADD_LINE_POSITIONS,
   type AddLinePosition,
+  CARD_SORT_ORDERS,
+  type CardSortOrder,
   DETAILS_PANEL_POSITIONS,
   type DetailsPanelPosition,
 } from "./workspace-layout-choices.js";
@@ -75,6 +77,16 @@ export const SettingsCatalogue = {
     "Top",
     false,
     choiceCodec(ADD_LINE_POSITIONS),
+  ),
+  /**
+   * How cards sort inside a priority section of the card grid: by due date, then status,
+   * unless the user picks another order (§7.17). Global only.
+   */
+  cardSortOrder: new SettingDefinition<CardSortOrder>(
+    "cardSortOrder",
+    "DueDateThenStatus",
+    false,
+    choiceCodec(CARD_SORT_ORDERS),
   ),
   /**
    * Whether a drilled-in item's details sit beside or above its child cards (§7.19).

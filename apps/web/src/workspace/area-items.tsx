@@ -211,6 +211,7 @@ function LevelTree({
       cardColumns={snapshot.settings.workspaceCardColumns.value}
       scaleCardColumns={layout.scaleCardColumnsToWindow}
       addLinePosition={layout.addLinePosition}
+      cardSortOrder={layout.cardSortOrder}
       lookups={lookupsFor(snapshot, props.timeZone)}
       actions={actions}
       hasFolders={props.hasFolders}
@@ -399,6 +400,7 @@ export function AreaItems(props: AreaItemsProps) {
   const items = loaded ? area.value.items : EMPTY_SIBLINGS;
   const priorityLevels = loaded ? area.value.priorityLevels : [];
   const statuses = loaded ? area.value.statuses : [];
+  const { cardSortOrder } = useWorkspaceLayout();
   const focus = useAreaFocus(items, loaded, focusQuickAddOnLoad);
   const [deletedBatch, setDeletedBatch] = useState<DeletedItemNotice | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
@@ -408,6 +410,7 @@ export function AreaItems(props: AreaItemsProps) {
     items,
     priorityLevels,
     statuses,
+    cardSortOrder,
     onFocusItem: focus.onFocusItem,
     onDeleted: setDeletedBatch,
     onMoveError: setMoveError,

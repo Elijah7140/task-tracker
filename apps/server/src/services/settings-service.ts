@@ -7,6 +7,7 @@ import {
   SettingsResolver,
   validateThresholds,
   type AddLinePosition,
+  type CardSortOrder,
   type DetailsPanelPosition,
   type DurationTicks,
   type ReconciliationApproval,
@@ -45,13 +46,17 @@ const {
   scaleCardColumnsToWindow,
   addLinePosition,
   detailsPanelPosition,
+  cardSortOrder,
 } = SettingsCatalogue;
 
-/** How cards scale with the window and where add lines and item details sit (§7.17, §7.19). */
+/**
+ * How cards scale and sort, and where add lines and item details sit (§7.17, §7.19).
+ */
 export interface WorkspaceLayoutInput {
   readonly scaleCardColumnsToWindow: boolean;
   readonly addLinePosition: AddLinePosition;
   readonly detailsPanelPosition: DetailsPanelPosition;
+  readonly cardSortOrder: CardSortOrder;
 }
 
 /** Whether Add ToDo and Add Ticket open the detailed add view (§7.19). */
@@ -151,6 +156,7 @@ function readWorkspaceLayout(global: ReadonlyMap<string, string>): WorkspaceLayo
       detailsPanelPosition,
       global.get(detailsPanelPosition.key),
     ),
+    cardSortOrder: parseOrDefault(cardSortOrder, global.get(cardSortOrder.key)),
   };
 }
 
@@ -163,6 +169,7 @@ function proposeWorkspaceLayout(
   proposeGlobal(proposed, current, scaleCardColumnsToWindow, layout.scaleCardColumnsToWindow);
   proposeGlobal(proposed, current, addLinePosition, layout.addLinePosition);
   proposeGlobal(proposed, current, detailsPanelPosition, layout.detailsPanelPosition);
+  proposeGlobal(proposed, current, cardSortOrder, layout.cardSortOrder);
 }
 
 function reminderOverrideEntries(reminders: ReminderOverridesInput): [string, string | null][] {

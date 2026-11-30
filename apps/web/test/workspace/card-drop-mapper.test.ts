@@ -7,7 +7,7 @@ import {
 } from "../../src/workspace/card-drop-mapper.js";
 import type { ItemNode, ItemSiblings } from "../../src/workspace/item-outline.js";
 import { buildPriorityGroups } from "../../src/workspace/priority-groups.js";
-import { statusRankOf } from "../../src/workspace/status-rank.js";
+import { cardOrderOf } from "../../src/workspace/card-order.js";
 
 const HIGH_ID = "0190A1B2-0000-7000-8000-000000000102";
 
@@ -20,6 +20,7 @@ function makeNode(
     parentItemId?: string | null;
     isFinished?: boolean;
     statusId?: string | null;
+    dueDate?: string | null;
     children?: ReadonlyArray<ItemNode>;
   } = {},
 ): ItemNode {
@@ -36,7 +37,7 @@ function makeNode(
       priorityLevelId: options.priorityLevelId ?? null,
       statusId: options.statusId ?? null,
       reopenStatusId: null,
-      dueDate: null,
+      dueDate: options.dueDate ?? null,
       dueTime: null,
       completedAtUtc: options.isFinished ? "2026-11-18T12:00:00Z" : null,
       sortOrder,
@@ -76,7 +77,7 @@ function fixture() {
       sortOrder: 0,
     },
   ];
-  const groups = buildPriorityGroups(nodes.open, levels, statusRankOf([]));
+  const groups = buildPriorityGroups(nodes.open, levels, cardOrderOf([]));
   return { nodes, groups };
 }
 
@@ -178,7 +179,7 @@ describe("card-drop-mapper", () => {
       { ...level, id: archivedId, label: "Legacy", isArchived: true, sortOrder: 0 },
       { ...level, id: HIGH_ID, label: "High", isArchived: false, sortOrder: 1 },
     ];
-    const groups = buildPriorityGroups(nodes.open, levels, statusRankOf([]));
+    const groups = buildPriorityGroups(nodes.open, levels, cardOrderOf([]));
 
     const fromPlain = stepCard(nodes, groups, "PLAIN", 1);
     const fromLegacy = stepCard(nodes, groups, "LEGACY", 1);
@@ -239,7 +240,7 @@ function statusFixture() {
     ],
     finished: [],
   };
-  const groups = buildPriorityGroups(nodes.open, [HIGH_LEVEL], statusRankOf(STATUSES));
+  const groups = buildPriorityGroups(nodes.open, [HIGH_LEVEL], cardOrderOf(STATUSES));
   return { nodes, groups };
 }
 
@@ -316,5 +317,36 @@ describe("card-drop-mapper with statuses", () => {
       targetId: "IP-A",
       position: "before",
     });
+  });
+});
+
+describe("card-drop-mapper with due dates", () => {
+  /** Sibling order: Undated (0), Due today (1), Due next week (2); sorted Today, Next week, Undated. */
+  function dueFixture(sortOrder?: Parameters<typeof cardOrderOf>[1]) {
+    const nodes: ItemSiblings = {
+      open: [
+        makeNode("UNDATED", "Undated", 0),
+        makeNode("TODAY", "Due today", 1, { dueDate: "2026-11-30" }),
+        makeNode("WEEK", "Due next week", 2, { dueDate: "2026-12-07" }),
+      ],
+      finished: [],
+    };
+    return { nodes, groups: buildPriorityGroups(nodes.open, [], cardOrderOf([], sortOrder)) };
+  }
+
+  it("Keeps an undated card after every dated card when dropped before one", () => {
+    const { nodes, groups } = dueFixture();
+
+    const placement = mapCardDrop(nodes, groups, "UNDATED", "TODAY", "before");
+
+    expect(placement).toMatchObject({ targetId: "WEEK", position: "after" });
+  });
+
+  it("Drops anywhere when cards keep their manual order", () => {
+    const { nodes, groups } = dueFixture("Manual");
+
+    const placement = mapCardDrop(nodes, groups, "WEEK", "UNDATED", "before");
+
+    expect(placement).toMatchObject({ targetId: "UNDATED", position: "before", index: 0 });
   });
 });

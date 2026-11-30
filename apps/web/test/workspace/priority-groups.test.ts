@@ -2,9 +2,9 @@ import type { PriorityLevelProjection } from "@task-tracker/contracts";
 import { describe, expect, it } from "vitest";
 import type { ItemNode } from "../../src/workspace/item-outline.js";
 import { buildPriorityGroups, NO_PRIORITY_TITLE } from "../../src/workspace/priority-groups.js";
-import { statusRankOf } from "../../src/workspace/status-rank.js";
+import { cardOrderOf } from "../../src/workspace/card-order.js";
 
-const unranked = statusRankOf([]);
+const unranked = cardOrderOf([]);
 
 type Priority = typeof PriorityLevelProjection.Type;
 
@@ -35,6 +35,7 @@ function itemNode(
     priorityLevelId?: string | null;
     sortOrder?: number;
     statusId?: string | null;
+    dueDate?: string | null;
     children?: ReadonlyArray<ItemNode>;
   } = {},
 ): ItemNode {
@@ -51,7 +52,7 @@ function itemNode(
       priorityLevelId: options.priorityLevelId ?? null,
       statusId: options.statusId ?? null,
       reopenStatusId: null,
-      dueDate: null,
+      dueDate: options.dueDate ?? null,
       dueTime: null,
       completedAtUtc: null,
       sortOrder: options.sortOrder ?? 0,
@@ -155,7 +156,7 @@ describe("buildPriorityGroups", () => {
       itemNode("6", "Unknown status", { sortOrder: 5, statusId: "GONE" }),
     ];
 
-    const [group] = buildPriorityGroups(open, [], statusRankOf(statuses));
+    const [group] = buildPriorityGroups(open, [], cardOrderOf(statuses));
 
     expect(group!.cards.map((card) => card.item.title)).toEqual([
       "First in progress",
@@ -164,6 +165,30 @@ describe("buildPriorityGroups", () => {
       "Testing",
       "Bare",
       "Unknown status",
+    ]);
+  });
+
+  it("Puts dated cards first, soonest first, ahead of an earlier status", () => {
+    const statuses = [{ id: "IP", name: "In progress", sortOrder: 0 }].map((status) => ({
+      ...status,
+      kind: "Open" as const,
+      isArchived: false,
+      isInProgress: false,
+    }));
+    const open = [
+      itemNode("1", "In progress, undated", { sortOrder: 0, statusId: "IP" }),
+      itemNode("2", "Next week", { sortOrder: 1, dueDate: "2026-12-07" }),
+      itemNode("3", "Today", { sortOrder: 2, dueDate: "2026-11-30" }),
+      itemNode("4", "Undated", { sortOrder: 3 }),
+    ];
+
+    const [group] = buildPriorityGroups(open, [], cardOrderOf(statuses));
+
+    expect(group!.cards.map((card) => card.item.title)).toEqual([
+      "Today",
+      "Next week",
+      "In progress, undated",
+      "Undated",
     ]);
   });
 });

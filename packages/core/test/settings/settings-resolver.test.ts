@@ -74,24 +74,29 @@ it("Card columns default to four and ignore project overrides", () => {
   expect(SettingsCatalogue.workspaceCardColumns.projectOverridable).toBe(false);
 });
 
-it("Workspace layout settings default to scaling, a top add line and side details", () => {
-  const { scaleCardColumnsToWindow, addLinePosition, detailsPanelPosition } = SettingsCatalogue;
+it("Workspace layout settings default to scaling, a top add line, side details and date order", () => {
+  const { scaleCardColumnsToWindow, addLinePosition, detailsPanelPosition, cardSortOrder } =
+    SettingsCatalogue;
   const global = new Map([
     [addLinePosition.key, "Bottom"],
     [detailsPanelPosition.key, "Top"],
+    [cardSortOrder.key, "Status"],
   ]);
 
   const scale = SettingsResolver.resolveValue(scaleCardColumnsToWindow, empty, empty);
   const addLine = SettingsResolver.resolveValue(addLinePosition, global, empty);
   const details = SettingsResolver.resolveValue(detailsPanelPosition, global, empty);
+  const order = SettingsResolver.resolveValue(cardSortOrder, global, empty);
 
   expect(scale).toEqual({ value: true, source: "Global" });
   expect(addLine).toEqual({ value: "Bottom", source: "Global" });
   expect(details).toEqual({ value: "Top", source: "Global" });
+  expect(order).toEqual({ value: "Status", source: "Global" });
   expect(addLinePosition.defaultValue).toBe("Top");
   expect(detailsPanelPosition.defaultValue).toBe("Side");
+  expect(cardSortOrder.defaultValue).toBe("DueDateThenStatus");
   expect(
-    [scaleCardColumnsToWindow, addLinePosition, detailsPanelPosition].some(
+    [scaleCardColumnsToWindow, addLinePosition, detailsPanelPosition, cardSortOrder].some(
       (definition) => definition.projectOverridable,
     ),
   ).toBe(false);
