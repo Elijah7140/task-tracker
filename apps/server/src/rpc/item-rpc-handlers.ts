@@ -128,6 +128,8 @@ export const itemRpcHandlers = (timeZone: string) =>
             mapOperationError,
           ),
         PushBackOneDay: ({ itemId }) => items.pushBackOneDay(itemId).pipe(mapOperationError),
+        SetDueDate: ({ itemId, dueDate }) =>
+          items.setDueDate(itemId, Temporal.PlainDate.from(dueDate)).pipe(mapOperationError),
         SkipRepeat: ({ itemId }) => items.skipRepeat(itemId).pipe(mapOperationError),
         StopRepeating: ({ itemId }) => items.stopRepeating(itemId).pipe(mapOperationError),
         LoadItemLinks: ({ itemId }) =>

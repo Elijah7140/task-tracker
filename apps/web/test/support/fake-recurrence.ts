@@ -220,6 +220,19 @@ export class FakeRecurrence {
     return Effect.void;
   }
 
+  /** Set due date from a row menu: moves only this open item's due date to `dueDate`. */
+  setDueDate(itemId: string, dueDate: string): Effect.Effect<void, NotFound | RuleViolation> {
+    const located = this.find(itemId);
+    if (located === undefined) {
+      return Effect.fail(missingItem());
+    }
+    if (located.node.item.completedAtUtc !== null) {
+      return Effect.fail(new RuleViolation({ message: "Completed items cannot be rescheduled." }));
+    }
+    this.update(itemId, (row) => ({ ...row, dueDate }));
+    return Effect.void;
+  }
+
   /** Removes the rule and series from one occurrence. */
   stop(itemId: string): Effect.Effect<void, NotFound> {
     if (this.find(itemId) === undefined) {

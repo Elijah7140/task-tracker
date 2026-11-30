@@ -153,6 +153,7 @@ const UNOFFERED = {
   skipRepeat: nothing,
   stopRepeating: nothing,
   pushBack: nothing,
+  setDueDate: nothing,
   deleteItem: nothing,
   restoreBatch: nothing,
   indentItem: nothing,

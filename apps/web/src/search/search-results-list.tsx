@@ -12,6 +12,7 @@ import {
   type PushBackState,
 } from "../workspace/push-back-availability.js";
 import { PushBackMenuItem } from "../workspace/push-back-menu-item.js";
+import { SetDueDateMenu } from "../workspace/set-due-date-menu.js";
 
 type Result = typeof ItemSearchResult.Type;
 
@@ -34,6 +35,8 @@ export interface SearchResultsListProps {
   readonly onOpen: (itemId: string) => void;
   /** Pushes back a result's item from its row menu or Ctrl+Shift+P (§7.14). */
   readonly onPushBack: (result: Result) => void;
+  /** Moves a result's due date to a Friday chosen from its row menu. */
+  readonly onSetDueDate: (result: Result, dueDate: string) => void;
 }
 
 function dueText({ dueDate, dueTime }: Result): string {
@@ -89,6 +92,7 @@ interface ResultRowProps {
   readonly result: Result;
   readonly onOpen: (itemId: string) => void;
   readonly onPushBack: (result: Result) => void;
+  readonly onSetDueDate: (result: Result, dueDate: string) => void;
 }
 
 /**
@@ -140,7 +144,7 @@ function ResultButton({
 
 /** One result: activation opens the item, and right-click opens its row menu. */
 function ResultRow(props: ResultRowProps) {
-  const { result, onPushBack } = props;
+  const { result, onPushBack, onSetDueDate } = props;
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger
@@ -150,6 +154,11 @@ function ResultRow(props: ResultRowProps) {
       />
       <ContextMenuContent testId="search-result-menu">
         <PushBackMenuItem state={pushBackState(result)} onPushBack={() => onPushBack(result)} />
+        <SetDueDateMenu
+          dueDate={result.dueDate}
+          isCompleted={result.isCompleted}
+          onSelect={(dueDate) => onSetDueDate(result, dueDate)}
+        />
       </ContextMenuContent>
     </ContextMenu.Root>
   );
@@ -174,7 +183,7 @@ function ResultsHeader() {
 
 /**
  * One page of results. Clicking a row, or Enter or Space on it, opens the item
- * (§7.2). Its row menu offers Push back one day (§7.14).
+ * (§7.2). Its row menu offers Push back one day (§7.14) and Set due date.
  */
 export function SearchResultsList({
   page,
@@ -182,6 +191,7 @@ export function SearchResultsList({
   limit,
   onOpen,
   onPushBack,
+  onSetDueDate,
 }: SearchResultsListProps) {
   if (page.items.length === 0) {
     return showEmpty ? <NoMatches /> : null;
@@ -194,7 +204,13 @@ export function SearchResultsList({
         className="flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface"
       >
         {page.items.map((result) => (
-          <ResultRow key={result.itemId} result={result} onOpen={onOpen} onPushBack={onPushBack} />
+          <ResultRow
+            key={result.itemId}
+            result={result}
+            onOpen={onOpen}
+            onPushBack={onPushBack}
+            onSetDueDate={onSetDueDate}
+          />
         ))}
       </div>
       {page.hasMore ? (

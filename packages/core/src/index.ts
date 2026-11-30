@@ -64,6 +64,11 @@ export {
   pushBackUnavailableReason,
   type PushBackEligibility,
 } from "./items/push-back-one-day.js";
+export {
+  SET_DUE_DATE_COMPLETED,
+  SET_DUE_DATE_UNSUPPORTED,
+  setDueDate,
+} from "./items/set-due-date.js";
 export type { ReconciliationPreview } from "./completion/reconciliation-preview.js";
 export {
   archiveChoice,

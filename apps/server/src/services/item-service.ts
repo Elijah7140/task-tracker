@@ -36,6 +36,7 @@ import { itemAddOperation } from "./item-add-operation.js";
 import { itemCompletionOperations } from "./item-completion-operations.js";
 import { activePriorityCheck, itemCustomValues } from "./item-custom-values.js";
 import { itemPushBackOperation } from "./item-push-back-operation.js";
+import { itemSetDueDateOperation } from "./item-set-due-date-operation.js";
 import { itemRecurrenceOperations } from "./item-recurrence-operations.js";
 import { itemStructureOperations } from "./item-structure-operations.js";
 import { newId } from "./new-id.js";
@@ -66,6 +67,7 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
   const completion = itemCompletionOperations(sql, timeZone);
   const recurrence = itemRecurrenceOperations(sql, undo, timeZone);
   const pushBack = itemPushBackOperation(sql, undo);
+  const dueDate = itemSetDueDateOperation(sql, undo);
   const { loadAreaTree, saveStructure, ...structure } = itemStructureOperations(
     sql,
     completion,
@@ -459,6 +461,7 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
     ...structure,
     ...recurrence,
     ...pushBack,
+    ...dueDate,
     add,
     addTickets,
     loadTicket,
