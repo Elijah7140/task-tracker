@@ -28,6 +28,7 @@ import { SearchResults } from "./search-results.js";
 import { currentField, useFilterRows } from "./use-filter-rows.js";
 import { useOpenSearchResult } from "./use-open-search-result.js";
 import { type PushBackTarget, usePushBackOneDay } from "../workspace/use-push-back-one-day.js";
+import { useSetDueDate } from "../workspace/use-set-due-date.js";
 import { useSavedSearchLoad } from "./use-saved-search-load.js";
 import { useSearchPageSavedSearches } from "./use-search-page-saved-searches.js";
 import { useSearchQuery } from "./use-search-query.js";
@@ -59,16 +60,19 @@ interface Submitted {
 function useResultHandlers(
   open: (itemId: string) => Promise<void>,
   pushBack: (target: PushBackTarget) => Promise<boolean>,
+  setDueDate: (target: PushBackTarget, dueDate: string) => Promise<boolean>,
 ) {
-  const latest = useRef({ open, pushBack });
+  const latest = useRef({ open, pushBack, setDueDate });
   useLayoutEffect(() => {
-    latest.current = { open, pushBack };
+    latest.current = { open, pushBack, setDueDate };
   });
   return useMemo(
     () => ({
       onOpen: (itemId: string) => void latest.current.open(itemId),
       onPushBack: ({ itemId, projectId, folderId }: Result) =>
         void latest.current.pushBack({ id: itemId, projectId, folderId }),
+      onSetDueDate: ({ itemId, projectId, folderId }: Result, dueDate: string) =>
+        void latest.current.setDueDate({ id: itemId, projectId, folderId }, dueDate),
     }),
     [],
   );
@@ -215,7 +219,8 @@ function SearchContent({ onBack, runGuards, savedSearch }: SearchContentProps) {
   });
   const opening = useOpenSearchResult(runGuards);
   const pushBack = usePushBackOneDay();
-  const resultHandlers = useResultHandlers(opening.open, pushBack);
+  const setDueDate = useSetDueDate();
+  const resultHandlers = useResultHandlers(opening.open, pushBack, setDueDate);
   const saved = useSearchPageSavedSearches(savedSearch?.id ?? null, query.definition);
   const [submitted, setSubmitted] = useState<Submitted | null>(null);
   const run = (next: Query) =>
@@ -293,6 +298,7 @@ function SearchContent({ onBack, runGuards, savedSearch }: SearchContentProps) {
             run={submitted.run}
             onOpen={resultHandlers.onOpen}
             onPushBack={resultHandlers.onPushBack}
+            onSetDueDate={resultHandlers.onSetDueDate}
           />
         )}
       </div>

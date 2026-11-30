@@ -18,6 +18,8 @@ export interface SearchResultsProps {
   readonly onOpen: (itemId: string) => void;
   /** Pushes back a result's item from its row menu or Ctrl+Shift+P (§7.14). */
   readonly onPushBack: (result: typeof ItemSearchResult.Type) => void;
+  /** Moves a result's due date to a Friday chosen from its row menu. */
+  readonly onSetDueDate: (result: typeof ItemSearchResult.Type, dueDate: string) => void;
 }
 
 /**
@@ -55,6 +57,7 @@ export const SearchResults = memo(function SearchResults({
   run,
   onOpen,
   onPushBack,
+  onSetDueDate,
 }: SearchResultsProps) {
   const atom = searchResultsAtom(query);
   const result = useAtomValue(atom);
@@ -82,6 +85,7 @@ export const SearchResults = memo(function SearchResults({
           limit={SEARCH_RESULT_LIMIT}
           onOpen={onOpen}
           onPushBack={onPushBack}
+          onSetDueDate={onSetDueDate}
         />
       )}
     </>

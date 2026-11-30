@@ -14,6 +14,7 @@ import { matchesShortcut } from "../ui/keyboard-shortcut.js";
 import { LoadFailure } from "../ui/load-failure.js";
 import { PUSH_BACK_SHORTCUT, pushBackReason } from "../workspace/push-back-availability.js";
 import { usePushBackOneDay } from "../workspace/use-push-back-one-day.js";
+import { useSetDueDate } from "../workspace/use-set-due-date.js";
 import { addDays, weekdayHeaders } from "./calendar-dates.js";
 import { clockDate } from "./clock-date.js";
 import { CalendarEntryMenuContext, type CalendarEntryMenuActions } from "./calendar-entry-menu.js";
@@ -133,6 +134,21 @@ function useEntryPushBack(
   };
 }
 
+/** Set due date for an entry, focusing the moved entry on its new day afterwards. */
+function useEntrySetDueDate(
+  follow: ReturnType<typeof useCalendarReschedule>["follow"],
+  clearErrors: () => void,
+): CalendarEntryMenuActions["setDueDate"] {
+  const setItemDueDate = useSetDueDate();
+  return (entry, dueDate) => {
+    clearErrors();
+    const { itemId, projectId, folderId } = entry;
+    void follow({ itemId, date: dueDate }, () =>
+      setItemDueDate({ id: itemId, projectId, folderId }, dueDate),
+    );
+  };
+}
+
 function isEscape(event: KeyboardEvent) {
   return (
     event.key === "Escape" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
@@ -201,7 +217,8 @@ export function CalendarPage({ onBack, runGuards }: CalendarPageProps) {
     reschedule.clearError();
   };
   const pushBack = useEntryPushBack(reschedule.follow, () => clearError.current());
-  const entryActions = useCalendarEntryActions(pushBack);
+  const setDueDate = useEntrySetDueDate(reschedule.follow, () => clearError.current());
+  const entryActions = useCalendarEntryActions(pushBack, setDueDate);
 
   useCalendarKeys({
     previous: () => {

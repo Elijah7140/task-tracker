@@ -4,6 +4,7 @@ import { AreaSnapshot } from "./area-snapshot.js";
 import { CompletionResult } from "./completion-result.js";
 import { FieldValueInput, ItemFieldValue } from "./field-value.js";
 import { Guid } from "./guid.js";
+import { IsoDate } from "./iso-date-time.js";
 import { Item, ItemEdit } from "./item.js";
 import { ItemLink, ItemLinkInput } from "./item-link.js";
 import { RecurrenceRule } from "./recurrence-rule.js";
@@ -107,6 +108,8 @@ export const ItemRpcs = RpcGroup.make(
   }),
   /** Moves an open item's due date one calendar day later (§7.14). */
   Rpc.make("PushBackOneDay", { payload: { itemId: Guid }, error: RpcOperationError }),
+  /** Moves an open item's due date to the chosen day, keeping its time. */
+  Rpc.make("SetDueDate", { payload: { itemId: Guid, dueDate: IsoDate }, error: RpcOperationError }),
   Rpc.make("SetItemCompleted", {
     payload: {
       ...areaItem,

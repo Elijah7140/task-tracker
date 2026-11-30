@@ -26,6 +26,7 @@ const itemOf = (entry: Entry) => ({
  */
 export function useCalendarEntryActions(
   pushBack: CalendarEntryMenuActions["pushBack"],
+  setDueDate: CalendarEntryMenuActions["setDueDate"],
 ): CalendarEntryMenuActions {
   const statuses = useAtomValue(statusesAtom);
   const priorityLevels = useAtomValue(priorityLevelsAtom);
@@ -43,5 +44,6 @@ export function useCalendarEntryActions(
     setPriority: (entry, priorityLevelId) =>
       void setItemPriority(itemOf(entry), priorityLevelId).then(markStaleIf),
     pushBack,
+    setDueDate,
   };
 }

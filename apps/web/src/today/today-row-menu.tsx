@@ -4,6 +4,7 @@ import { ContextMenuContent, MenuItem } from "../ui/menu.js";
 import { ItemStatusMenu } from "../workspace/item-status-menu.js";
 import { PushBackMenuItem } from "../workspace/push-back-menu-item.js";
 import { RowLookupMenu } from "../workspace/row-lookup-menu.js";
+import { SetDueDateMenu } from "../workspace/set-due-date-menu.js";
 import type { TodayActions } from "./use-today-actions.js";
 
 type Row = typeof TodayRow.Type;
@@ -15,7 +16,8 @@ export const todayPushBackState = (row: Row) => ({
 });
 
 /**
- * A Today row's menu: Open, Set status, Set priority and Push back one day (§7.14).
+ * A Today row's menu: Open, Set status, Set priority, Push back one day and
+ * Set due date (§7.14).
  */
 export function TodayRowMenu({
   row,
@@ -47,6 +49,11 @@ export function TodayRowMenu({
         testId="item-menu-set-priority"
       />
       <PushBackMenuItem state={todayPushBackState(row)} onPushBack={() => actions.pushBack(row)} />
+      <SetDueDateMenu
+        dueDate={null}
+        isCompleted={row.state !== "open"}
+        onSelect={(dueDate) => actions.setDueDate(row, dueDate)}
+      />
     </ContextMenuContent>
   );
 }

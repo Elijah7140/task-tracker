@@ -32,6 +32,7 @@ import {
 } from "./use-item-structure-actions.js";
 import { useItemDropActions } from "./use-item-drop-actions.js";
 import { usePushBackOneDay } from "./use-push-back-one-day.js";
+import { useSetDueDate } from "./use-set-due-date.js";
 import { useSetItemPriority } from "./use-set-item-priority.js";
 import { useRepeatActions } from "./use-repeat-actions.js";
 import { useSetItemStatus } from "./use-set-item-status.js";
@@ -360,6 +361,7 @@ export function useItemActions(scope: ItemActionScope) {
   const setStatus = useSetItemStatus();
   const repeat = useRepeatActions();
   const pushBack = usePushBackOneDay();
+  const setDueDate = useSetDueDate();
   const refocus = (node: ItemNode) => (applied: boolean) => {
     if (applied) {
       scope.onFocusItem({ id: node.item.id, afterNodes: scope.items });
@@ -395,6 +397,9 @@ export function useItemActions(scope: ItemActionScope) {
     // The editor keeps focus when Ctrl+Shift+P pushes back its item from there.
     pushBack: once("pushBack", (node: ItemNode) =>
       pushBack(node.item).then((applied) => refocus(node)(applied && !isItemEditorOpen())),
+    ),
+    setDueDate: once("setDueDate", (node: ItemNode, dueDate: string) =>
+      setDueDate(node.item, dueDate).then(refocus(node)),
     ),
     deleteItem: once("deleteItem", deleteItem),
     restoreBatch,

@@ -16,6 +16,7 @@ import { notify } from "../state/dialog-store.js";
 import { markReturnPageStale, runReturnPageWrite } from "../state/return-page-store.js";
 import { noticeCompletion } from "../state/status-notice-store.js";
 import { usePushBackOneDay } from "../workspace/use-push-back-one-day.js";
+import { useSetDueDate } from "../workspace/use-set-due-date.js";
 import { useSetItemPriority } from "../workspace/use-set-item-priority.js";
 import { useSetItemStatus } from "../workspace/use-set-item-status.js";
 
@@ -82,6 +83,7 @@ export function useTodayActions(runGuards: ReturnGuard) {
   const setItemStatus = useSetItemStatus();
   const setItemPriority = useSetItemPriority();
   const pushBackItem = usePushBackOneDay();
+  const setItemDueDate = useSetDueDate();
   const reopen = useReopen();
   return {
     statuses: AsyncResult.isSuccess(statuses) ? statuses.value : [],
@@ -95,6 +97,11 @@ export function useTodayActions(runGuards: ReturnGuard) {
       void setItemPriority(itemOf(row), priorityLevelId).then(markStaleIf),
     pushBack: (row: Row) =>
       void pushBackItem({ id: row.itemId, projectId: row.projectId, folderId: row.folderId }),
+    setDueDate: (row: Row, dueDate: string) =>
+      void setItemDueDate(
+        { id: row.itemId, projectId: row.projectId, folderId: row.folderId },
+        dueDate,
+      ),
   };
 }
 

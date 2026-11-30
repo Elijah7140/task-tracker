@@ -5,6 +5,7 @@ import { priorityLevelsAtom } from "../rpc/lookup-queries.js";
 import { statusesAtom } from "../rpc/status-queries.js";
 import { markReturnPageStale } from "../state/return-page-store.js";
 import { usePushBackOneDay } from "../workspace/use-push-back-one-day.js";
+import { useSetDueDate } from "../workspace/use-set-due-date.js";
 import { useSetItemStatus } from "../workspace/use-set-item-status.js";
 import type { TicketRowActions } from "./ticket-row-menu.js";
 
@@ -30,6 +31,7 @@ export function useTicketRowActions(
   const priorityLevels = useAtomValue(priorityLevelsAtom);
   const setItemStatus = useSetItemStatus();
   const pushBackItem = usePushBackOneDay();
+  const setItemDueDate = useSetDueDate();
   return {
     ...page,
     statuses: AsyncResult.isSuccess(statuses) ? statuses.value : [],
@@ -41,5 +43,6 @@ export function useTicketRowActions(
         }
       }),
     pushBack: (row) => void pushBackItem(itemOf(row)),
+    setDueDate: (row, dueDate) => void setItemDueDate(itemOf(row), dueDate),
   };
 }

@@ -21,6 +21,7 @@ import { ItemStatusMenu } from "./item-status-menu.js";
 import { itemPushBackState } from "./push-back-availability.js";
 import { PushBackMenuItem } from "./push-back-menu-item.js";
 import { RowLookupMenu } from "./row-lookup-menu.js";
+import { SetDueDateMenu } from "./set-due-date-menu.js";
 import type { ItemActions } from "./use-item-actions.js";
 
 /** Props for {@link ItemMenuItems}. */
@@ -123,6 +124,11 @@ export function ItemMenuItems({
       <PushBackMenuItem
         state={itemPushBackState(node.item)}
         onPushBack={() => void actions.pushBack(node)}
+      />
+      <SetDueDateMenu
+        dueDate={node.item.dueDate}
+        isCompleted={completed}
+        onSelect={(dueDate) => void actions.setDueDate(node, dueDate)}
       />
       <RepeatMenuItems node={node} actions={actions} />
       <MenuItem

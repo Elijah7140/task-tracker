@@ -1366,6 +1366,18 @@ were made autonomously; they are listed for review.
   for items with no due date.
 - **Undo.** Each push back is one labelled undo step, "Push back ⟨title⟩" (§7.8).
 
+**Set due date ▸** (owner request, 30 Nov 2026)
+- **Where it appears.** Every item row menu (workspace tree and cards, Search, Calendar, Today,
+  Tickets) has a **Set due date ▸** submenu after Push back one day.
+- **Choices.** The next four Fridays, such as "Fri, Dec 4". When today is a Friday, today is the
+  first choice, marked "(today)". Today is read in the server's zone from the renderer's Effect
+  Clock when the submenu opens. The item's current due date is checked when it is one of them.
+- **What it moves.** Only the item's own due date. The due time stays; an undated item gets the
+  date with no time. Sub-items keep their dates, and a repeating item moves only this occurrence.
+- **When it is unavailable.** A completed item shows the row disabled with the reason
+  "Completed items cannot be rescheduled."
+- **Undo.** Each change is one labelled undo step, "Set due date of ⟨title⟩" (§7.8).
+
 **Today view**
 - **Opening it.** **View → Today** and **Ctrl+Shift+D**,
   open it. It uses the shared transient page and the stale-page rules (§7.2 shell navigation).
@@ -2235,6 +2247,9 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
     today is first up, not only marked imminent. App Settings › **Card order** offers this
     default and Status, then due date; Status only; Due date only; and Manual order. Moves stay
     among the cards that tie and never change status or due date (§6.5, §7.17).
+28. **Set due date to a Friday (30 Nov 2026).** Every item row menu offers **Set due date ▸**
+    with the next four Fridays, today first when it is a Friday. It keeps the due time and is
+    disabled for completed items (§7.14).
 
 ## Appendix A. Historical review log
 

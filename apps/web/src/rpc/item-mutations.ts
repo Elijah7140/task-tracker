@@ -51,6 +51,9 @@ export const stopRepeatingAtom = TaskTrackerClient.mutation("StopRepeating");
 /** Moves an open item's due date one calendar day later (§7.14). */
 export const pushBackOneDayAtom = TaskTrackerClient.mutation("PushBackOneDay");
 
+/** Moves an open item's due date to a chosen day, keeping its time. */
+export const setDueDateAtom = TaskTrackerClient.mutation("SetDueDate");
+
 /** Adds a ToDo or Ticket with its fields from quick add or the detailed add view (§7.19). */
 export const addItemAtom = TaskTrackerClient.mutation("AddItem");
 

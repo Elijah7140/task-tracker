@@ -4,6 +4,7 @@ import { ContextMenuContent, MenuItem } from "../ui/menu.js";
 import { ItemStatusMenu } from "../workspace/item-status-menu.js";
 import { PushBackMenuItem } from "../workspace/push-back-menu-item.js";
 import { RowLookupMenu } from "../workspace/row-lookup-menu.js";
+import { SetDueDateMenu } from "../workspace/set-due-date-menu.js";
 
 type Row = typeof TicketRow.Type;
 
@@ -16,6 +17,8 @@ export interface TicketRowActions {
   /** Moves the ticket to the bottom of the chosen section (§7.16). */
   readonly setPriority: (row: Row, priorityLevelId: string | null) => void;
   readonly pushBack: (row: Row) => void;
+  /** Moves the ticket's due date to a chosen Friday, keeping its time. */
+  readonly setDueDate: (row: Row, dueDate: string) => void;
 }
 
 /** Whether Push back one day applies to an open ticket: it needs a due date or a block. */
@@ -25,7 +28,8 @@ export const ticketPushBackState = (row: Row) => ({
 });
 
 /**
- * A ticket's row menu: Open, Set status, Set priority and Push back one day (§7.16).
+ * A ticket's row menu: Open, Set status, Set priority, Push back one day and Set
+ * due date (§7.16).
  */
 export function TicketRowMenu({
   row,
@@ -57,6 +61,11 @@ export function TicketRowMenu({
         testId="item-menu-set-priority"
       />
       <PushBackMenuItem state={ticketPushBackState(row)} onPushBack={() => actions.pushBack(row)} />
+      <SetDueDateMenu
+        dueDate={row.dueDate}
+        isCompleted={false}
+        onSelect={(dueDate) => actions.setDueDate(row, dueDate)}
+      />
     </ContextMenuContent>
   );
 }

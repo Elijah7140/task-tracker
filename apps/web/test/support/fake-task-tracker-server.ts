@@ -1021,6 +1021,15 @@ function handlers(store: FakeProjectStore) {
         () => `Push back '${title}'`,
       );
     },
+    SetDueDate: ({ itemId, dueDate }) => {
+      const title = itemTitle(itemId);
+      return history.track(
+        record("SetDueDate").pipe(
+          Effect.andThen(() => store.recurrence.setDueDate(itemId, dueDate)),
+        ),
+        () => `Set due date of '${title}'`,
+      );
+    },
     StopRepeating: ({ itemId }) => {
       const title = itemTitle(itemId);
       return history.track(

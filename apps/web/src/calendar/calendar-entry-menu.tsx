@@ -9,6 +9,7 @@ import { ContextMenuContent } from "../ui/menu.js";
 import { ItemStatusMenu } from "../workspace/item-status-menu.js";
 import { PushBackMenuItem } from "../workspace/push-back-menu-item.js";
 import { RowLookupMenu } from "../workspace/row-lookup-menu.js";
+import { SetDueDateMenu } from "../workspace/set-due-date-menu.js";
 
 type Entry = typeof CalendarEntry.Type;
 
@@ -20,14 +21,16 @@ export interface CalendarEntryMenuActions {
   readonly setPriority: (entry: Entry, priorityLevelId: string | null) => void;
   /** Pushes back the entry's item from the occurrence shown on `day` (§7.14). */
   readonly pushBack: (entry: Entry, day: string) => void;
+  /** Moves the entry's item to a chosen Friday, keeping its time. */
+  readonly setDueDate: (entry: Entry, dueDate: string) => void;
 }
 
 /** Calendar provides its entry menu commands here, so the grids need not pass them along. */
 export const CalendarEntryMenuContext = createContext<CalendarEntryMenuActions | null>(null);
 
 /**
- * The row menu of one calendar entry: Set status, Set priority and Push back one
- * day, as legacy CalendarView had. `day` is the occurrence's date.
+ * The row menu of one calendar entry: Set status, Set priority, Push back one
+ * day, as legacy CalendarView had, and Set due date. `day` is the occurrence's date.
  */
 export function CalendarEntryMenu({ entry, day }: { readonly entry: Entry; readonly day: string }) {
   const actions = useContext(CalendarEntryMenuContext);
@@ -52,6 +55,11 @@ export function CalendarEntryMenu({ entry, day }: { readonly entry: Entry; reado
       <PushBackMenuItem
         state={{ isCompleted: entry.isCompleted, hasDates: true }}
         onPushBack={() => actions.pushBack(entry, day)}
+      />
+      <SetDueDateMenu
+        dueDate={entry.dueDate}
+        isCompleted={entry.isCompleted}
+        onSelect={(dueDate) => actions.setDueDate(entry, dueDate)}
       />
     </ContextMenuContent>
   );
