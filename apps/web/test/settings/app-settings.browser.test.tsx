@@ -16,6 +16,7 @@ const DEFAULT_LAYOUT = {
   scaleCardColumnsToWindow: true,
   addLinePosition: "Top",
   detailsPanelPosition: "Side",
+  cardSortOrder: "DueDateThenStatus",
 };
 const openSettingsFromMenu = () => chooseMenuCommand("file", "menu-app-settings");
 const autoCompleteBox = () => page.getByTestId("global-auto-complete");
@@ -265,7 +266,9 @@ describe("AppSettingsPage", () => {
     const scale = page.getByTestId("global-scale-card-columns");
     const addLine = page.getByRole("combobox", { name: "Add-item line position" });
     const details = page.getByRole("combobox", { name: "Item details position" });
+    const order = page.getByRole("combobox", { name: "Card order" });
     await expect.element(scale).toBeChecked();
+    await expect.element(order).toHaveTextContent("Due date, then status");
     await expect.element(addLine).toHaveTextContent("Top");
     await expect.element(details).toHaveTextContent("Side");
 
@@ -275,6 +278,8 @@ describe("AppSettingsPage", () => {
     details.element().focus();
     await userEvent.keyboard("{Enter}");
     await page.getByRole("option", { name: "Top", exact: true }).click();
+    await order.click();
+    await page.getByRole("option", { name: "Status only" }).click();
     await saveButton().click();
 
     await expect.element(saveButton()).toBeDisabled();
@@ -282,6 +287,7 @@ describe("AppSettingsPage", () => {
       scaleCardColumnsToWindow: false,
       addLinePosition: "Bottom",
       detailsPanelPosition: "Top",
+      cardSortOrder: "Status",
     });
   });
 

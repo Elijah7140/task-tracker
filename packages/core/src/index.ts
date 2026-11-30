@@ -116,6 +116,8 @@ export { choiceCodec } from "./settings/choice-codec.js";
 export {
   ADD_LINE_POSITIONS,
   type AddLinePosition,
+  CARD_SORT_ORDERS,
+  type CardSortOrder,
   DETAILS_PANEL_POSITIONS,
   type DetailsPanelPosition,
 } from "./settings/workspace-layout-choices.js";

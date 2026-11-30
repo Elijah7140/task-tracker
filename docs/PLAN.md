@@ -440,6 +440,7 @@ otherwise the global value.
 | `UrgencyRedThreshold` | duration | 24 hours | yes |
 | `WorkspaceCardColumns` | whole number, 1–8 | 4 | no (§7.17) |
 | `ScaleCardColumnsToWindow` | boolean | on | no (§7.17) |
+| `CardSortOrder` | `DueDateThenStatus`, `StatusThenDueDate`, `Status`, `DueDate` or `Manual` | `DueDateThenStatus` | no (§7.17) |
 | `AddLinePosition` | `Top` or `Bottom` | `Top` | no (§7.17) |
 | `DetailsPanelPosition` | `Side` or `Top` | `Side` | no (§7.19) |
 | `TodoAddOpensDetails` / `TicketAddOpensDetails` | boolean | off | no (§7.19) |
@@ -1634,11 +1635,18 @@ below were made while building it and are listed for review.
   order (never by number, §7.15). Archived levels get a section while items still use them. A
   section shows its name and item count. Empty sections are hidden; use **Set priority ▸** to
   move an item to an unused level.
-- **Order by status** (owner, 25 Nov 2026). At every level, the cards inside a priority section
-  sort by their status's position in the Statuses list (App Settings › Statuses, which can be
-  reordered), so In progress comes before Testing. Cards with no status come last, and cards
-  with the same status keep the sibling order (`SortOrder`). This applies to ToDos and tickets
-  alike; the Completed section keeps its own order.
+- **Card order** (owner, 30 Nov 2026; replaces order by status, 25 Nov 2026). At every level, the
+  cards inside a priority section sort by App Settings › **Card order** (`cardSortOrder`, global):
+  - **Due date, then status** (the default). Cards with a due date come first, soonest first, so
+    a card due today (or overdue) leads its section. On one date a timed card comes before a
+    date-only one, which is due at the end of the day (§6.3). Undated cards follow. Cards with
+    the same date, and undated cards, then sort by status.
+  - **Status, then due date**, **Status only**, **Due date only**, or **Manual order**.
+  Status order is the status's position in the Statuses list (App Settings › Statuses, which can
+  be reordered), so In progress comes before Testing, and cards with no status come last. Only a
+  card's own due date counts, not a sub-item's. Cards that tie keep the sibling order
+  (`SortOrder`), which is all **Manual order** uses. This applies to ToDos and tickets alike;
+  the Completed section keeps its own order.
 - **Columns.** A global setting, **Cards per row** (1–8, default 4), in App Settings (§6.5).
   With **Scale cards per row with window width** on (the default, owner 25 Nov 2026), the
   setting counts the cards in a row when the window fills the screen. The target card width is
@@ -1660,10 +1668,11 @@ below were made while building it and are listed for review.
 - **Completed.** The area's "Completed (n)" expander (§6.2) stays below the sections. It shows
   finished top-level items as cards in the same grid, sized only by their content.
 - **Dragging.**
-  - Cards sort by status inside a section, so dragging and Alt+↑/↓ only reorder among cards with
-    the same status. A drop beside a card with a different status places the item at the
-    nearest slot among the cards of its own status, and a drop on a section header lands after
-    that section's last card of the item's status. A move never changes the status.
+  - Cards sort by Card order inside a section, so dragging and Alt+↑/↓ only reorder among cards
+    that tie: the same status, due date or both, as the order compares them. A drop beside a
+    card that sorts elsewhere places the item at the nearest slot among the cards it ties with,
+    and a drop on a section header lands after that section's last such card. A move never
+    changes the status or due date. With **Manual order** every card ties.
   - Cards are split into thirds from left to right. The left third inserts before the card,
     the right third inserts after it, and the middle third makes the dragged item a sub-item
     (§7.5). Sub-item rows inside a card keep their top, middle and bottom thirds.
@@ -1675,9 +1684,9 @@ below were made while building it and are listed for review.
     ⟨title⟩" when the priority changes and "Move ⟨title⟩" otherwise (§7.8). Changing priority
     clears the item's ticket rank, as everywhere else (§7.16).
 - **Keyboard.** Alt+↑ and Alt+↓ move the selected card one place in reading order. Inside a
-  section the card swaps with its neighbour when that card has the same status. Otherwise it
+  section the card swaps with its neighbour when the two tie in Card order. Otherwise it
   enters the neighbouring section: at the end of the section above, or at the start of the
-  section below, among that section's cards of its status, taking that section's priority. On
+  section below, among that section's cards it ties with, taking that section's priority. On
   a sub-item or a completed card, Alt+↑/↓ still reorders siblings.
 - **Implementation decisions.**
   - A move that keeps a top-level card in its own section is an ordinary sibling drop
@@ -2213,7 +2222,7 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
     same width and fewer fit in a narrower window. Off keeps a fixed count (§6.5, §7.17).
 24. **Cards by status (25 Nov 2026).** Inside each priority section, cards sort by their
     status's position in the Statuses list, with no status last. Moves stay among cards with
-    the same status and never change it (§7.17).
+    the same status and never change it (§7.17). Superseded by decision 27.
 25. **Add line and details placement (25 Nov 2026).** **Add-item line position** (Top by
     default, or Bottom) places the card add lines and the level's add bar. **Item details
     position** (Side by default, or Top) places a drilled-in item's details, and either
@@ -2221,6 +2230,11 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
 26. **Descriptions on in-progress cards (27 Nov 2026).** Tray and pop-out cards always show
     a ticket's Detail, cut to two lines with Show more and Show less. An expanded Detail
     stays expanded across showing, hiding and popping out until collapsed (§7.18).
+27. **Card order, due dates first (30 Nov 2026).** Inside each priority section, cards with a
+    due date come first, soonest first, then undated cards; status breaks ties. A card due
+    today is first up, not only marked imminent. App Settings › **Card order** offers this
+    default and Status, then due date; Status only; Due date only; and Manual order. Moves stay
+    among the cards that tie and never change status or due date (§6.5, §7.17).
 
 ## Appendix A. Historical review log
 

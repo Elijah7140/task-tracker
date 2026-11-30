@@ -97,11 +97,21 @@ const workspaceLayoutOf = (settings: Global): WorkspaceLayoutDraft =>
 const sameWorkspaceLayout = (left: WorkspaceLayoutDraft, right: WorkspaceLayoutDraft) =>
   left.scaleCardColumnsToWindow === right.scaleCardColumnsToWindow &&
   left.addLinePosition === right.addLinePosition &&
-  left.detailsPanelPosition === right.detailsPanelPosition;
+  left.detailsPanelPosition === right.detailsPanelPosition &&
+  left.cardSortOrder === right.cardSortOrder;
 
 const ADD_LINE_OPTIONS = [
   { value: "Top", label: "Top" },
   { value: "Bottom", label: "Bottom" },
+] as const;
+
+/** The Card order choices (§7.17); the first is the default. */
+const CARD_SORT_OPTIONS = [
+  { value: "DueDateThenStatus", label: "Due date, then status" },
+  { value: "StatusThenDueDate", label: "Status, then due date" },
+  { value: "Status", label: "Status only" },
+  { value: "DueDate", label: "Due date only" },
+  { value: "Manual", label: "Manual order" },
 ] as const;
 
 const DETAILS_POSITION_OPTIONS = [
@@ -275,8 +285,8 @@ function TicketCardChoice({ form }: { readonly form: GlobalForm }) {
 }
 
 /**
- * How cards scale with the window and where the add line and a drilled-in item's details sit
- * (§7.17, §7.19).
+ * How cards scale with the window and sort inside a section, and where the add line and a
+ * drilled-in item's details sit (§7.17, §7.19).
  */
 function WorkspaceLayoutChoices({ form }: { readonly form: GlobalForm }) {
   const layout = form.draft.workspaceLayout;
@@ -292,7 +302,17 @@ function WorkspaceLayoutChoices({ form }: { readonly form: GlobalForm }) {
       >
         Scale cards per row with window width
       </Checkbox>
-      <div className="grid grid-cols-1 items-center gap-x-3 gap-y-2.5 sm:grid-cols-[13rem_8rem]">
+      <div className="grid grid-cols-1 items-center gap-x-3 gap-y-2.5 sm:grid-cols-[13rem_12rem]">
+        <span aria-hidden="true" className="text-sm text-fg">
+          Card order
+        </span>
+        <Select
+          value={layout.cardSortOrder}
+          onValueChange={(cardSortOrder) => edit({ cardSortOrder })}
+          options={CARD_SORT_OPTIONS}
+          ariaLabel="Card order"
+          testId="global-card-sort-order"
+        />
         <span aria-hidden="true" className="text-sm text-fg">
           Add-item line position
         </span>

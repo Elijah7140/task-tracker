@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { AddLinePosition } from "@task-tracker/contracts";
+import type { AddLinePosition, CardSortOrder } from "@task-tracker/contracts";
 import { useWorkspaceStore } from "../state/workspace-store.js";
 import { cx } from "../ui/class-names.js";
 import { handleTreeKeyDown, TREE_NODE_ATTRIBUTE } from "../ui/tree-keyboard.js";
@@ -29,7 +29,7 @@ import { InlineAddLine, type InlineAdd, useInlineAdd } from "./inline-add-line.j
 import { ItemRow } from "./item-row.js";
 import { buildPriorityGroups, type PriorityGroup } from "./priority-groups.js";
 import { PrioritySection } from "./priority-section.js";
-import { statusRankOf } from "./status-rank.js";
+import { cardOrderOf } from "./card-order.js";
 import { useWorkspaceLayout } from "./use-workspace-layout.js";
 import type { ItemActions } from "./use-item-actions.js";
 import { type ActiveItemDrag, type ItemDropPosition, useItemDrag } from "./use-item-drag.js";
@@ -503,6 +503,8 @@ export interface ItemTreeProps {
   readonly scaleCardColumns?: boolean | undefined;
   /** Where the add bar and each card's add line sit (§7.17); the bottom by default. */
   readonly addLinePosition?: typeof AddLinePosition.Type | undefined;
+  /** How cards sort inside a section (§7.17); due date, then status, by default. */
+  readonly cardSortOrder?: typeof CardSortOrder.Type | undefined;
   readonly lookups: ItemRowLookups;
   readonly actions: ItemActions;
   readonly hasFolders: boolean;
@@ -589,7 +591,7 @@ function useTreeContext(
 /**
  * An area's items as a priority-grouped card grid inside an ARIA tree (§7.17):
  * "No priority" first, then one section per priority level in level sort order, cards
- * inside a section by status, quick-add above or below the open sections, and a
+ * inside a section by the chosen Card order, quick-add above or below the open sections, and a
  * collapsed "Completed (n)" section
  * whose finished items render as content-sized cards. Sub-items remain accessible
  * as nested rows inside each card.
@@ -598,8 +600,8 @@ export function ItemTree(props: ItemTreeProps) {
   const { label, nodes, sectionKey, quickAdd, cardColumns = 4 } = props;
   const treeRef = useRef<HTMLUListElement>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
-  const statusRank = statusRankOf(props.lookups.statuses);
-  const groups = buildPriorityGroups(nodes.open, props.lookups.priorityLevels, statusRank);
+  const compareCards = cardOrderOf(props.lookups.statuses, props.cardSortOrder);
+  const groups = buildPriorityGroups(nodes.open, props.lookups.priorityLevels, compareCards);
   const { context, expandedCompleted, onExpandedChange, dropTarget } = useTreeContext(
     props,
     groups,

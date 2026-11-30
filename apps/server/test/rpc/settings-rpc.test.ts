@@ -49,6 +49,7 @@ const DEFAULT_WORKSPACE_LAYOUT = {
   scaleCardColumnsToWindow: true,
   addLinePosition: "Top",
   detailsPanelPosition: "Side",
+  cardSortOrder: "DueDateThenStatus",
 };
 const DEFAULT_REMINDERS = {
   remindersEnabled: true,
@@ -172,6 +173,7 @@ it.effect("Saves the workspace layout choices and keeps them when a save omits t
         scaleCardColumnsToWindow: false,
         addLinePosition: "Bottom",
         detailsPanelPosition: "Top",
+        cardSortOrder: "StatusThenDueDate",
       } as const;
 
       yield* client.SaveGlobalSettings({ settings: { ...defaults, workspaceLayout } });
@@ -185,6 +187,7 @@ it.effect("Saves the workspace layout choices and keeps them when a save omits t
       expect(yield* storedRows("GlobalSetting")).toEqual([
         { Key: "addLinePosition", Value: "Bottom" },
         { Key: "autoCompleteParents", Value: "false" },
+        { Key: "cardSortOrder", Value: "StatusThenDueDate" },
         { Key: "detailsPanelPosition", Value: "Top" },
         { Key: "scaleCardColumnsToWindow", Value: "false" },
       ]);
@@ -198,6 +201,7 @@ it.effect("Reads a malformed stored layout choice as its default", () =>
       const sql = yield* SqlClient.SqlClient;
       const client = yield* connectRenderer;
       yield* sql`INSERT INTO GlobalSetting (Key, Value) VALUES ('addLinePosition', 'Middle')`;
+      yield* sql`INSERT INTO GlobalSetting (Key, Value) VALUES ('cardSortOrder', 'Alphabetical')`;
 
       const settings = yield* client.LoadGlobalSettings();
 

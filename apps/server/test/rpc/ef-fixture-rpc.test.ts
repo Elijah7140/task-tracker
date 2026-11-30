@@ -92,6 +92,7 @@ const DEFAULT_WORKSPACE_LAYOUT = {
   scaleCardColumnsToWindow: true,
   addLinePosition: "Top",
   detailsPanelPosition: "Side",
+  cardSortOrder: "DueDateThenStatus",
 };
 const DEFAULT_REMINDERS = {
   remindersEnabled: true,
