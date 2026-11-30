@@ -102,10 +102,10 @@ desktopTest.runIf(process.platform === "linux")(
         "Ready to restart. The update will be installed the next time Task Tracker starts.",
       );
       expect(await readFile(install.appImage, "utf8")).toBe("old AppImage");
-      expect(feed.requests.map(({ path }) => path)).toEqual([
-        "/feed/latest-linux.yml",
-        `/feed/${APPIMAGE}`,
-      ]);
+      // The launch check and the manual check may each read the feed.
+      const paths = feed.requests.map(({ path }) => path);
+      expect(paths.at(-1)).toBe(`/feed/${APPIMAGE}`);
+      expect(new Set(paths.slice(0, -1))).toEqual(new Set(["/feed/latest-linux.yml"]));
 
       const exited = once(application.process(), "exit");
       await page.getByRole("button", { name: "Restart to update" }).click();
