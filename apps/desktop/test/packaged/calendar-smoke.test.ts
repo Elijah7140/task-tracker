@@ -155,6 +155,9 @@ desktopTest(
     const title = "Mouse move item";
     await withDesktop(desktop, async (page) => {
       await openCalendarWithDueItem(page, title);
+      // Near a month's end the target day sits in the last row, below the fold on a short screen.
+      await monthCell(page, localDate(2)).scrollIntoViewIfNeeded();
+      await entry(page, title).scrollIntoViewIfNeeded();
       const from = await entry(page, title).boundingBox();
       const to = await monthCell(page, localDate(2)).boundingBox();
       if (from === null || to === null) {
