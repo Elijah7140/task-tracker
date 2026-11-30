@@ -46,7 +46,7 @@ desktopTest.runIf(process.platform === "linux")(
 
         await expect.poll(() => exists(autostart)).toBe(true);
         const text = await readFile(autostart, "utf8");
-        expect(text).toContain(`Exec="${install.appImage}"\n`);
+        expect(text).toContain(`Exec="${install.appImage}" --started-with-system\n`);
         expect(await page.getByTestId("global-settings-error").count()).toBe(0);
       },
       install.environment,

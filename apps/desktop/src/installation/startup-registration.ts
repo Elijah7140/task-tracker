@@ -4,6 +4,11 @@ export interface StartupEntry {
   readonly write: () => Promise<void>;
   /** Deletes the entry if it exists. */
   readonly remove: () => Promise<void>;
+  /**
+   * Rewrites an existing entry that an earlier version wrote without the
+   * start-with-system argument. Does nothing when there is no such entry.
+   */
+  readonly refresh: () => Promise<void>;
 }
 
 /** Applies the saved start-with-system choice to this system's entry, when there is one. */

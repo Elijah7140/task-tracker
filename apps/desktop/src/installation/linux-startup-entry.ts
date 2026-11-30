@@ -1,5 +1,6 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
+import { STARTED_WITH_SYSTEM_ARG } from "../startup-launch.js";
 import type { StartupEntry } from "./startup-registration.js";
 
 /** The autostart file name. */
@@ -45,28 +46,45 @@ function desktopEntryText(executablePath: string) {
     "[Desktop Entry]",
     "Type=Application",
     "Name=Task Tracker",
-    `Exec=${escapeStringValue(quoteExecArgument(executablePath))}`,
+    `Exec=${escapeStringValue(`${quoteExecArgument(executablePath)} ${STARTED_WITH_SYSTEM_ARG}`)}`,
     "Terminal=false",
     "X-GNOME-Autostart-enabled=true",
     "",
   ].join("\n");
 }
 
+/** The file's text, or nothing when it does not exist. */
+async function readExisting(filePath: string) {
+  try {
+    return await readFile(filePath, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
 /**
  * Starts the AppImage at sign-in through an XDG autostart file,
- * `$XDG_CONFIG_HOME/autostart/task-tracker.desktop` (§7.13). Writing is idempotent.
+ * `$XDG_CONFIG_HOME/autostart/task-tracker.desktop` (§7.13), with the argument
+ * that lets it open straight into the tray. Writing is idempotent.
  */
 export function linuxStartupEntry(
   configDirectory: string,
   executablePath: string,
 ): StartupEntry & { readonly filePath: string } {
   const filePath = join(configDirectory, "autostart", AUTOSTART_FILE_NAME);
-  return {
-    filePath,
-    write: async () => {
-      await mkdir(join(configDirectory, "autostart"), { recursive: true });
-      await writeFile(filePath, desktopEntryText(executablePath));
-    },
-    remove: () => rm(filePath, { force: true }),
+  const text = desktopEntryText(executablePath);
+  const write = async () => {
+    await mkdir(join(configDirectory, "autostart"), { recursive: true });
+    await writeFile(filePath, text);
   };
+  const refresh = async () => {
+    const existing = await readExisting(filePath);
+    if (existing !== undefined && existing !== text) {
+      await write();
+    }
+  };
+  return { filePath, write, remove: () => rm(filePath, { force: true }), refresh };
 }

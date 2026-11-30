@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -35,7 +35,7 @@ describe("linuxStartupEntry", () => {
     expect(lines[0]).toBe("[Desktop Entry]");
     expect(lines).toContain("Type=Application");
     expect(lines).toContain("Name=Task Tracker");
-    expect(lines).toContain('Exec="/home/alex/Apps/TaskTracker.AppImage"');
+    expect(lines).toContain('Exec="/home/alex/Apps/TaskTracker.AppImage" --started-with-system');
   });
 
   it("Special characters in the path are escaped for the Exec key", async () => {
@@ -50,7 +50,7 @@ describe("linuxStartupEntry", () => {
       "[Desktop Entry]",
       "Type=Application",
       "Name=Task Tracker",
-      'Exec="/home/alex/My \\\\$Apps/100%%/Task\\\\"Tracker\\\\`\\\\\\\\.AppImage"',
+      'Exec="/home/alex/My \\\\$Apps/100%%/Task\\\\"Tracker\\\\`\\\\\\\\.AppImage" --started-with-system',
       "Terminal=false",
       "X-GNOME-Autostart-enabled=true",
       "",
@@ -64,7 +64,7 @@ describe("linuxStartupEntry", () => {
     await entry.write();
 
     expect(await readFile(entry.filePath, "utf8")).toContain(
-      'Exec="/home/alex/a\\tb\\nc.AppImage"\n',
+      'Exec="/home/alex/a\\tb\\nc.AppImage" --started-with-system\n',
     );
   });
 
@@ -93,6 +93,31 @@ describe("linuxStartupEntry", () => {
     await entry.remove();
 
     expect(await exists(configDirectory)).toBe(false);
+  });
+});
+
+describe("linuxStartupEntry refresh", () => {
+  it("Refreshing rewrites a file an earlier version wrote without the argument", async () => {
+    const entry = linuxStartupEntry(configDirectory, "/home/alex/Apps/TaskTracker.AppImage");
+    await mkdir(join(configDirectory, "autostart"), { recursive: true });
+    await writeFile(
+      entry.filePath,
+      '[Desktop Entry]\nExec="/home/alex/Apps/TaskTracker.AppImage"\n',
+    );
+
+    await entry.refresh();
+
+    expect(await readFile(entry.filePath, "utf8")).toContain(
+      'Exec="/home/alex/Apps/TaskTracker.AppImage" --started-with-system\n',
+    );
+  });
+
+  it("Refreshing without a file leaves start with system off", async () => {
+    const entry = linuxStartupEntry(configDirectory, "/home/alex/Apps/TaskTracker.AppImage");
+
+    await entry.refresh();
+
+    expect(await exists(entry.filePath)).toBe(false);
   });
 });
 

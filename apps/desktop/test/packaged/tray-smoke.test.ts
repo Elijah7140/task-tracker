@@ -195,3 +195,72 @@ desktopTest.runIf(process.platform === "linux")(
     }
   },
 );
+
+/** Turns the tray setting on in a session of its own, then quits. */
+async function saveKeepRunningInTray(desktop: DesktopFixture, bus: FakeSessionBus | undefined) {
+  const application = await launch(desktop, busEnvironment(bus));
+  try {
+    await keepRunningInTray(await firstWindow(application));
+  } finally {
+    await application.close();
+  }
+}
+
+/** Launches as the start-with-system entry does and waits for the page to load. */
+async function launchAtSignIn(desktop: DesktopFixture, bus: FakeSessionBus | undefined) {
+  const application = await launch(desktop, busEnvironment(bus), ["--started-with-system"]);
+  const page = await firstWindow(application);
+  await page.getByTestId("menu-view").waitFor({ state: "attached" });
+  return application;
+}
+
+/** Long enough for main to apply the tray setting the server sent before the page loaded. */
+const STARTUP_SETTLE_MS = 1500;
+
+desktopTest(
+  "A launch at sign-in with the tray setting on opens straight into the tray",
+  async ({ desktop }) => {
+    const bus = await sessionBus(true);
+    await saveKeepRunningInTray(desktop, bus);
+    const application = await launchAtSignIn(desktop, bus);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, STARTUP_SETTLE_MS));
+
+      expect(await windowState(application)).toEqual({ count: 1, visible: false });
+      expect(await runSecondInstance(desktop, bus)).toEqual([0, null]);
+      await expect.poll(() => windowState(application)).toEqual({ count: 1, visible: true });
+    } finally {
+      await application.close();
+      await bus?.close();
+    }
+  },
+);
+
+desktopTest(
+  "A launch at sign-in with the tray setting off shows the window",
+  async ({ desktop }) => {
+    const bus = await sessionBus(true);
+    const application = await launchAtSignIn(desktop, bus);
+    try {
+      await expect.poll(() => windowState(application)).toEqual({ count: 1, visible: true });
+    } finally {
+      await application.close();
+      await bus?.close();
+    }
+  },
+);
+
+desktopTest.runIf(process.platform === "linux")(
+  "A launch at sign-in without a tray host shows the window",
+  async ({ desktop }) => {
+    const bus = await sessionBus(false);
+    await saveKeepRunningInTray(desktop, bus);
+    const application = await launchAtSignIn(desktop, bus);
+    try {
+      await expect.poll(() => windowState(application)).toEqual({ count: 1, visible: true });
+    } finally {
+      await application.close();
+      await bus?.close();
+    }
+  },
+);

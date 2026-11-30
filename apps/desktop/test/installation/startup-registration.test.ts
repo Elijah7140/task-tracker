@@ -21,11 +21,17 @@ class RecordingEntry implements StartupEntry {
     this.applied.push("remove");
     return Promise.resolve();
   }
+
+  refresh() {
+    this.applied.push("refresh");
+    return Promise.resolve();
+  }
 }
 
 const refusingEntry: StartupEntry = {
   write: () => Promise.reject(new Error("Access denied.")),
   remove: () => Promise.reject(new Error("Access denied.")),
+  refresh: () => Promise.reject(new Error("Access denied.")),
 };
 
 const loginItems = { set: () => {}, get: () => ({ openAtLogin: false }) };

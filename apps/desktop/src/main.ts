@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RpcConnection } from "@task-tracker/contracts";
 import { app, BrowserWindow, dialog, Menu, Notification, powerMonitor, session } from "electron";
-import { Effect } from "effect";
+import { Duration, Effect } from "effect";
 import { createAppTray } from "./app-tray.js";
 import { type AuxiliaryWindows, createAuxiliaryWindows } from "./auxiliary-windows.js";
 import { mainFrameGuard } from "./frame-guard.js";
@@ -40,6 +40,7 @@ import {
   type ServerStop,
 } from "./server-process.js";
 import { serverStoppedPage } from "./server-stopped-page.js";
+import { startedWithSystem, startsInTray, withoutStartupArgument } from "./startup-launch.js";
 import { registerTransferFileHandler } from "./transfer-file-handler.js";
 import { applicationMenuTemplate } from "./application-menu.js";
 import { decideTrayClose } from "./tray-close-decision.js";
@@ -55,6 +56,19 @@ let connection: RpcConnection | undefined;
 let keepRunningInTray = false;
 /** Whether a close hid the window to the tray, so only the tray or a new launch shows it. */
 let hiddenInTray = false;
+/** Whether the start-with-system entry launched the app, so it may open into the tray (§7.12). */
+const launchedWithSystem = startedWithSystem(process.argv.slice(1));
+/** Whether the first window has yet to show or open into the tray. */
+let firstStart = true;
+/** Settles once the first tray setting has been applied, so the startup window knows it. */
+const firstTraySetting = Promise.withResolvers<void>();
+/**
+ * How long a launch at sign-in waits for the tray setting before showing the window.
+ * The server reports it straight after its readiness line, so this only bounds a fault.
+ */
+const TRAY_SETTING_WAIT = Duration.seconds(10);
+/** The command line a relaunch reuses. A relaunch is the user's, so it never opens into the tray. */
+const relaunchArgs = withoutStartupArgument(process.argv.slice(1));
 
 /** The checklist art shared by the tray icon and notifications. */
 const iconPath = app.isPackaged
@@ -88,7 +102,7 @@ const appQuit = createQuitCoordinator({
     relaunchAfterQuit(
       relaunchCommand({
         executable: process.execPath,
-        args: process.argv.slice(1),
+        args: relaunchArgs,
         environment: process.env,
       }),
     ),
@@ -168,9 +182,48 @@ function requestReminderCheck() {
 async function applyTraySetting(enabled: boolean) {
   keepRunningInTray = enabled;
   await tray.setEnabled(enabled);
+  firstTraySetting.resolve();
   if (!tray.shown() && hiddenInTray) {
     showWindow();
   }
+}
+
+/** Waits for the first tray setting, or for the wait to run out. */
+function awaitFirstTraySetting() {
+  return Effect.runPromise(
+    Effect.race(
+      Effect.promise(() => firstTraySetting.promise),
+      Effect.sleep(TRAY_SETTING_WAIT),
+    ),
+  );
+}
+
+/**
+ * Whether the first window opens straight into the tray instead of showing: only
+ * a launch at sign-in with `KeepRunningInTray` on and the tray icon shown (§7.12).
+ */
+async function opensInTray() {
+  if (!firstStart || !launchedWithSystem) {
+    return false;
+  }
+  await awaitFirstTraySetting();
+  return startsInTray({
+    startedWithSystem: launchedWithSystem,
+    keepRunningInTray,
+    trayIconShown: tray.shown(),
+  });
+}
+
+/** Shows the loaded window, unless a launch at sign-in leaves it hidden in the tray. */
+async function revealWindow(renderer: BrowserWindow) {
+  const hide = await opensInTray();
+  firstStart = false;
+  if (hide && !renderer.isVisible()) {
+    hiddenInTray = true;
+    return;
+  }
+  hiddenInTray = false;
+  renderer.show();
 }
 
 function handleServerMessage(message: ServerMessage) {
@@ -189,10 +242,15 @@ function relaunchAfterQuit(command: RelaunchCommand) {
   relaunchOnExit(command, { afterExit: relaunchAfterExit, electron: electronRelaunch });
 }
 
-/** Electron's relaunch, with its own default command line when restarting this executable. */
+/**
+ * Electron's relaunch, with its own default command line when restarting this
+ * executable, unless that would repeat the start-with-system argument.
+ */
 function electronRelaunch(options: { execPath: string; args: string[] }) {
-  if (options.execPath === process.execPath) {
+  if (options.execPath === process.execPath && !launchedWithSystem) {
     app.relaunch();
+  } else if (options.execPath === process.execPath) {
+    app.relaunch({ args: options.args });
   } else {
     app.relaunch(options);
   }
@@ -360,8 +418,7 @@ async function start(address: RendererAddress, child = spawnServer(address)) {
   void child.closed.then(({ diagnostic }) => handleCrash(diagnostic, address)).catch(startupFailed);
   window ??= createWindow(address.url);
   await window.loadURL(address.url);
-  hiddenInTray = false;
-  window.show();
+  await revealWindow(window);
   deliverPendingActivation();
 }
 

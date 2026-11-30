@@ -50,11 +50,15 @@ export function desktopEnvironment(desktop: DesktopFixture, extra: NodeJS.Proces
   return { ...process.env, ...extra, TASKTRACKER_DB_PATH: desktop.database };
 }
 
-/** Starts the packaged app against the test database and profile, with any extra variables. */
-export function launch(desktop: DesktopFixture, environment: NodeJS.ProcessEnv = {}) {
+/** Starts the packaged app against the test database and profile, with any extra variables and arguments. */
+export function launch(
+  desktop: DesktopFixture,
+  environment: NodeJS.ProcessEnv = {},
+  args: readonly string[] = [],
+) {
   return _electron.launch({
     executablePath: executable,
-    args: [`--user-data-dir=${desktop.profile}`],
+    args: [`--user-data-dir=${desktop.profile}`, ...args],
     env: desktopEnvironment(desktop, environment),
     chromiumSandbox: true,
     timeout: 10_000,

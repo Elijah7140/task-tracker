@@ -42,6 +42,7 @@ function loginItemEntry(runKey: FakeRunKey, refuses = false): StartupEntry {
       runKey.values.delete(APP_VALUE);
       return Promise.resolve();
     },
+    refresh: () => Promise.resolve(),
   };
 }
 

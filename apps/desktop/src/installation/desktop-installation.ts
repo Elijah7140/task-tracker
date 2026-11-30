@@ -59,14 +59,30 @@ function packagedFeed(): string | undefined {
 
 /**
  * On an installed Windows build, replaces a leftover legacy `TaskTracker` Run value
- * with this app's entry in the background (§7.13). Other builds are left alone.
+ * with this app's entry (§7.13). Other builds are left alone.
  */
-function replaceLegacyStartupOnWindows(installed: InstalledApp | undefined, entry?: StartupEntry) {
-  if (installed?.kind !== "windows-installer" || entry === undefined) {
+async function replaceLegacyStartupOnWindows(installed: InstalledApp, entry: StartupEntry) {
+  if (installed.kind !== "windows-installer") {
     return;
   }
   const runKey = windowsRunKey(systemRegRunner(process.env.SystemRoot ?? "C:\\Windows"));
-  void replaceLegacyStartupEntry(runKey, entry, (message) => console.warn(message));
+  await replaceLegacyStartupEntry(runKey, entry, (message) => console.warn(message));
+}
+
+/**
+ * Brings the start-with-system entry up to date in the background: the legacy
+ * value moves over, and an entry written before the start-with-system argument
+ * gains it, so the next sign-in can open straight into the tray (§7.12, §7.13).
+ */
+function upgradeStartupEntry(installed: InstalledApp | undefined, entry?: StartupEntry) {
+  if (installed === undefined || entry === undefined) {
+    return;
+  }
+  void replaceLegacyStartupOnWindows(installed, entry)
+    .then(() => entry.refresh())
+    .catch((error: unknown) =>
+      console.warn(`Could not update the start-with-system entry: ${String(error)}`),
+    );
 }
 
 /** The installed build this process runs from, if any. */
@@ -116,7 +132,7 @@ export function createDesktopInstallation(): DesktopInstallationServices {
       get: (query) => app.getLoginItemSettings({ ...query, args: [...query.args] }),
     },
   });
-  replaceLegacyStartupOnWindows(installed, entry);
+  upgradeStartupEntry(installed, entry);
   const startup = createStartupRegistration(entry, (message) => console.warn(message));
   return { version, updates, startup, clearInstallerCache: () => clearInstallerCache(installed) };
 }

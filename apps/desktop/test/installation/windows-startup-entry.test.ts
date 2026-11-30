@@ -26,17 +26,35 @@ class FakeLoginItems implements LoginItems {
   }
 
   get(query: LoginItemQuery) {
-    return { openAtLogin: this.values.get(APP_VALUE) === `"${query.path}"` };
+    const command = [`"${query.path}"`, ...query.args].join(" ");
+    return { openAtLogin: this.values.get(APP_VALUE) === command };
   }
 }
 
 describe("windowsStartupEntry", () => {
-  it("Writing registers the installed executable without arguments", async () => {
+  it("Writing registers the installed executable with the start-with-system argument", async () => {
     const loginItems = new FakeLoginItems();
 
     await windowsStartupEntry(loginItems, EXECUTABLE).write();
 
-    expect(loginItems.values.get(APP_VALUE)).toBe(`"${EXECUTABLE}"`);
+    expect(loginItems.values.get(APP_VALUE)).toBe(`"${EXECUTABLE}" --started-with-system`);
+  });
+
+  it("Refreshing adds the argument to an entry an earlier version wrote", async () => {
+    const loginItems = new FakeLoginItems();
+    loginItems.values.set(APP_VALUE, `"${EXECUTABLE}"`);
+
+    await windowsStartupEntry(loginItems, EXECUTABLE).refresh();
+
+    expect(loginItems.values.get(APP_VALUE)).toBe(`"${EXECUTABLE}" --started-with-system`);
+  });
+
+  it("Refreshing without an entry leaves start with system off", async () => {
+    const loginItems = new FakeLoginItems();
+
+    await windowsStartupEntry(loginItems, EXECUTABLE).refresh();
+
+    expect(loginItems.values.size).toBe(0);
   });
 
   it("Writing twice keeps one value", async () => {
