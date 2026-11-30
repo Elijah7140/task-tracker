@@ -17,14 +17,14 @@ function allItems(store: FakeProjectStore): Array<Item> {
   return store.allAreas().flatMap((area) => visit(area.nodes));
 }
 
-function areaPath(store: FakeProjectStore, projectName: string, folderId: string | null) {
+function folderPath(store: FakeProjectStore, folderId: string | null) {
   const names: Array<string> = [];
   for (let id = folderId; id !== null;) {
     const folder = store.folders.find((candidate) => candidate.id === id);
     names.unshift(folder?.name ?? "");
     id = folder?.parentFolderId ?? null;
   }
-  return [projectName, ...names].join(" › ");
+  return names.length === 0 ? null : names.join(" › ");
 }
 
 function priorities(store: FakeProjectStore) {
@@ -49,7 +49,8 @@ function row(store: FakeProjectStore, item: Item): Row | undefined {
     itemKind: item.kind ?? "Todo",
     ticketNumber: item.ticketNumber,
     title: item.title,
-    areaPath: areaPath(store, project.project.name, item.folderId),
+    projectName: project.project.name,
+    folderPath: folderPath(store, item.folderId),
     statusName: status.name,
     priorityName: priority?.name ?? null,
     dueDate: item.dueDate,
@@ -58,17 +59,22 @@ function row(store: FakeProjectStore, item: Item): Row | undefined {
   };
 }
 
-const URGENCY_ORDER: ReadonlyArray<Row["urgency"]> = ["Overdue", "Imminent", "Approaching", "None"];
-
-/** Most urgent first, then by priority rank, then by title, like the server (§7.18). */
+/**
+ * By project in the store's project order, then priority rank with no priority first, then
+ * due date with undated last, then title: the server's default order (§7.18).
+ */
 function compareRows(store: FakeProjectStore) {
+  const projectRank = (entry: Row) =>
+    store.summaries.findIndex((summary) => summary.project.id === entry.projectId);
   const rank = (entry: Row) => {
     const level = priorities(store).find((candidate) => candidate.name === entry.priorityName);
-    return level?.sortOrder ?? Number.MAX_SAFE_INTEGER;
+    return level?.sortOrder ?? -1;
   };
+  const due = (entry: Row) => entry.dueDate ?? "9999-12-31";
   return (left: Row, right: Row) =>
-    URGENCY_ORDER.indexOf(left.urgency) - URGENCY_ORDER.indexOf(right.urgency) ||
+    projectRank(left) - projectRank(right) ||
     rank(left) - rank(right) ||
+    due(left).localeCompare(due(right)) ||
     left.title.localeCompare(right.title);
 }
 

@@ -5,11 +5,11 @@ export const ADD_LINE_POSITIONS = ["Top", "Bottom"] as const;
 export type AddLinePosition = (typeof ADD_LINE_POSITIONS)[number];
 
 /**
- * How the card grid orders cards inside a priority section (§7.17). Cards that tie keep their
+ * How the card grid and the tray card order cards (§7.17, §7.18). Cards that tie keep their
  * manual sibling order, so `Manual` uses that order alone.
  */
 export const CARD_SORT_ORDERS = [
-  "DueDateThenStatus",
+  "DueDateStatusTicket",
   "StatusThenDueDate",
   "Status",
   "DueDate",
@@ -18,6 +18,15 @@ export const CARD_SORT_ORDERS = [
 
 /** The keys the card grid sorts by before the manual order. */
 export type CardSortOrder = (typeof CARD_SORT_ORDERS)[number];
+
+/**
+ * How projects are listed in the sidebar, on Home and on the tray card: by the order set in
+ * Project Settings, or by name (§7.18, §7.19).
+ */
+export const PROJECT_SORT_ORDERS = ["Custom", "Alphabetical"] as const;
+
+/** Whether projects follow their stored position or their name. */
+export type ProjectSortOrder = (typeof PROJECT_SORT_ORDERS)[number];
 
 /** Where a drilled-in item's details sit beside its child cards (§7.19). */
 export const DETAILS_PANEL_POSITIONS = ["Side", "Top"] as const;

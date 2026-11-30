@@ -3,10 +3,13 @@ import {
   FolderTree,
   EntityMissing,
   NO_OPEN_ITEMS,
+  orderProjects,
   overdueDateBound,
+  parseOrDefault,
   renameProject,
   reorderProjects,
   setProjectIcon,
+  SettingsCatalogue,
   summarizeProject,
 } from "@task-tracker/core";
 import { Context, Effect, Layer, Option, Schema } from "effect";
@@ -15,6 +18,7 @@ import { folderRepository } from "../db/repositories/folder-repository.js";
 import { projectItemRepository } from "../db/repositories/project-item-repository.js";
 import { projectRepository } from "../db/repositories/project-repository.js";
 import { projectSummaryRepository } from "../db/repositories/project-summary-repository.js";
+import { settingsRepository } from "../db/repositories/settings-repository.js";
 import { Guid } from "../db/storage-codecs.js";
 import { checkRules } from "./check-rules.js";
 import { newId } from "./new-id.js";
@@ -24,6 +28,11 @@ import type { ProjectWorkspaceSnapshot } from "./project-workspace-snapshot.js";
 import { UndoService, undoLabel } from "./undo-service.js";
 
 const decodeIds = Schema.decodeEffect(Schema.Array(Guid));
+
+/** Culture-aware and case-insensitive, like the tray card's project groups (§7.18). */
+const compareNames = new Intl.Collator(undefined, { sensitivity: "accent" }).compare;
+
+const { projectSortOrder } = SettingsCatalogue;
 
 const make = Effect.fnUntraced(function* (timeZone: string) {
   const sql = yield* SqlClient.SqlClient;
@@ -38,6 +47,7 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
   const folders = folderRepository(sql);
   const items = projectItemRepository(sql);
   const summaries = projectSummaryRepository(sql);
+  const settings = settingsRepository(sql);
   const reconcile = projectCompletionReconciler(sql);
 
   const create = Effect.fnUntraced(function* (name: string) {
@@ -84,11 +94,14 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
   }, undo.record);
 
   /**
-   * Home and sidebar summaries. The sidebar reloads them after most item writes,
-   * so they read counts and likely-overdue deadlines without loading item rows.
+   * Home and sidebar summaries in the chosen project order (§7.19). The sidebar reloads them
+   * after most item writes, so they read counts and likely-overdue deadlines without loading
+   * item rows.
    */
   const list = Effect.fnUntraced(function* () {
-    const rows = yield* projects.listActive();
+    const globals = yield* settings.global();
+    const order = parseOrDefault(projectSortOrder, globals.get(projectSortOrder.key));
+    const rows = orderProjects(yield* projects.listActive(), order, compareNames);
     const now = yield* operationTime;
     const counts = yield* summaries.countOpen();
     const deadlines = yield* summaries.listOpenDeadlinesBefore(overdueDateBound(now, timeZone));

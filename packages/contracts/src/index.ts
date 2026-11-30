@@ -31,6 +31,7 @@ export {
   AddLinePosition,
   CardSortOrder,
   DetailsPanelPosition,
+  ProjectSortOrder,
   WorkspaceLayout,
 } from "./workspace-layout.js";
 export { DurationTicks } from "./duration-ticks.js";

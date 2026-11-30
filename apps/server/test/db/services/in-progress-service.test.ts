@@ -73,7 +73,7 @@ test("The stack is empty when no item has an in-progress status", ({ inProgress 
     expect(rows).toEqual([]);
   }));
 
-test("A row shows the item's kind, ticket, area path, status, priority, due date and urgency", (world) =>
+test("A row shows the item's kind, ticket, project, folder path, status, priority, due date and urgency", (world) =>
   Effect.gen(function* () {
     const { projects, folders, add, inProgress } = world;
     const project = yield* projects.create("Billing");
@@ -96,7 +96,8 @@ test("A row shows the item's kind, ticket, area path, status, priority, due date
         itemKind: "Todo",
         ticketNumber: "INC-42",
         title: "Fix invoice view",
-        areaPath: "Billing › dbo › Views",
+        projectName: "Billing",
+        folderPath: "dbo › Views",
         statusName: "In progress",
         priorityName: "High",
         dueDate: "2026-11-14",
@@ -137,7 +138,7 @@ test("Every status marked In progress is listed, and unmarking one removes its i
     yield* statuses.setInProgress(IN_PROGRESS_STATUS_ID, false);
     const testingOnly = yield* titles;
 
-    expect(both).toEqual(["Checking", "Coding"]);
+    expect(both).toEqual(["Coding", "Checking"]);
     expect(testingOnly).toEqual(["Checking"]);
   }));
 
@@ -154,7 +155,7 @@ test("Tickets are listed beside ToDos", ({ projects, add, inProgress, sql }) =>
     expect(rows.map((row) => [row.itemKind, row.ticketNumber])).toEqual([["Ticket", "T-7"]]);
   }));
 
-test("The stack is ordered by urgency, then priority, then deadline, then title", (world) =>
+test("Within a project the stack follows priority, no priority first, then the card order", (world) =>
   Effect.gen(function* () {
     const { projects, add, titles } = world;
     const project = yield* projects.create("Project");
@@ -162,24 +163,72 @@ test("The stack is ordered by urgency, then priority, then deadline, then title"
     const nextWeek = Temporal.PlainDate.from("2026-11-20");
     yield* add(project.id, null, "b plain");
     yield* add(project.id, null, "a plain");
-    yield* add(project.id, null, "high later", {
+    yield* add(project.id, null, "high, next week", {
       priorityLevelId: HIGH_PRIORITY_ID,
       dueDate: nextWeek,
     });
-    yield* add(project.id, null, "high", { priorityLevelId: HIGH_PRIORITY_ID });
+    yield* add(project.id, null, "high INC-10", {
+      priorityLevelId: HIGH_PRIORITY_ID,
+      ticketNumber: "INC-10",
+    });
+    yield* add(project.id, null, "high INC-9", {
+      priorityLevelId: HIGH_PRIORITY_ID,
+      ticketNumber: "INC-9",
+    });
     yield* add(project.id, null, "critical", { priorityLevelId: CRITICAL_PRIORITY_ID });
-    yield* add(project.id, null, "due tomorrow", { dueDate: tomorrow });
-    yield* add(project.id, null, "overdue", { dueDate: Temporal.PlainDate.from("2026-11-12") });
+    yield* add(project.id, null, "plain, due tomorrow", { dueDate: tomorrow });
+    yield* add(project.id, null, "plain, testing", { statusId: TESTING_STATUS_ID });
+    yield* world.statuses.setInProgress(TESTING_STATUS_ID, true);
 
     const listed = yield* titles;
 
     expect(listed).toEqual([
-      "overdue",
-      "due tomorrow",
-      "critical",
-      "high later",
-      "high",
+      "plain, due tomorrow",
       "a plain",
       "b plain",
+      "plain, testing",
+      "critical",
+      "high, next week",
+      "high INC-9",
+      "high INC-10",
     ]);
+  }));
+
+test("Items are grouped by project in the set project order, or by name when alphabetical", (world) =>
+  Effect.gen(function* () {
+    const { projects, add, sql, inProgress } = world;
+    const pca = yield* projects.create("PCA.Common");
+    const clockTower = yield* projects.create("ClockTower");
+    const billing = yield* projects.create("billing");
+    yield* add(pca.id, null, "PCA due today", { dueDate: Temporal.PlainDate.from("2026-11-13") });
+    yield* add(clockTower.id, null, "ClockTower undated");
+    yield* add(billing.id, null, "Billing undated");
+    const groups = inProgress.load.pipe(
+      Effect.map((rows) => [...new Set(rows.map((row) => row.projectName))]),
+    );
+
+    yield* projects.reorder([clockTower.id, pca.id, billing.id]);
+    const custom = yield* groups;
+    yield* sql.withTransaction(
+      sql`INSERT INTO GlobalSetting (Key, Value) VALUES ('projectSortOrder', 'Alphabetical')`,
+    );
+    const alphabetical = yield* groups;
+
+    expect(custom).toEqual(["ClockTower", "PCA.Common", "billing"]);
+    expect(alphabetical).toEqual(["billing", "ClockTower", "PCA.Common"]);
+  }));
+
+test("The Manual card order leaves a project's ties to the title", (world) =>
+  Effect.gen(function* () {
+    const { projects, add, sql, titles } = world;
+    const project = yield* projects.create("Project");
+    yield* add(project.id, null, "b due today", { dueDate: Temporal.PlainDate.from("2026-11-13") });
+    yield* add(project.id, null, "a undated");
+    yield* sql.withTransaction(
+      sql`INSERT INTO GlobalSetting (Key, Value) VALUES ('cardSortOrder', 'Manual')`,
+    );
+
+    const listed = yield* titles;
+
+    expect(listed).toEqual(["a undated", "b due today"]);
   }));

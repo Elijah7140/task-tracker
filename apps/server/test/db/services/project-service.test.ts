@@ -64,6 +64,29 @@ it.effect("Project creation, rename and reorder persist across operations", () =
   ),
 );
 
+it.effect("Project summaries list by name when the project order is alphabetical", () =>
+  withServices(
+    Effect.gen(function* () {
+      const projects = yield* ProjectService;
+      const sql = yield* SqlClient.SqlClient;
+      yield* projects.create("PCA.Common");
+      yield* projects.create("ClockTower");
+      yield* projects.create("billing");
+      yield* sql.withTransaction(
+        sql`INSERT INTO GlobalSetting (Key, Value) VALUES ('projectSortOrder', 'Alphabetical')`,
+      );
+
+      const listed = yield* projects.list();
+
+      expect(listed.map(({ project }) => project.name)).toEqual([
+        "billing",
+        "ClockTower",
+        "PCA.Common",
+      ]);
+    }),
+  ),
+);
+
 it.effect(
   "Deleting a project stamps its folders and items in one batch and restores them together",
   () =>

@@ -38,6 +38,40 @@ async function openProjectSettings(options: Parameters<typeof renderApp>[0] = {}
 }
 
 describe("ProjectSettingsPage", () => {
+  it("Moves the project to the chosen position, which reorders the sidebar", async () => {
+    const { store, projectId } = await openProjectSettings({
+      projects: [{ name: "Billing DB" }, { name: "PCA.Common" }, { name: "ClockTower" }],
+    });
+    const position = page.getByRole("combobox", { name: "Project position" });
+    await expect.element(position).toHaveTextContent("1 of 3");
+
+    await position.click();
+    await page.getByRole("option", { name: "3 of 3" }).click();
+
+    await expect.element(position).toHaveTextContent("3 of 3");
+    expect(store.summaries.map(({ project }) => project.name)).toEqual([
+      "PCA.Common",
+      "ClockTower",
+      "Billing DB",
+    ]);
+    expect(store.summaries.at(-1)?.project.id).toBe(projectId);
+  });
+
+  it("Disables the position while App Settings lists projects alphabetically", async () => {
+    await openProjectSettings({
+      configure: (store) => {
+        const settings = store.settingsAndLookups.globalSettings;
+        store.settingsAndLookups.globalSettings = {
+          ...settings,
+          workspaceLayout: { ...settings.workspaceLayout!, projectSortOrder: "Alphabetical" },
+        };
+      },
+    });
+
+    await expect.element(page.getByRole("combobox", { name: "Project position" })).toBeDisabled();
+    await expect.element(page.getByText(/^Projects are listed alphabetically/)).toBeVisible();
+  });
+
   it("Opens from a project card menu on Home and from the project workspace header", async () => {
     const { store, history } = await renderApp({ projects: [{ name: "Billing DB" }] });
     const projectId = store.summaries[0]!.project.id;

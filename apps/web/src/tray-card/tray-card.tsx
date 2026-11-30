@@ -61,19 +61,22 @@ export function TrayCardFeedbackPanel({ feedback }: { readonly feedback: TrayCar
 
 /** Props for {@link TrayItemCaption}. */
 export interface TrayItemCaptionProps {
-  /** "Project › Folder", where the item lives. */
-  readonly areaPath: string;
+  /** "Folder › Subfolder" inside the group's project, or null at the project's root. */
+  readonly folderPath: string | null;
   /** "INC-42 Fix invoice view", the item's spoken name. */
   readonly label: string;
   readonly onOpen: () => void;
 }
 
-/** The line above a tray card: where the item lives, and Open in the main window. */
-export function TrayItemCaption({ areaPath, label, onOpen }: TrayItemCaptionProps) {
+/**
+ * The line above a tray card: the folder the item lives in, when it is not at its project's
+ * root, and Open in the main window. The project's name heads the card's group instead.
+ */
+export function TrayItemCaption({ folderPath, label, onOpen }: TrayItemCaptionProps) {
   return (
     <div className="flex items-center gap-1.5 pl-1">
       <span data-testid="tray-card-area" className="min-w-0 flex-1 truncate text-xs text-fg-muted">
-        {areaPath}
+        {folderPath}
       </span>
       <Tooltip content="Open in Task Tracker">
         <button
@@ -104,19 +107,53 @@ export function TrayItemPlaceholder() {
 }
 
 /**
- * The stack's list of cards. The tray card stacks them one card wide; the popped-out
+ * One project's group of the stack: its name once, over the list of its cards (§7.18).
+ */
+export function InProgressProjectGroup({
+  projectId,
+  projectName,
+  children,
+}: {
+  readonly projectId: string;
+  readonly projectName: string;
+  readonly children: ReactNode;
+}) {
+  const headingId = `tray-card-project-${projectId}`;
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-testid="tray-card-project"
+      className="flex flex-col gap-2"
+    >
+      <h2
+        id={headingId}
+        data-testid="tray-card-project-name"
+        className="truncate pl-1 text-[13px] font-semibold text-fg"
+      >
+        {projectName}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * A project's list of cards. The tray card stacks them one card wide; the popped-out
  * window lays them out in as many columns as its width fits.
  */
 export function InProgressCards({
   children,
   layout,
+  label,
 }: {
   readonly children: ReactNode;
   readonly layout: TrayCardLayout;
+  /** Names the list, such as "In progress in Billing". */
+  readonly label: string;
 }) {
   return (
     <ul
-      aria-label="In progress items"
+      aria-label={label}
       data-testid="tray-card-list"
       className={cx(
         "m-0 list-none p-0",

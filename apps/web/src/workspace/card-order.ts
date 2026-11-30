@@ -8,19 +8,30 @@ import { cardStatusId, statusRankOf } from "./status-rank.js";
  */
 export type CardComparator = (left: ItemNode, right: ItemNode) => number;
 
-/** The card order App Settings starts with: due date, then status (§6.5). */
-export const DEFAULT_CARD_SORT_ORDER: typeof CardSortOrder.Type = "DueDateThenStatus";
+/** The card order App Settings starts with: due date, then status, then ticket number (§6.5). */
+export const DEFAULT_CARD_SORT_ORDER: typeof CardSortOrder.Type = "DueDateStatusTicket";
+
+/** Ticket numbers in natural order, so INC-9 comes before INC-10. */
+const compareTicketText = new Intl.Collator(undefined, { numeric: true, sensitivity: "accent" })
+  .compare;
+
+const compareIsoText = (left: string, right: string) => (left < right ? -1 : left > right ? 1 : 0);
 
 /** Orders values ascending with `null` after every value. */
-function compareNullsLast(left: string | null, right: string | null): number {
-  if (left === right) {
-    return 0;
-  }
+function compareNullsLast(
+  left: string | null,
+  right: string | null,
+  compare: (left: string, right: string) => number = compareIsoText,
+): number {
   if (left === null || right === null) {
-    return left === null ? 1 : -1;
+    return left === right ? 0 : left === null ? 1 : -1;
   }
-  return left < right ? -1 : 1;
+  return compare(left, right);
 }
+
+/** Cards with a ticket number first, in natural order. */
+const compareTickets: CardComparator = (left, right) =>
+  compareNullsLast(left.item.ticketNumber, right.item.ticketNumber, compareTicketText);
 
 /**
  * Orders cards by their own due date, soonest first, with undated cards after every dated one.
@@ -41,15 +52,24 @@ function statusComparator(statuses: ReadonlyArray<typeof StatusProjection.Type>)
   return (left, right) => statusRank(cardStatusId(left)) - statusRank(cardStatusId(right));
 }
 
-/** Applies `first`, and `second` only to break its ties. */
-function thenBy(first: CardComparator, second: CardComparator): CardComparator {
-  return (left, right) => first(left, right) || second(left, right);
+/** Applies each comparator in turn, each only to break the ties of those before it. */
+function thenBy(...comparators: ReadonlyArray<CardComparator>): CardComparator {
+  return (left, right) => {
+    for (const compare of comparators) {
+      const result = compare(left, right);
+      if (result !== 0) {
+        return result;
+      }
+    }
+    return 0;
+  };
 }
 
 /**
  * The card grid's order inside a section for the chosen Card order (§7.17). By default cards
- * sort by due date, soonest first and undated last, then by status. `Manual` ties every card,
- * so the sibling order alone decides.
+ * sort by due date, soonest first and undated last, then by status, then by ticket number with
+ * cards without one last. `Manual` ties every card, so the sibling order alone decides. The
+ * server orders the tray card's stack the same way (§7.18).
  */
 export function cardOrderOf(
   statuses: ReadonlyArray<typeof StatusProjection.Type>,
@@ -57,8 +77,8 @@ export function cardOrderOf(
 ): CardComparator {
   const byStatus = statusComparator(statuses);
   switch (sortOrder) {
-    case "DueDateThenStatus":
-      return thenBy(compareDeadlines, byStatus);
+    case "DueDateStatusTicket":
+      return thenBy(compareDeadlines, byStatus, compareTickets);
     case "StatusThenDueDate":
       return thenBy(byStatus, compareDeadlines);
     case "Status":

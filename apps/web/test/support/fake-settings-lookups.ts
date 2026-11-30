@@ -245,7 +245,8 @@ export class FakeSettingsAndLookups {
       scaleCardColumnsToWindow: true,
       addLinePosition: "Top",
       detailsPanelPosition: "Side",
-      cardSortOrder: "DueDateThenStatus",
+      cardSortOrder: "DueDateStatusTicket",
+      projectSortOrder: "Custom",
     },
   };
   priorityLevels: Array<PriorityLevel> = BUILT_IN_PRIORITIES.map((row) => ({ ...row }));

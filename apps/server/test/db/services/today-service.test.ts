@@ -179,6 +179,21 @@ test("Projects keep their order and an auto-completed parent counts as a complet
     expect(contextRow!.children[0]!.completedDescendants).toBe(1);
   }));
 
+test("Projects list by name when the project order is alphabetical", (svc) =>
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    const billing = yield* svc.projects.create("billing");
+    const alpha = yield* svc.projects.create("Alpha");
+    yield* svc.projects.reorder([billing.id, alpha.id]);
+    yield* insertCompleted(billing.id, "Billing done", "2026-11-13 10:00:00");
+    yield* insertCompleted(alpha.id, "Alpha done", "2026-11-13 10:00:00");
+    yield* sql`INSERT INTO GlobalSetting (Key, Value) VALUES ('projectSortOrder', 'Alphabetical')`;
+
+    const result = yield* svc.today.load;
+
+    expect(result.projects.map((project) => project.name)).toEqual(["Alpha", "billing"]);
+  }));
+
 test("A parent completed on an earlier day is context, and reopening it keeps it as open context", (svc) =>
   Effect.gen(function* () {
     yield* setAutoComplete(false);
