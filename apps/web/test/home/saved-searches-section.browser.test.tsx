@@ -27,14 +27,14 @@ const results = () => page.getByTestId("search-result-row");
 const PROJECTS: ReadonlyArray<SeedProject> = [
   {
     name: "Billing DB",
-    openCount: 2,
+    openTodoCount: 2,
     overdueCount: 1,
     items: [
       { title: "Fix deadlock", priority: "High" },
       { title: "Review invoice indexes", priority: "High", dueDate: "2026-11-12" },
     ],
   },
-  { name: "Website", openCount: 1 },
+  { name: "Website", openTodoCount: 1 },
 ];
 
 async function openHome(saved: (store: FakeProjectStore) => ReadonlyArray<SeedSavedSearch>) {

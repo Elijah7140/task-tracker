@@ -22,7 +22,8 @@ const summary = (id: string, name: string): typeof ProjectSummary.Type => ({
     createdAtUtc: at,
     updatedAtUtc: at,
   },
-  openCount: 0,
+  openTicketCount: 0,
+  openTodoCount: 0,
   overdueCount: 0,
 });
 

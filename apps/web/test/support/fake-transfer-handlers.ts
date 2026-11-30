@@ -85,7 +85,7 @@ export class FakeTransfer {
   /** How many matches a search results export reports. */
   searchExportCount = 3;
   /** Projects an accepted import adds, so Home can show them after it reloads. */
-  importedProjects: Array<SeedProject> = [{ name: "Home Lab", openCount: 2 }];
+  importedProjects: Array<SeedProject> = [{ name: "Home Lab", openTodoCount: 2 }];
   /** A failure the named RPC returns instead of its answer. */
   failure: { readonly tag: TransferRpc; readonly error: typeof TransferError.Type } | null = null;
 }

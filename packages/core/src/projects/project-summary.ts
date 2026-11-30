@@ -6,12 +6,23 @@ import {
 } from "../urgency/urgency-calculator.js";
 import type { Project } from "./project.js";
 
-/** The project and its active open and overdue item counts for the home screen. */
-export interface ProjectSummary {
+/**
+ * A project's active open counts for its home card: every open ticket, at any
+ * depth, and open ToDos at the top level only, so sub-items do not inflate it.
+ */
+export interface OpenItemCounts {
+  readonly openTicketCount: number;
+  readonly openTodoCount: number;
+}
+
+/** The project, its open counts and its overdue item count for the home screen. */
+export interface ProjectSummary extends OpenItemCounts {
   readonly project: Project;
-  readonly openCount: number;
   readonly overdueCount: number;
 }
+
+/** The counts of a project with no open items. */
+export const NO_OPEN_ITEMS: OpenItemCounts = { openTicketCount: 0, openTodoCount: 0 };
 
 /**
  * The first local date whose deadlines cannot be overdue at `now`. An overdue
@@ -24,12 +35,12 @@ export function overdueDateBound(now: Temporal.Instant, timeZone: string): Tempo
 }
 
 /**
- * Summarize a project from its open item count and the deadlines of open items
+ * Summarize a project from its open counts and the deadlines of open items
  * that might be overdue. Overdue follows the workspace's urgency rule (§6.3).
  */
 export function summarizeProject(
   project: Project,
-  openCount: number,
+  openCounts: OpenItemCounts,
   openDeadlines: readonly DeadlineFields[],
   now: Temporal.Instant,
   timeZone: string,
@@ -37,5 +48,10 @@ export function summarizeProject(
   const overdue = openDeadlines.filter((fields) =>
     isOverdue(effectiveDeadline(fields, timeZone), now),
   );
-  return { project, openCount, overdueCount: overdue.length };
+  return {
+    project,
+    openTicketCount: openCounts.openTicketCount,
+    openTodoCount: openCounts.openTodoCount,
+    overdueCount: overdue.length,
+  };
 }

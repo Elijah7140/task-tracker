@@ -7,8 +7,8 @@ import { settleTheme, THEMES } from "../support/screenshots.js";
 
 const TOKEN = "T".repeat(43);
 
-const billing = { name: "Billing DB", openCount: 3, overdueCount: 1 };
-const website = { name: "Web/Site: v2", openCount: 5 };
+const billing = { name: "Billing DB", openTodoCount: 3, overdueCount: 1 };
+const website = { name: "Web/Site: v2", openTodoCount: 5 };
 
 type MenuCommand =
   | "transfer-import-json"

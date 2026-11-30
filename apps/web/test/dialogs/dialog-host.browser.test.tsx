@@ -198,7 +198,7 @@ describe("DialogHost", () => {
 
   describe.each(THEMES)("in the %s theme", (theme) => {
     it("Matches the reviewed delete confirmation baseline", async () => {
-      await renderApp({ projects: [{ name: "Billing DB", openCount: 3, overdueCount: 1 }] });
+      await renderApp({ projects: [{ name: "Billing DB", openTodoCount: 3, overdueCount: 1 }] });
       void confirm(deleteProject);
       await expect.element(page.getByTestId("confirm-dialog-confirm")).toHaveFocus();
 
@@ -210,7 +210,7 @@ describe("DialogHost", () => {
     });
 
     it("Matches the reviewed name prompt baseline", async () => {
-      await renderApp({ projects: [{ name: "Billing DB", openCount: 3, overdueCount: 1 }] });
+      await renderApp({ projects: [{ name: "Billing DB", openTodoCount: 3, overdueCount: 1 }] });
       void prompt({ title: "New project", label: "Project name", confirmLabel: "Create" });
       await expect.element(promptInput()).toHaveFocus();
       await userEvent.keyboard("Data warehouse");
@@ -223,7 +223,7 @@ describe("DialogHost", () => {
     });
 
     it("Matches the reviewed invalid name prompt baseline", async () => {
-      await renderApp({ projects: [{ name: "Billing DB", openCount: 3, overdueCount: 1 }] });
+      await renderApp({ projects: [{ name: "Billing DB", openTodoCount: 3, overdueCount: 1 }] });
       void prompt(newProject);
       await expect.element(promptError()).toHaveTextContent("Enter a name.");
 
@@ -235,7 +235,7 @@ describe("DialogHost", () => {
     });
 
     it("Matches the reviewed choice dialog baseline", async () => {
-      await renderApp({ projects: [{ name: "Billing DB", openCount: 3, overdueCount: 1 }] });
+      await renderApp({ projects: [{ name: "Billing DB", openTodoCount: 3, overdueCount: 1 }] });
       void choose(moveFolder);
       await expect.element(page.getByRole("radio", { name: "dbo" })).toHaveFocus();
 
@@ -247,7 +247,7 @@ describe("DialogHost", () => {
     });
 
     it("Matches the reviewed message baseline", async () => {
-      await renderApp({ projects: [{ name: "Billing DB", openCount: 3, overdueCount: 1 }] });
+      await renderApp({ projects: [{ name: "Billing DB", openTodoCount: 3, overdueCount: 1 }] });
       void notify(projectUnavailable);
       await expect.element(page.getByTestId("message-dialog-ok")).toHaveFocus();
 

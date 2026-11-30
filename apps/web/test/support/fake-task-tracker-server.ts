@@ -68,7 +68,8 @@ export interface SeedFolder {
 /** A project seeded into the fake server, optionally with folders and root items. */
 export interface SeedProject {
   readonly name: string;
-  readonly openCount?: number;
+  readonly openTicketCount?: number;
+  readonly openTodoCount?: number;
   readonly overdueCount?: number;
   readonly autoCompleteParents?: boolean;
   readonly folders?: ReadonlyArray<SeedFolder>;
@@ -226,7 +227,8 @@ export class FakeProjectStore {
   /** Adds a project as if another client had created it. */
   add({
     name,
-    openCount = 0,
+    openTicketCount = 0,
+    openTodoCount = 0,
     overdueCount = 0,
     autoCompleteParents = true,
     folders = [],
@@ -241,7 +243,7 @@ export class FakeProjectStore {
       createdAtUtc: TIMESTAMP,
       updatedAtUtc: TIMESTAMP,
     };
-    const summary = { project, openCount, overdueCount };
+    const summary = { project, openTicketCount, openTodoCount, overdueCount };
     this.summaries.push(summary);
     this.autoCompleteByProject.set(project.id, autoCompleteParents);
     this.setItems(project.id, null, items);

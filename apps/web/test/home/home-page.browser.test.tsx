@@ -3,7 +3,7 @@ import { page, userEvent } from "vitest/browser";
 import { renderApp } from "../support/render-app.js";
 import { matchShellAtBothSizes, settleTheme, THEMES } from "../support/screenshots.js";
 
-const billing = { name: "Billing DB", openCount: 3, overdueCount: 1 };
+const billing = { name: "Billing DB", openTicketCount: 2, openTodoCount: 3, overdueCount: 1 };
 
 const card = (name: string) => page.getByRole("article", { name });
 
@@ -13,12 +13,23 @@ async function openCardAction(name: string, action: "project-rename" | "project-
 }
 
 describe("HomePage", () => {
-  it("Shows each project's open and overdue counts", async () => {
-    await renderApp({ projects: [billing, { name: "Website" }] });
+  it("Shows each project's open ticket, open ToDo and overdue counts", async () => {
+    await renderApp({
+      projects: [billing, { name: "Website", openTicketCount: 1, openTodoCount: 1 }],
+    });
 
     await expect
-      .element(card("Billing DB").getByTestId("project-open-count"))
-      .toHaveTextContent("3 open");
+      .element(card("Billing DB").getByTestId("project-open-tickets"))
+      .toHaveTextContent("2 open tickets");
+    await expect
+      .element(card("Billing DB").getByTestId("project-open-todos"))
+      .toHaveTextContent("3 open ToDos");
+    await expect
+      .element(card("Website").getByTestId("project-open-tickets"))
+      .toHaveTextContent("1 open ticket");
+    await expect
+      .element(card("Website").getByTestId("project-open-todos"))
+      .toHaveTextContent("1 open ToDo");
     await expect
       .element(card("Billing DB").getByTestId("project-overdue-count"))
       .toHaveTextContent("1 overdue");
@@ -181,8 +192,8 @@ describe("HomePage", () => {
       await renderApp({
         projects: [
           billing,
-          { name: "Website", openCount: 12 },
-          { name: "Data warehouse", openCount: 5, overdueCount: 4 },
+          { name: "Website", openTicketCount: 7, openTodoCount: 12 },
+          { name: "Data warehouse", openTodoCount: 5, overdueCount: 4 },
         ],
       });
       await expect.element(card("Data warehouse")).toBeVisible();

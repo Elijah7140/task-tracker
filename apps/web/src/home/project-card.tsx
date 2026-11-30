@@ -1,6 +1,6 @@
 import type { ProjectSummary } from "@task-tracker/contracts";
 import { Link } from "@tanstack/react-router";
-import { Circle } from "lucide-react";
+import { Circle, Ticket } from "lucide-react";
 import { ProjectIcon } from "../shell/project-icon.js";
 import { OverdueBadge } from "./overdue-badge.js";
 import { ProjectCardMenu } from "./project-card-menu.js";
@@ -13,12 +13,18 @@ export interface ProjectCardProps {
   readonly onDelete: (project: ProjectRef) => void;
 }
 
+/** "1 open ticket", "3 open tickets". */
+function openLabel(count: number, singular: string) {
+  return `${count} open ${singular}${count === 1 ? "" : "s"}`;
+}
+
 /**
- * A home card with the project's name, open count and overdue count. The name
- * link covers the card, so a click or Enter opens the project.
+ * A home card with the project's name, its open tickets, its open top-level
+ * ToDos and its overdue count. The name link covers the card, so a click or
+ * Enter opens the project.
  */
 export function ProjectCard({ summary, onRename, onDelete }: ProjectCardProps) {
-  const { project, openCount, overdueCount } = summary;
+  const { project, openTicketCount, openTodoCount, overdueCount } = summary;
   return (
     <article
       data-testid="project-card"
@@ -47,10 +53,14 @@ export function ProjectCard({ summary, onRename, onDelete }: ProjectCardProps) {
           onDelete={onDelete}
         />
       </div>
-      <div className="flex items-center gap-3 text-[13px] text-fg-muted">
-        <span data-testid="project-open-count" className="inline-flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-muted">
+        <span data-testid="project-open-tickets" className="inline-flex items-center gap-1.5">
+          <Ticket size={12} strokeWidth={2.25} aria-hidden="true" />
+          {openLabel(openTicketCount, "ticket")}
+        </span>
+        <span data-testid="project-open-todos" className="inline-flex items-center gap-1.5">
           <Circle size={12} strokeWidth={2.25} aria-hidden="true" />
-          {openCount} open
+          {openLabel(openTodoCount, "ToDo")}
         </span>
         <OverdueBadge count={overdueCount} />
       </div>

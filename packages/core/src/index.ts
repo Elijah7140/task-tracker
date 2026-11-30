@@ -188,8 +188,10 @@ export {
 } from "./projects/project.js";
 export { createFolder, renameFolder } from "./projects/folder.js";
 export {
+  NO_OPEN_ITEMS,
   overdueDateBound,
   summarizeProject,
+  type OpenItemCounts,
   type ProjectSummary,
 } from "./projects/project-summary.js";
 export { createItem } from "./items/todo-item.js";

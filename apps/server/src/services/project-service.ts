@@ -2,6 +2,7 @@ import {
   createProject,
   FolderTree,
   EntityMissing,
+  NO_OPEN_ITEMS,
   overdueDateBound,
   renameProject,
   reorderProjects,
@@ -91,12 +92,12 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
     const now = yield* operationTime;
     const counts = yield* summaries.countOpen();
     const deadlines = yield* summaries.listOpenDeadlinesBefore(overdueDateBound(now, timeZone));
-    const openCounts = new Map(counts.map(({ projectId, openCount }) => [projectId, openCount]));
+    const openCounts = new Map(counts.map((row) => [row.projectId, row]));
     const openDeadlines = Map.groupBy(deadlines, ({ projectId }) => projectId);
     return rows.map((project) =>
       summarizeProject(
         project,
-        openCounts.get(project.id) ?? 0,
+        openCounts.get(project.id) ?? NO_OPEN_ITEMS,
         openDeadlines.get(project.id) ?? [],
         now,
         timeZone,
