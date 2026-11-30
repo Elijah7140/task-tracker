@@ -41,7 +41,7 @@ export const BILLING_ITEMS: ReadonlyArray<SeedItem> = [
 /** A project with nested folders and populated areas. */
 export const BILLING_PROJECT: SeedProject = {
   name: "Billing DB",
-  openCount: 6,
+  openTodoCount: 6,
   overdueCount: 1,
   items: BILLING_ITEMS,
   folders: [

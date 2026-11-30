@@ -55,7 +55,7 @@ it.effect("Opens a project from home and reads its nested folder navigation", ()
       const home = yield* client.ListProjects();
       const workspace = yield* client.LoadWorkspace({ projectId: project.id.toLowerCase() });
 
-      expect(home).toEqual([{ project, openCount: 1, overdueCount: 1 }]);
+      expect(home).toEqual([{ project, openTicketCount: 0, openTodoCount: 1, overdueCount: 1 }]);
       expect(project.createdAtUtc).toBe("2026-11-13T12:00:00Z");
       expect(project.id).toMatch(/^[0-9A-F-]{36}$/);
       expect(workspace).toEqual({
@@ -189,7 +189,7 @@ it.effect("Hides a deleted workspace and restores the project with its active de
         [parent.id, null],
         [child.id, parent.id],
       ]);
-      expect(home.find((summary) => summary.project.id === project.id)?.openCount).toBe(1);
+      expect(home.find((summary) => summary.project.id === project.id)?.openTodoCount).toBe(1);
     }),
   ),
 );
@@ -237,9 +237,11 @@ it.effect("Restores only the folder batch in its owning project after its parent
         message: "Restore the parent folder first.",
       });
       expect(deleted.folders).toEqual([]);
-      expect(hiddenHome.find((summary) => summary.project.id === projectId)?.openCount).toBe(0);
+      expect(hiddenHome.find((summary) => summary.project.id === projectId)?.openTodoCount).toBe(0);
       expect(restored.folders.map(({ id }) => id)).toEqual([parent.id, child.id]);
-      expect(restoredHome.find((summary) => summary.project.id === projectId)?.openCount).toBe(1);
+      expect(restoredHome.find((summary) => summary.project.id === projectId)?.openTodoCount).toBe(
+        1,
+      );
       expect(all.folders.find(({ id }) => id === older.id)?.parentFolderId).toBe(parent.id);
     }),
   ),
@@ -267,7 +269,7 @@ it.effect(
           message: "The operation could not be completed.",
         });
         expect(workspace.folders).toEqual([folder]);
-        expect(home[0]?.openCount).toBe(1);
+        expect(home[0]?.openTodoCount).toBe(1);
       }),
     ),
 );

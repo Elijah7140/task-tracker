@@ -1234,6 +1234,9 @@ Decisions (made autonomously per the owner's 2026-11-14 instruction; listed for 
 - **Tray.** With `KeepRunningInTray` on, closing the window hides it to a notification-area icon
   instead of quitting, so reminders keep firing. The tray menu has **Open** and **Quit**; a left
   click shows the in-progress card (§7.18). Start with the OS is covered in §7.13.
+  - A launch by the start-with-system entry opens straight into the tray, with no window,
+    when the setting is on and the tray icon shows (owner request, 29 Nov 2026). Without a
+    tray host the window shows. A relaunch, such as after an update, always shows it.
   - The window hides only when a tray host really shows the icon. Windows and macOS always
     have one. On Linux, a `StatusNotifierWatcher` must own its name on the session bus.
   - Without a tray host, closing minimises instead, so the window is never unreachable.
@@ -1316,7 +1319,9 @@ Its exact packaging and update decisions are recorded in `legacy-final:docs/PLAN
 - **Start with the system.** App Settings offers the option only for installed Windows and Linux
   builds. Default off. After saving, set or clear the per-user entry idempotently, using the
   Windows Run key or a desktop autostart file under absolute `XDG_CONFIG_HOME` or
-  `~/.config/autostart`. Linux uses the stable AppImage path. Preserve the stored preference if
+  `~/.config/autostart`. Linux uses the stable AppImage path. Both pass
+  `--started-with-system` so the launch can open into the tray (§7.12), and each launch
+  adds the argument to an entry an earlier version wrote without it. Preserve the stored preference if
   writing the entry fails and show the error. Uninstall removes the Windows entry. Document
   Linux cleanup. Keep the preference for reinstall and recreate the entry when saved again.
   Startup preferences stay outside undo history (§7.8). The legacy app used the Run value
@@ -1997,8 +2002,9 @@ accent for urgency. Keep the label or icon and sub-item attribution in §6.3.
 The window keeps the legacy 800×500 minimum size. Below 1024 px wide, Search results
 share the row width proportionally and truncate instead of collapsing a column.
 
-1. **Home.** Project cards show name, open count and overdue count, with a New Project
-   action.
+1. **Home.** Project cards show name, open tickets, open ToDos and overdue count, with a
+   New Project action. Open tickets counts every open ticket at any depth; open ToDos counts
+   only top-level open ToDos, so sub-items do not inflate it (owner request, 29 Nov 2026).
 2. **Project workspace.** The sidebar contains the root and nested folder tree, with
    context actions to create, rename, move and delete. Breadcrumbs show the current
    area. The main pane shows the open item tree with completion, type, title, ticket,

@@ -14,6 +14,8 @@ export function seedItem(
     CompletedAtUtc?: string;
     ItemTypeId?: string;
     PriorityLevelId?: string;
+    ItemKind?: "Todo" | "Ticket";
+    TicketNumber?: string;
   },
 ) {
   return Effect.gen(function* () {

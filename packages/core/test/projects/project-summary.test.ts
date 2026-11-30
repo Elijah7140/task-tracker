@@ -15,9 +15,11 @@ it("counts only the deadlines that have passed as overdue", () => {
     noDates,
   ];
 
-  const summary = summarizeProject(project, 9, deadlines, now, "UTC");
+  const counts = { openTicketCount: 4, openTodoCount: 9 };
 
-  expect(summary).toEqual({ project, openCount: 9, overdueCount: 2 });
+  const summary = summarizeProject(project, counts, deadlines, now, "UTC");
+
+  expect(summary).toEqual({ project, openTicketCount: 4, openTodoCount: 9, overdueCount: 2 });
 });
 
 it("bounds overdue dates two local days after now in the given zone", () => {

@@ -104,8 +104,30 @@ it.effect("Project summaries count open and overdue items", () =>
       const summaries = yield* projects.list();
 
       expect(summaries).toMatchObject([
-        { project: { id: project.id }, openCount: 1, overdueCount: 1 },
+        { project: { id: project.id }, openTodoCount: 1, overdueCount: 1 },
       ]);
+    }),
+  ),
+);
+
+it.effect("Project summaries count every open ticket and only top-level open ToDos", () =>
+  withServices(
+    Effect.gen(function* () {
+      const projects = yield* ProjectService;
+      const project = yield* projects.create("Project");
+      const id = (suffix: string) => `019A0000-0000-7000-8000-0000000000${suffix}`;
+      const ticket = { ItemKind: "Ticket" as const, TicketNumber: "JIRA-1" };
+      yield* seedItem(project.id, { Id: id("C1") });
+      yield* seedItem(project.id, { Id: id("C2"), ParentItemId: id("C1") });
+      yield* seedItem(project.id, { Id: id("C3"), ParentItemId: id("C1"), ...ticket });
+      yield* seedItem(project.id, { Id: id("C4"), ...ticket });
+      yield* seedItem(project.id, { Id: id("C5"), ParentItemId: id("C4") });
+      yield* seedItem(project.id, { Id: id("C6"), ...ticket, CompletedAtUtc: timestamp });
+      yield* seedItem(project.id, { Id: id("C7"), CompletedAtUtc: timestamp });
+
+      const summaries = yield* projects.list();
+
+      expect(summaries).toMatchObject([{ openTicketCount: 2, openTodoCount: 1 }]);
     }),
   ),
 );
@@ -137,9 +159,9 @@ it.effect(
         const summaries = yield* projects.list();
 
         expect(summaries).toMatchObject([
-          { project: { id: first.id }, openCount: 4, overdueCount: 1 },
-          { project: { id: second.id }, openCount: 1, overdueCount: 1 },
-          { project: { id: empty.id }, openCount: 0, overdueCount: 0 },
+          { project: { id: first.id }, openTodoCount: 4, overdueCount: 1 },
+          { project: { id: second.id }, openTodoCount: 1, overdueCount: 1 },
+          { project: { id: empty.id }, openTodoCount: 0, overdueCount: 0 },
         ]);
       }),
     ),
@@ -154,7 +176,7 @@ it.effect("Project summaries resolve deadlines in the server time zone", () =>
 
     const summaries = yield* projects.list();
 
-    expect(summaries).toMatchObject([{ openCount: 1, overdueCount: 1 }]);
+    expect(summaries).toMatchObject([{ openTodoCount: 1, overdueCount: 1 }]);
   }).pipe(
     Effect.provide(ProjectService.layer("Pacific/Auckland")),
     Effect.provide(FolderService.layer),

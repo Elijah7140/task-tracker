@@ -11,9 +11,9 @@ import { renderApp } from "../support/render-app.js";
 import { settleTheme, THEMES } from "../support/screenshots.js";
 
 const projects = [
-  { name: "Billing DB", openCount: 3, overdueCount: 1, items: [{ title: "Report" }] },
-  { name: "Website", openCount: 12 },
-  { name: "Data warehouse", openCount: 5, overdueCount: 4 },
+  { name: "Billing DB", openTodoCount: 3, overdueCount: 1, items: [{ title: "Report" }] },
+  { name: "Website", openTodoCount: 12 },
+  { name: "Data warehouse", openTodoCount: 5, overdueCount: 4 },
 ];
 
 const item = (name: string) => menuPopup("file").getByRole("menuitem", { name });

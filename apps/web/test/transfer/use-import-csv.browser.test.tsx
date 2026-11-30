@@ -10,10 +10,10 @@ const TOKEN = "C".repeat(43);
 
 const billing = {
   name: "Billing DB",
-  openCount: 3,
+  openTodoCount: 3,
   folders: [{ name: "dbo" }, { name: "Tables", parent: "dbo" }],
 };
-const website = { name: "Website", openCount: 5 };
+const website = { name: "Website", openTodoCount: 5 };
 
 const invalidPreview = {
   fileName: "broken.csv",
