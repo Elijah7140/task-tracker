@@ -1311,7 +1311,12 @@ Its exact packaging and update decisions are recorded in `legacy-final:docs/PLAN
   A `v*` tag packages Windows x64 on `windows-latest`, Linux x64 on `ubuntu-latest` and macOS
   arm64 on `macos-latest`. Only the publish job can write to the repository.
 - **Updates.** Installed builds offer manual Check for updates, then Download and Restart to
-  update. Uninstalled builds show an informational message and make no request. Display
+  update. They also check quietly at launch and every hour after; a quiet check changes nothing
+  unless it finds a newer release, and is skipped while one is offered, downloading or ready.
+  While an update is available or ready, a small tag at the right end of the title bar, below the
+  window controls, says so; clicking it opens App Settings and focuses the About card. A
+  download left ready before the window reloaded shows the tag as ready. Downloading still
+  waits for the user. Uninstalled builds show an informational message and make no request. Display
   unavailable feed and network errors separately. Keep download and ready state across
   navigation. Check the active draft before restarting. If the user declines, defer applying
   the update until the next normal launch. Accept a configurable feed. The default feed is the

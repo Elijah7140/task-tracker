@@ -216,4 +216,52 @@ describe("createAppUpdateStore", () => {
     expect(page.state().status).toBe(UPDATE_TEXT.readyToRestart);
     expect(page.state().canRestart()).toBe(true);
   });
+  it("A background check offers a newer release without a checking status", async () => {
+    const bridge = new FakeInstallationBridge();
+    bridge.checkResult = { outcome: "available", version: "0.2.0" };
+    const page = createPage(bridge);
+
+    const check = page.state().checkInBackground();
+    const statusWhileChecking = page.state().status;
+    await check;
+
+    expect(statusWhileChecking).toBeNull();
+    expect(page.state().availableVersion).toBe("0.2.0");
+    expect(page.state().status).toBe("Version 0.2.0 is available.");
+    expect(page.state().busy).toBe(false);
+  });
+
+  it("A background check that finds nothing leaves the status alone", async () => {
+    const bridge = new FakeInstallationBridge();
+    bridge.checkResult = { outcome: "failed" };
+    const page = createPage(bridge);
+
+    await page.state().checkInBackground();
+
+    expect(page.state().status).toBeNull();
+    expect(page.state().availableVersion).toBeNull();
+    expect(page.state().busy).toBe(false);
+  });
+
+  it("A background check is skipped while an update is offered or ready", async () => {
+    const bridge = new FakeInstallationBridge();
+    const page = await readyToRestart(bridge);
+    const checksBefore = bridge.checkCount;
+
+    await page.state().checkInBackground();
+
+    expect(bridge.checkCount).toBe(checksBefore);
+    expect(page.state().readyToRestart).toBe(true);
+  });
+
+  it("Taking a reveal request clears it", () => {
+    const page = createPage(new FakeInstallationBridge());
+    page.state().requestReveal();
+
+    const first = page.state().takeReveal();
+    const second = page.state().takeReveal();
+
+    expect(first).toBe(true);
+    expect(second).toBe(false);
+  });
 });

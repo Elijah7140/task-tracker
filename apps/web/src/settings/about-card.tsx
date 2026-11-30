@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useStore } from "zustand";
 import type { DesktopInstallationInfo } from "../native/desktop-installation.js";
 import { useRunReturnGuards } from "../shell/return-guards.js";
@@ -49,12 +49,28 @@ function UpdateActions() {
   );
 }
 
+/** Scrolls the card into view and focuses it when the update tag asks. */
+function useRevealOnRequest() {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const requested = useStore(appUpdateStore, (state) => state.revealRequested);
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!requested || card === null || !appUpdateStore.getState().takeReveal()) {
+      return;
+    }
+    card.scrollIntoView({ block: "center" });
+    card.focus({ preventScroll: true });
+  }, [requested]);
+  return cardRef;
+}
+
 /**
  * App Settings' About card (§7.13): the build version and the manual update
  * controls. Restarting to update first resolves unsaved drafts on the page.
  */
 export function AboutCard({ installation }: AboutCardProps) {
   const status = useStore(appUpdateStore, (state) => state.status);
+  const cardRef = useRevealOnRequest();
   useEffect(() => {
     if (installation.readyVersion !== null) {
       appUpdateStore.getState().showReady();
@@ -62,18 +78,20 @@ export function AboutCard({ installation }: AboutCardProps) {
   }, [installation.readyVersion]);
 
   return (
-    <SectionCard title="About" testId="about-card">
-      <p data-testid="about-version" className="text-sm text-fg">
-        Task Tracker version {installation.version}
-      </p>
-      <UpdateActions />
-      <p
-        role="status"
-        data-testid="update-status"
-        className="text-[13px] text-fg-muted empty:hidden"
-      >
-        {status}
-      </p>
-    </SectionCard>
+    <div ref={cardRef} role="group" tabIndex={-1} aria-label="About" className="outline-none">
+      <SectionCard title="About" testId="about-card">
+        <p data-testid="about-version" className="text-sm text-fg">
+          Task Tracker version {installation.version}
+        </p>
+        <UpdateActions />
+        <p
+          role="status"
+          data-testid="update-status"
+          className="text-[13px] text-fg-muted empty:hidden"
+        >
+          {status}
+        </p>
+      </SectionCard>
+    </div>
   );
 }

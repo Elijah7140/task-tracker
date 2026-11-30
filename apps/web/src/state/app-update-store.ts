@@ -25,8 +25,9 @@ export const UPDATE_TEXT = {
 
 /**
  * The Check for updates part of App Settings. It lives outside the page, so a
- * download and its ready state survive navigation. The app checks only when
- * the user asks, so it makes no network request on its own.
+ * download and its ready state survive navigation. Installed builds also check
+ * in the background at launch and every hour, and the title bar's update tag
+ * shows what those checks found (§7.13).
  */
 export interface AppUpdateState {
   readonly status: string | null;
@@ -34,10 +35,21 @@ export interface AppUpdateState {
   /** The release the last check offered, until it is downloaded. */
   readonly availableVersion: string | null;
   readonly readyToRestart: boolean;
+  /** Set by the update tag until the About card scrolls itself into view. */
+  readonly revealRequested: boolean;
   readonly canCheck: () => boolean;
   readonly canDownload: () => boolean;
   readonly canRestart: () => boolean;
   readonly check: () => Promise<void>;
+  /**
+   * A quiet check: it reports only a newer release, and skips while a check or
+   * download runs or an update is already offered or ready.
+   */
+  readonly checkInBackground: () => Promise<void>;
+  /** Asks the About card to scroll into view and take focus. */
+  readonly requestReveal: () => void;
+  /** Clears a reveal request, returning whether there was one. */
+  readonly takeReveal: () => boolean;
   readonly download: () => Promise<void>;
   /** Restarts after `confirmLeave` resolves the open drafts; declining keeps the update ready. */
   readonly restart: (confirmLeave: () => Promise<boolean>) => Promise<void>;
@@ -92,12 +104,29 @@ function updateActions(bridge: InstallationBridge, set: SetState, get: GetState)
   return { check, download, restart };
 }
 
+/** The background check, which leaves the status alone unless it finds a release. */
+function backgroundCheck(bridge: InstallationBridge, set: SetState, get: GetState) {
+  return async () => {
+    const { busy, readyToRestart, availableVersion } = get();
+    if (busy || readyToRestart || availableVersion !== null) {
+      return;
+    }
+    set({ busy: true });
+    const result = await bridge.check();
+    if (result.outcome === "available") {
+      set({ availableVersion: result.version, status: checkStatus(result) });
+    }
+    set({ busy: false });
+  };
+}
+
 /** No check made and nothing downloaded, as on launch. */
 export const initialAppUpdateValues = {
   status: null,
   busy: false,
   availableVersion: null,
   readyToRestart: false,
+  revealRequested: false,
 } as const satisfies Partial<AppUpdateState>;
 
 /** Creates the update state over `bridge`; tests pass a fake feed. */
@@ -108,6 +137,13 @@ export function createAppUpdateStore(bridge: InstallationBridge): StoreApi<AppUp
     canDownload: () => get().availableVersion !== null && !get().busy,
     canRestart: () => get().readyToRestart && !get().busy,
     ...updateActions(bridge, set, get),
+    checkInBackground: backgroundCheck(bridge, set, get),
+    requestReveal: () => set({ revealRequested: true }),
+    takeReveal: () => {
+      const requested = get().revealRequested;
+      set({ revealRequested: false });
+      return requested;
+    },
     showReady: () => {
       if (!get().readyToRestart && !get().busy) {
         set({ availableVersion: null, readyToRestart: true, status: UPDATE_TEXT.readyToRestart });

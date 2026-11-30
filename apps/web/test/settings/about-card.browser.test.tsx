@@ -50,15 +50,17 @@ describe("AboutCard", () => {
   });
 
   it("Pressing Enter on Check for updates offers a newer release", async () => {
-    const desktop = offerUpdate();
+    const desktop = new FakeDesktopInstallation().install();
     await openAppSettings();
+    await expect.poll(() => desktop.checkCount).toBe(1);
+    desktop.checkResult = { outcome: "available", version: "0.2.0" };
 
     checkButton().element().focus();
     await userEvent.keyboard("{Enter}");
 
     await expect.element(downloadButton()).toBeVisible();
     await expect.element(updateStatus()).toHaveTextContent("Version 0.2.0 is available.");
-    expect(desktop.checkCount).toBe(1);
+    expect(desktop.checkCount).toBe(2);
   });
 
   it("Clicking Check for updates in an uninstalled build explains why there are none", async () => {
