@@ -98,7 +98,8 @@ const sameWorkspaceLayout = (left: WorkspaceLayoutDraft, right: WorkspaceLayoutD
   left.scaleCardColumnsToWindow === right.scaleCardColumnsToWindow &&
   left.addLinePosition === right.addLinePosition &&
   left.detailsPanelPosition === right.detailsPanelPosition &&
-  left.cardSortOrder === right.cardSortOrder;
+  left.cardSortOrder === right.cardSortOrder &&
+  left.projectSortOrder === right.projectSortOrder;
 
 const ADD_LINE_OPTIONS = [
   { value: "Top", label: "Top" },
@@ -107,11 +108,17 @@ const ADD_LINE_OPTIONS = [
 
 /** The Card order choices (§7.17); the first is the default. */
 const CARD_SORT_OPTIONS = [
-  { value: "DueDateThenStatus", label: "Due date, then status" },
+  { value: "DueDateStatusTicket", label: "Due date, status, ticket" },
   { value: "StatusThenDueDate", label: "Status, then due date" },
   { value: "Status", label: "Status only" },
   { value: "DueDate", label: "Due date only" },
   { value: "Manual", label: "Manual order" },
+] as const;
+
+/** The Project order choices (§7.19); Custom follows each project's Position. */
+const PROJECT_SORT_OPTIONS = [
+  { value: "Custom", label: "Custom order" },
+  { value: "Alphabetical", label: "Alphabetical" },
 ] as const;
 
 const DETAILS_POSITION_OPTIONS = [
@@ -312,6 +319,16 @@ function WorkspaceLayoutChoices({ form }: { readonly form: GlobalForm }) {
           options={CARD_SORT_OPTIONS}
           ariaLabel="Card order"
           testId="global-card-sort-order"
+        />
+        <span aria-hidden="true" className="text-sm text-fg">
+          Project order
+        </span>
+        <Select
+          value={layout.projectSortOrder}
+          onValueChange={(projectSortOrder) => edit({ projectSortOrder })}
+          options={PROJECT_SORT_OPTIONS}
+          ariaLabel="Project order"
+          testId="global-project-sort-order"
         />
         <span aria-hidden="true" className="text-sm text-fg">
           Add-item line position

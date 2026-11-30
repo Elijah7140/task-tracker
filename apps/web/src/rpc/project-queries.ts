@@ -32,3 +32,6 @@ export const deleteProjectAtom = TaskTrackerClient.mutation("DeleteProject");
 
 /** Sets or clears a project's icon (§7.19). */
 export const setProjectIconAtom = TaskTrackerClient.mutation("SetProjectIcon");
+
+/** Saves the order of every active project, as one undo step (§7.19). */
+export const reorderProjectsAtom = TaskTrackerClient.mutation("ReorderProjects");

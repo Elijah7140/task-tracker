@@ -1,53 +1,38 @@
-import type { Urgency } from "../urgency/displayed-urgency.js";
-
-const urgencyRank: Record<Urgency, number> = {
-  Overdue: 0,
-  Imminent: 1,
-  Approaching: 2,
-  None: 3,
-};
+import type { CardSortKey, TextComparator } from "../ordering/card-order.js";
 
 /** What decides an in-progress item's place on the tray card (§7.18). */
 export interface InProgressSortKey {
-  readonly urgency: Urgency;
+  /** The project's position in the project order; the tray groups items by project. */
+  readonly projectRank: number;
   /** The priority level's position in its list; lower is more important. Null without one. */
   readonly priorityRank: number | null;
-  readonly deadline: Temporal.Instant | null;
+  readonly card: CardSortKey;
   readonly title: string;
 }
 
-/** Sorts present numbers ascending and puts missing ones last. */
-function compareMissingLast(left: number | null, right: number | null): number {
-  if (left === right) {
-    return 0;
+/** Like the card grid's sections: no priority first, then levels in list order (§7.17). */
+function comparePriorities(left: number | null, right: number | null): number {
+  if (left === null || right === null) {
+    return left === right ? 0 : left === null ? -1 : 1;
   }
-  if (left === null) {
-    return 1;
-  }
-  return right === null ? -1 : left - right;
-}
-
-function compareDeadlines(left: Temporal.Instant | null, right: Temporal.Instant | null): number {
-  return compareMissingLast(
-    left === null ? null : Number(left.epochMilliseconds),
-    right === null ? null : Number(right.epochMilliseconds),
-  );
+  return left - right;
 }
 
 /**
- * Orders the tray card's in-progress items (§7.18): most urgent first, then by
- * priority rank, then by earliest deadline, then by title with `compareTitles`.
- * Items without a priority or deadline come after those with one.
+ * Orders the tray card's in-progress items (§7.18) the way the workspace grid would show them
+ * side by side: by project order, then by priority with no priority first, then by
+ * `compareCards` (the Card order), then by title with `compareTitles`.
  */
 export function compareInProgress(
   left: InProgressSortKey,
   right: InProgressSortKey,
-  compareTitles: (left: string, right: string) => number,
+  compareCards: (left: CardSortKey, right: CardSortKey) => number,
+  compareTitles: TextComparator,
 ): number {
   return (
-    urgencyRank[left.urgency] - urgencyRank[right.urgency] ||
-    compareMissingLast(left.priorityRank, right.priorityRank) ||
-    compareDeadlines(left.deadline, right.deadline) ||
+    left.projectRank - right.projectRank ||
+    comparePriorities(left.priorityRank, right.priorityRank) ||
+    compareCards(left.card, right.card) ||
     compareTitles(left.title, right.title)
   );
 }

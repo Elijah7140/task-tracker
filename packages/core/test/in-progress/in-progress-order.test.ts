@@ -1,54 +1,66 @@
 import { expect, it } from "@effect/vitest";
-import { compareInProgress, type InProgressSortKey } from "../../src/index.js";
+import {
+  cardComparator,
+  compareInProgress,
+  type CardSortKey,
+  type InProgressSortKey,
+} from "../../src/index.js";
 
-const compareTitles = (left: string, right: string) => left.localeCompare(right);
+const compareText = (left: string, right: string) => left.localeCompare(right);
+const compareCards = cardComparator("DueDateStatusTicket", compareText);
 
-function key(title: string, overrides: Partial<InProgressSortKey> = {}): InProgressSortKey {
-  return { title, urgency: "None", priorityRank: null, deadline: null, ...overrides };
+function key(
+  title: string,
+  overrides: Partial<Omit<InProgressSortKey, "card">> & { card?: Partial<CardSortKey> } = {},
+): InProgressSortKey {
+  const card = { dueDate: null, dueTime: null, statusRank: 0, ticketNumber: null };
+  return {
+    title,
+    projectRank: 0,
+    priorityRank: null,
+    ...overrides,
+    card: { ...card, ...overrides.card },
+  };
 }
 
 function order(keys: readonly InProgressSortKey[]): string[] {
   return keys
-    .toSorted((left, right) => compareInProgress(left, right, compareTitles))
+    .toSorted((left, right) => compareInProgress(left, right, compareCards, compareText))
     .map((k) => k.title);
 }
 
-it("Puts the most urgent items first", () => {
+it("Groups items by project order before anything else", () => {
   const keys = [
-    key("none"),
-    key("approaching", { urgency: "Approaching" }),
-    key("overdue", { urgency: "Overdue" }),
-    key("imminent", { urgency: "Imminent" }),
+    key("second project, due today", { projectRank: 1, card: { dueDate: "2026-11-30" } }),
+    key("first project, undated", { projectRank: 0 }),
   ];
 
   const titles = order(keys);
 
-  expect(titles).toEqual(["overdue", "imminent", "approaching", "none"]);
+  expect(titles).toEqual(["first project, undated", "second project, due today"]);
 });
 
-it("Orders equally urgent items by priority rank with unprioritised items last", () => {
+it("Orders a project's items by priority with no priority first, like the card grid", () => {
   const keys = [
-    key("no priority"),
     key("low", { priorityRank: 2 }),
+    key("no priority"),
     key("high", { priorityRank: 0 }),
   ];
 
   const titles = order(keys);
 
-  expect(titles).toEqual(["high", "low", "no priority"]);
+  expect(titles).toEqual(["no priority", "high", "low"]);
 });
 
-it("Breaks priority ties by earliest deadline and then by title", () => {
-  const soon = Temporal.Instant.from("2026-11-21T10:00:00Z");
-  const later = Temporal.Instant.from("2026-11-25T10:00:00Z");
+it("Breaks priority ties by the card order and then by title", () => {
   const keys = [
     key("b undated", { priorityRank: 1 }),
-    key("later", { priorityRank: 1, deadline: later }),
+    key("next week", { priorityRank: 1, card: { dueDate: "2026-12-07" } }),
     key("a undated", { priorityRank: 1 }),
-    key("soon", { priorityRank: 1, deadline: soon }),
+    key("today", { priorityRank: 1, card: { dueDate: "2026-11-30" } }),
   ];
 
   const titles = order(keys);
 
-  expect(titles).toEqual(["soon", "later", "a undated", "b undated"]);
+  expect(titles).toEqual(["today", "next week", "a undated", "b undated"]);
 });

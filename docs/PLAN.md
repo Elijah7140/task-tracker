@@ -440,7 +440,8 @@ otherwise the global value.
 | `UrgencyRedThreshold` | duration | 24 hours | yes |
 | `WorkspaceCardColumns` | whole number, 1–8 | 4 | no (§7.17) |
 | `ScaleCardColumnsToWindow` | boolean | on | no (§7.17) |
-| `CardSortOrder` | `DueDateThenStatus`, `StatusThenDueDate`, `Status`, `DueDate` or `Manual` | `DueDateThenStatus` | no (§7.17) |
+| `CardSortOrder` | `DueDateStatusTicket`, `StatusThenDueDate`, `Status`, `DueDate` or `Manual` | `DueDateStatusTicket` | no (§7.17, §7.18) |
+| `ProjectSortOrder` | `Custom` or `Alphabetical` | `Custom` | no (§7.18) |
 | `AddLinePosition` | `Top` or `Bottom` | `Top` | no (§7.17) |
 | `DetailsPanelPosition` | `Side` or `Top` | `Side` | no (§7.19) |
 | `TodoAddOpensDetails` / `TicketAddOpensDetails` | boolean | off | no (§7.19) |
@@ -1385,7 +1386,7 @@ were made autonomously; they are listed for review.
   today's local day, which is computed with the explicitly passed time zone (§5.4). Reopening an
   item removes it. Deleted items, and items in deleted projects or folders, are excluded.
 - **Layout.**
-  - Items are grouped by project, in project order, with the area path, for example
+  - Items are grouped by project, in the Project order (§7.18), with the area path, for example
     "Billing DB › dbo", shown as a subtitle.
   - Within a project the tree shape is kept.
   - A completed parent with completed-today children is collapsed by default and shows a count.
@@ -1649,10 +1650,12 @@ below were made while building it and are listed for review.
   move an item to an unused level.
 - **Card order** (owner, 30 Nov 2026; replaces order by status, 25 Nov 2026). At every level, the
   cards inside a priority section sort by App Settings › **Card order** (`cardSortOrder`, global):
-  - **Due date, then status** (the default). Cards with a due date come first, soonest first, so
-    a card due today (or overdue) leads its section. On one date a timed card comes before a
+  - **Due date, status, ticket** (the default). Cards with a due date come first, soonest first,
+    so a card due today (or overdue) leads its section. On one date a timed card comes before a
     date-only one, which is due at the end of the day (§6.3). Undated cards follow. Cards with
-    the same date, and undated cards, then sort by status.
+    the same date, and undated cards, then sort by status, then by ticket number in natural
+    order (INC-9 before INC-10, ignoring case), with cards without a ticket number last
+    (owner, 30 Nov 2026).
   - **Status, then due date**, **Status only**, **Due date only**, or **Manual order**.
   Status order is the status's position in the Statuses list (App Settings › Statuses, which can
   be reordered), so In progress comes before Testing, and cards with no status come last. Only a
@@ -1743,10 +1746,19 @@ workspace card, so in-progress work can be viewed, checked off and added to from
     carry the mark.
 - **The stack.** `LoadInProgressItems` returns every open item, of either kind, at any depth,
   that is not deleted, not in a deleted project or folder, and whose status is marked. Each row
-  carries the item and area IDs, kind, ticket number, title, area path, status, priority label,
+  carries the item and area IDs, kind, ticket number, title, project name, folder path, status, priority label,
   due date and time, and the item's own urgency from its project's thresholds (§6.3).
-  - **Order:** most urgent first, then priority rank, then earliest effective deadline, then
-    title. Items without a priority or deadline come after those with one.
+  - **Order** (owner, 30 Nov 2026; replaces most urgent first): grouped by project in the
+    project order, then as the workspace grid sorts cards (§7.17): by priority with no priority
+    first, then levels in list order, then by **Card order**, then by title. Each row carries
+    its project's name and its folder path (folder names joined by " › ", or none at the
+    project's root) instead of one area path.
+  - **Project order.** App Settings › **Project order** (`projectSortOrder`, global): **Custom
+    order** (the default) follows each project's position, `Project.SortOrder`; **Alphabetical**
+    lists projects by name, culture-aware and ignoring case. The same order lists projects in
+    the sidebar, on Home and on Today (§7.14). Project Settings › **Position** sets a project's position ("2 of
+    5", 1 first). A change saves at once through `ReorderProjects` as one undo step, "Reorder
+    projects". While the order is Alphabetical the position is disabled and says why.
 - **Tray icon.** The tray icon is a drawn checklist: three ticks and lines on a blue tile. The
   window, taskbar and executable use the same checklist art. Generate `assets/icon.ico` and
   `assets/icon.png` from `assets/icon.svg` with `node apps/desktop/scripts/icons.mjs`. The tray icon
@@ -1757,8 +1769,9 @@ workspace card, so in-progress work can be viewed, checked off and added to from
   - **Cards:** every item of the stack, in its order, as the workspace grid's card (§7.17):
     the header with the circle, title, status chip, ticket number, due date and urgency tint,
     the inline-editable Notes, the full outline of descendants with their circles and
-    "n completed" expanders, each row's **+**, and the "Add a ToDo…" line. Above each card a
-    caption names its project and folder and offers **Open**. Each card reads its area's
+    "n completed" expanders, each row's **+**, and the "Add a ToDo…" line. Cards are grouped
+    under their project's name, shown once over the group (owner, 30 Nov 2026). Above each
+    card a caption names its folder, when it is in one, and offers **Open**. Each card reads its area's
     snapshot (`LoadArea`), so it shows exactly what the workspace shows.
   - **Description:** a ticket's Detail with text always shows on its tray card, even when
     its workspace card hides it (§7.17), cut to two lines ending in "…" with **Show more** under it. Show more
@@ -2250,6 +2263,11 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
 28. **Set due date to a Friday (30 Nov 2026).** Every item row menu offers **Set due date ▸**
     with the next four Fridays, today first when it is a Friday. It keeps the due time and is
     disabled for completed items (§7.14).
+29. **Ticket number, project groups and project order (30 Nov 2026).** The default Card
+    order breaks status ties by ticket number. The tray card follows the grid's order: grouped
+    under one heading per project, then priority (none first), then Card order. Projects list in
+    a position set in Project Settings, used by the sidebar, Home and the tray, or by name when
+    App Settings › Project order is Alphabetical (§6.5, §7.17, §7.18).
 
 ## Appendix A. Historical review log
 

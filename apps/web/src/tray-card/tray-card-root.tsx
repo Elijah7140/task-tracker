@@ -12,8 +12,10 @@ import { followExpandedDetails, keepExpandedDetails } from "../state/expanded-de
 import { useAppliedTheme } from "../state/use-applied-theme.js";
 import { useAppliedUrgencyColors } from "../state/use-applied-urgency-colors.js";
 import { ItemSurfaceContext } from "../workspace/item-surface.js";
+import { groupInProgressByProject, type InProgressGroup } from "./in-progress-groups.js";
 import {
   InProgressCards,
+  InProgressProjectGroup,
   KeepOnTopButton,
   PopOutButton,
   TrayCardEmpty,
@@ -40,18 +42,45 @@ function LoadFailure({ message }: { readonly message: string }) {
   );
 }
 
-/** Every in-progress item as a workspace card, in the stack's order (§7.18). */
-function Stack({
-  items,
-  layout,
-  showItems,
-  autoHideCompleted,
-}: {
+interface StackProps {
   readonly items: ReadonlyArray<Item>;
   readonly layout: TrayCardLayout;
   readonly showItems: boolean;
   readonly autoHideCompleted: boolean;
+}
+
+/** One project's group: its name once over its cards, in the stack's order (§7.18). */
+function ProjectGroup({
+  group,
+  timeZone,
+  ...props
+}: Omit<StackProps, "items"> & {
+  readonly group: InProgressGroup;
+  readonly timeZone: string;
 }) {
+  return (
+    <InProgressProjectGroup projectId={group.projectId} projectName={group.projectName}>
+      <InProgressCards layout={props.layout} label={`In progress in ${group.projectName}`}>
+        {group.items.map((item) => (
+          <li key={item.itemId} data-testid="tray-card-item" data-item-id={item.itemId}>
+            <TrayItemCard
+              item={item}
+              timeZone={timeZone}
+              showItems={props.showItems}
+              autoHideCompleted={props.autoHideCompleted}
+            />
+          </li>
+        ))}
+      </InProgressCards>
+    </InProgressProjectGroup>
+  );
+}
+
+/**
+ * Every in-progress item as a workspace card, grouped under its project's name in the stack's
+ * order (§7.18).
+ */
+function Stack({ items, ...props }: StackProps) {
   const info = useAtomValue(serverInfoAtom);
   useEffect(() => {
     keepExpandedDetails(items.map((item) => item.itemId));
@@ -67,18 +96,16 @@ function Stack({
   }
   return (
     <ItemSurfaceContext value="tray">
-      <InProgressCards layout={layout}>
-        {items.map((item) => (
-          <li key={item.itemId} data-testid="tray-card-item" data-item-id={item.itemId}>
-            <TrayItemCard
-              item={item}
-              timeZone={info.value.timeZone}
-              showItems={showItems}
-              autoHideCompleted={autoHideCompleted}
-            />
-          </li>
+      <div className="flex flex-col gap-4">
+        {groupInProgressByProject(items).map((group) => (
+          <ProjectGroup
+            key={group.projectId}
+            group={group}
+            timeZone={info.value.timeZone}
+            {...props}
+          />
         ))}
-      </InProgressCards>
+      </div>
     </ItemSurfaceContext>
   );
 }

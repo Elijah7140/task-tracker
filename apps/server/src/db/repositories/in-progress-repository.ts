@@ -10,8 +10,11 @@ export const InProgressItemRow = Schema.Struct({
   itemKind: Schema.Literals(["Todo", "Ticket"]),
   ticketNumber: Schema.NullOr(Schema.String),
   title: Schema.String,
-  areaPath: Schema.String,
+  projectName: Schema.String,
+  projectSortOrder: Schema.Int,
+  folderPath: Schema.NullOr(Schema.String),
   statusName: Schema.String,
+  statusRank: Schema.Int,
   priorityName: Schema.NullOr(Schema.String),
   priorityNumber: Schema.NullOr(Schema.Int),
   priorityRank: Schema.NullOr(Schema.Int),
@@ -21,8 +24,9 @@ export const InProgressItemRow = Schema.Struct({
 
 /**
  * Open items that are neither deleted nor in a deleted project or folder and
- * whose status is marked In progress, each with its lookup names and the
- * project and folder names that hold it, joined by " › " outermost first. A
+ * whose status is marked In progress, each with its lookup names and ranks, its
+ * project's name and position, and the folder names that hold it, joined by
+ * " › " outermost first (null at the project's root). A
  * folder chain that reaches a deleted folder never reaches the top, so its
  * items drop out. Exported so tests can inspect its query plan.
  */
@@ -43,7 +47,8 @@ export const inProgressQuery = (sql: SqlClient.SqlClient) => sql`
   )
   SELECT i.Id AS itemId, p.Id AS projectId, i.FolderId AS folderId, i.ItemKind AS itemKind,
     i.TicketNumber AS ticketNumber, i.Title AS title,
-    p.Name || coalesce(' › ' || paths.Path, '') AS areaPath, s.Name AS statusName,
+    p.Name AS projectName, p.SortOrder AS projectSortOrder, paths.Path AS folderPath,
+    s.Name AS statusName, s.SortOrder AS statusRank,
     l.Name AS priorityName, l.Number AS priorityNumber, l.SortOrder AS priorityRank,
     i.DueDate AS dueDate, i.DueTime AS dueTime
   FROM active JOIN TodoItem i ON i.Id = active.Id

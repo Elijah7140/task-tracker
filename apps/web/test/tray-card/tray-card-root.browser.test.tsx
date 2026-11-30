@@ -39,7 +39,13 @@ const PROJECT: SeedProject = {
     },
   ],
   items: [
-    { title: OUTAGE, kind: "Ticket", ticketNumber: "INC-42", status: "In progress" },
+    {
+      title: OUTAGE,
+      kind: "Ticket",
+      ticketNumber: "INC-42",
+      status: "In progress",
+      priority: "Low",
+    },
     { title: QUEUED, status: "Queued" },
     { title: TESTING, status: "Testing" },
   ],
@@ -163,13 +169,11 @@ describe("contents", () => {
     await expect.element(trayCard().getByTestId("tray-card-count")).toHaveTextContent("2");
   });
 
-  it("A card has the workspace header, notes, outline and add line under its area", async () => {
+  it("A card has the workspace header, notes, outline and add line under its folder", async () => {
     await renderTrayCard({ projects: [PROJECT] });
     const review = cardFor(REVIEW);
 
-    await expect
-      .element(review.getByTestId("tray-card-area"))
-      .toHaveTextContent("Billing › dbo › Views");
+    await expect.element(review.getByTestId("tray-card-area")).toHaveTextContent("dbo › Views");
 
     await expect.element(review.getByTestId("item-status-chip")).toHaveTextContent("In progress");
     await expect
@@ -198,16 +202,23 @@ describe("contents", () => {
     await expect.element(trayCard().getByTestId("item-drag-handle")).not.toBeInTheDocument();
   });
 
-  it("Cards keep the server's order, most urgent first", async () => {
-    await renderTrayCard({
-      projects: [PROJECT],
-      configure: (store) => store.inProgress.urgency.set(itemNamed(store, OUTAGE).id, "Overdue"),
-    });
-    await expect.element(cardTree(REVIEW)).toBeVisible();
+  it("Cards keep the server's order under one name per project", async () => {
+    const clockTower: SeedProject = {
+      name: "ClockTower",
+      items: [{ title: "Sync clocks", status: "In progress" }],
+    };
+    await renderTrayCard({ projects: [PROJECT, clockTower] });
+    await expect.element(cardTree("Sync clocks")).toBeVisible();
 
     const labels = cardLabelsInOrder();
+    const projectNames = trayCard().getByTestId("tray-card-project-name").elements();
 
-    expect(labels).toEqual([OUTAGE_LABEL, REVIEW]);
+    expect(labels).toEqual([REVIEW, OUTAGE_LABEL, "Sync clocks"]);
+    expect(projectNames.map((heading) => heading.textContent)).toEqual(["Billing", "ClockTower"]);
+    await expect.element(cardFor(OUTAGE_LABEL).getByTestId("tray-card-area")).toHaveTextContent("");
+    await expect
+      .element(trayCard().getByRole("list", { name: "In progress in Billing" }))
+      .toBeVisible();
   });
 });
 

@@ -67,7 +67,7 @@ function LoadedTrayCard({
 }
 
 /**
- * One item of the in-progress stack (§7.18): where it lives with Open above the same card
+ * One item of the in-progress stack (§7.18): its folder with Open above the same card
  * the workspace grid draws, with its notes, outline and add line. Checking, adding and
  * notes work as in the workspace.
  */
@@ -86,7 +86,7 @@ export function TrayItemCard(props: TrayItemCardProps) {
   return (
     <div className="flex flex-col gap-1">
       <TrayItemCaption
-        areaPath={item.areaPath}
+        folderPath={item.folderPath}
         label={itemLabel(item)}
         onOpen={() => void openItemFromTrayCard(item.itemId)}
       />

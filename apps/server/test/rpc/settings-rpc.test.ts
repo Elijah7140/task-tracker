@@ -49,7 +49,8 @@ const DEFAULT_WORKSPACE_LAYOUT = {
   scaleCardColumnsToWindow: true,
   addLinePosition: "Top",
   detailsPanelPosition: "Side",
-  cardSortOrder: "DueDateThenStatus",
+  cardSortOrder: "DueDateStatusTicket",
+  projectSortOrder: "Custom",
 };
 const DEFAULT_REMINDERS = {
   remindersEnabled: true,
@@ -174,6 +175,7 @@ it.effect("Saves the workspace layout choices and keeps them when a save omits t
         addLinePosition: "Bottom",
         detailsPanelPosition: "Top",
         cardSortOrder: "StatusThenDueDate",
+        projectSortOrder: "Alphabetical",
       } as const;
 
       yield* client.SaveGlobalSettings({ settings: { ...defaults, workspaceLayout } });
@@ -189,6 +191,7 @@ it.effect("Saves the workspace layout choices and keeps them when a save omits t
         { Key: "autoCompleteParents", Value: "false" },
         { Key: "cardSortOrder", Value: "StatusThenDueDate" },
         { Key: "detailsPanelPosition", Value: "Top" },
+        { Key: "projectSortOrder", Value: "Alphabetical" },
         { Key: "scaleCardColumnsToWindow", Value: "false" },
       ]);
     }),

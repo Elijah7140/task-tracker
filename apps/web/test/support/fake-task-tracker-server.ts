@@ -879,7 +879,21 @@ function handlers(store: FakeProjectStore) {
       history.track(folder.CreateFolder(payload), ({ name }) => `Create '${name}'`),
     RenameFolder: (payload) =>
       history.track(folder.RenameFolder(payload), () => `Rename '${payload.name.trim()}'`),
-    ReorderProjects: notUsed,
+    ReorderProjects: ({ projectIds }) =>
+      history.track(
+        record("ReorderProjects").pipe(
+          Effect.map(() => {
+            const byId = new Map(store.summaries.map((summary) => [summary.project.id, summary]));
+            store.summaries = projectIds.flatMap((id, sortOrder) => {
+              const summary = byId.get(id);
+              return summary === undefined
+                ? []
+                : [{ ...summary, project: { ...summary.project, sortOrder } }];
+            });
+          }),
+        ),
+        () => "Reorder projects",
+      ),
     ReorderFolders: notUsed,
     RestoreProject: notUsed,
     RestoreFolder: notUsed,

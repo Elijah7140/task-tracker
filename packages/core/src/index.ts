@@ -123,6 +123,8 @@ export {
   type AddLinePosition,
   CARD_SORT_ORDERS,
   type CardSortOrder,
+  PROJECT_SORT_ORDERS,
+  type ProjectSortOrder,
   DETAILS_PANEL_POSITIONS,
   type DetailsPanelPosition,
 } from "./settings/workspace-layout-choices.js";
@@ -186,6 +188,8 @@ export {
   type UrgencyNode,
 } from "./urgency/urgency-calculator.js";
 export { compareInProgress, type InProgressSortKey } from "./in-progress/in-progress-order.js";
+export { cardComparator, type CardSortKey, type TextComparator } from "./ordering/card-order.js";
+export { orderProjects, type OrderableProject } from "./projects/project-order.js";
 export { UrgencyThresholds } from "./urgency/urgency-thresholds.js";
 export {
   createProject,

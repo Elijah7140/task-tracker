@@ -15,6 +15,7 @@ import { areaTarget, useCurrentArea } from "../workspace/area-route.js";
 import { useUnavailableProjectRedirect } from "../workspace/use-unavailable-project-redirect.js";
 import { FieldManagerCard } from "./field-manager-card.js";
 import { ProjectOverridesCard } from "./project-overrides-card.js";
+import { ProjectPositionCard } from "./project-position-card.js";
 import { useUnsavedSettingsGuard } from "./use-unsaved-settings-guard.js";
 
 function SettingsBreadcrumbs({
@@ -174,6 +175,7 @@ export function ProjectSettingsPage() {
           onDirtyChange={setDirty}
           onProjectMissing={handleMissingOnSave}
         />
+        <ProjectPositionCard projectId={workspace.value.projectId} />
         <FieldManagerCard
           key={`fields:${workspace.value.projectId}`}
           projectId={workspace.value.projectId}

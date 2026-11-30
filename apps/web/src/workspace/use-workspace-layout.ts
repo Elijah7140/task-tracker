@@ -10,6 +10,7 @@ export const DEFAULT_WORKSPACE_LAYOUT: typeof WorkspaceLayout.Type = {
   addLinePosition: "Top",
   detailsPanelPosition: "Side",
   cardSortOrder: DEFAULT_CARD_SORT_ORDER,
+  projectSortOrder: "Custom",
 };
 
 /**
