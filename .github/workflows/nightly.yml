@@ -47,7 +47,9 @@ jobs:
             exit 0
           fi
           # The newest commit CI ran on, which is the head unless later commits only change Markdown.
-          checked=$(git log -1 --format=%H "$head" -- . ':(exclude,glob)**/*.md')
+          # First parent keeps to commits pushed to main: a pull request's own commits only ran
+          # pull_request CI, and history simplification would otherwise pick them over the merge.
+          checked=$(git log -1 --first-parent --format=%H "$head" -- . ':(exclude,glob)**/*.md')
           result=$(gh run list --workflow workspace.yml --commit "$checked" --event push --limit 1 --json status,conclusion --jq 'if length == 0 then "missing" else (.[0] | "\(.status)/\(.conclusion)") end')
           if [ "$result" != "completed/success" ]; then
             echo "CI on $checked is '$result', not green. Skipping."
