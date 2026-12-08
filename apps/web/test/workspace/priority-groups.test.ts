@@ -139,7 +139,7 @@ describe("buildPriorityGroups", () => {
   it("Orders cards inside a section by status list position, with no status last", () => {
     const statuses = [
       { id: "IP", name: "In progress", sortOrder: 1 },
-      { id: "TEST", name: "Testing", sortOrder: 7 },
+      { id: "TEST", name: "Review", sortOrder: 7 },
       { id: "QUEUED", name: "Queued", sortOrder: 2 },
     ].map((status) => ({
       ...status,

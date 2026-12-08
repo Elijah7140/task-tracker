@@ -209,7 +209,7 @@ const QUEUED = "0190A1B2-0000-7000-8000-000000000202";
 /** Statuses whose list order (1, 7, 2) differs from the order they were declared in. */
 const STATUSES = [
   { id: IN_PROGRESS, name: "In progress", sortOrder: 1 },
-  { id: TESTING, name: "Testing", sortOrder: 7 },
+  { id: TESTING, name: "Review", sortOrder: 7 },
   { id: QUEUED, name: "Queued", sortOrder: 2 },
 ].map((status) => ({ ...status, kind: "Open" as const, isArchived: false, isInProgress: false }));
 
