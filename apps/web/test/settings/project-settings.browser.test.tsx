@@ -261,7 +261,7 @@ describe("ProjectSettingsPage", () => {
 
     await expect
       .element(page.getByTestId("project-settings-error"))
-      .toHaveTextContent("Red threshold must be nonnegative and no greater than yellow.");
+      .toHaveTextContent("Orange threshold must be nonnegative and no greater than yellow.");
     await expect.element(saveButton()).toBeEnabled();
     const effective = store.settingsAndLookups.getEffective(projectId);
     expect(effective.autoCompleteParents).toEqual({ value: false, source: "Project" });
@@ -277,7 +277,7 @@ describe("ProjectSettingsPage", () => {
 
     await expect
       .element(page.getByTestId("project-settings-error"))
-      .toHaveTextContent("Red threshold must be no greater than yellow.");
+      .toHaveTextContent("Orange threshold must be no greater than yellow.");
     await expect.element(saveButton()).toBeDisabled();
     expect(store.settingsAndLookups.getEffective(projectId).urgencyRedThreshold.source).toBe(
       "Global",

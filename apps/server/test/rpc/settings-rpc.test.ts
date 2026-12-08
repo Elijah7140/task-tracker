@@ -154,7 +154,10 @@ it.effect("Saves urgency colors in lowercase and keeps them when a save omits th
       const defaults = yield* client.LoadGlobalSettings();
 
       yield* client.SaveGlobalSettings({
-        settings: { ...defaults, urgencyColors: { approaching: "#00AA88", imminent: null, overdue: null } },
+        settings: {
+          ...defaults,
+          urgencyColors: { approaching: "#00AA88", imminent: null, overdue: null },
+        },
       });
       const { urgencyColors: _omitted, ...withoutColors } = defaults;
       yield* client.SaveGlobalSettings({
@@ -162,7 +165,11 @@ it.effect("Saves urgency colors in lowercase and keeps them when a save omits th
       });
       const saved = yield* client.LoadGlobalSettings();
 
-      expect(saved.urgencyColors).toEqual({ approaching: "#00aa88", imminent: null, overdue: null });
+      expect(saved.urgencyColors).toEqual({
+        approaching: "#00aa88",
+        imminent: null,
+        overdue: null,
+      });
       expect(yield* storedRows("GlobalSetting")).toEqual([
         { Key: "autoCompleteParents", Value: "false" },
         { Key: "urgencyApproachingColor", Value: "#00aa88" },
@@ -417,7 +424,7 @@ it.effect("Names the project whose override conflicts with a global threshold", 
         expect.objectContaining({
           _tag: "RuleViolation",
           message:
-            "Project 'Billing DB' overrides the red threshold to 2 days, so the yellow threshold can't be lower than it.",
+            "Project 'Billing DB' overrides the orange threshold to 2 days, so the yellow threshold can't be lower than it.",
         }),
       );
       expect(unchanged.urgencyYellowThreshold).toBe(days(3));
@@ -444,7 +451,7 @@ it.effect("Rejects invalid project thresholds as a rule violation and saves noth
 
       expect(failure).toMatchObject({
         _tag: "RuleViolation",
-        message: "Red threshold must be nonnegative and no greater than yellow.",
+        message: "Orange threshold must be nonnegative and no greater than yellow.",
       });
       expect(yield* storedRows("ProjectSetting")).toEqual([]);
     }),

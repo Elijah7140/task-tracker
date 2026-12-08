@@ -285,8 +285,18 @@ it("makes a date-only item overdue once its work day has ended", () => {
   const task = item("task", { dueDate: friday });
   const thresholds = new UrgencyThresholds(3n * day, day, DEFAULT_WORK_SCHEDULE);
 
-  const before = calculateUrgency(task, Temporal.Instant.from("2026-11-13T15:59:00Z"), zone, thresholds);
-  const after = calculateUrgency(task, Temporal.Instant.from("2026-11-13T16:01:00Z"), zone, thresholds);
+  const before = calculateUrgency(
+    task,
+    Temporal.Instant.from("2026-11-13T15:59:00Z"),
+    zone,
+    thresholds,
+  );
+  const after = calculateUrgency(
+    task,
+    Temporal.Instant.from("2026-11-13T16:01:00Z"),
+    zone,
+    thresholds,
+  );
 
   expect(before).toBe("Imminent");
   expect(after).toBe("Overdue");

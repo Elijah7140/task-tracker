@@ -178,7 +178,9 @@ it.effect("Saving global defaults with invalid thresholds persists nothing", () 
 
     const failure = yield* Effect.flip(settings.saveGlobal(false, day, 48n * hour));
 
-    expect(failure.message).toBe("Red threshold must be nonnegative and no greater than yellow.");
+    expect(failure.message).toBe(
+      "Orange threshold must be nonnegative and no greater than yellow.",
+    );
     expect(yield* globalRows).toEqual([]);
   }).pipe(withServices, withSchema),
 );
@@ -193,7 +195,7 @@ it.effect("A conflict with a yellow override names the project and threshold", (
     const failure = yield* Effect.flip(settings.saveGlobal(true, 3n * day, 48n * hour));
 
     expect(failure.message).toBe(
-      "Project 'Billing DB' overrides the yellow threshold to 36 hours, so the red threshold can't exceed it.",
+      "Project 'Billing DB' overrides the yellow threshold to 36 hours, so the orange threshold can't exceed it.",
     );
   }).pipe(withServices, withSchema),
 );
@@ -208,7 +210,7 @@ it.effect("A conflict with a red override names the project and threshold", () =
     const failure = yield* Effect.flip(settings.saveGlobal(true, day, 12n * hour));
 
     expect(failure.message).toBe(
-      "Project 'Billing DB' overrides the red threshold to 2 days, so the yellow threshold can't be lower than it.",
+      "Project 'Billing DB' overrides the orange threshold to 2 days, so the yellow threshold can't be lower than it.",
     );
   }).pipe(withServices, withSchema),
 );
@@ -391,7 +393,7 @@ it.effect(
       const failure = yield* Effect.flip(settings.saveGlobal(true, 4n * day, 72n * hour, preview));
 
       expect(failure.message).toBe(
-        "Project 'Billing DB' overrides the yellow threshold to 2 days, so the red threshold can't exceed it.",
+        "Project 'Billing DB' overrides the yellow threshold to 2 days, so the orange threshold can't exceed it.",
       );
       expect(yield* settings.getGlobal(autoCompleteParents)).toBe(false);
       expect(yield* settings.getGlobal(urgencyYellowThreshold)).toBe(3n * day);
@@ -416,7 +418,9 @@ it.effect(
         settings.saveProject(project.id, true, null, 48n * hour, preview),
       );
 
-      expect(failure.message).toBe("Red threshold must be nonnegative and no greater than yellow.");
+      expect(failure.message).toBe(
+        "Orange threshold must be nonnegative and no greater than yellow.",
+      );
       const effective = yield* settings.getEffective(project.id);
       expect(effective.autoCompleteParents).toEqual({ value: false, source: "Project" });
       expect(effective.urgencyRedThreshold).toEqual({ value: day, source: "Global" });

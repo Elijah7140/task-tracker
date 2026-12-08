@@ -83,7 +83,7 @@ export function resolveDurationFieldTicks(draft: DurationFieldDraft): string | n
   return draft.exactTicks ?? parseDurationTicks(draft.text, draft.unit);
 }
 
-/** Validates yellow and red threshold tick strings against §6.3 rules. */
+/** Validates yellow and orange threshold tick strings against §6.3 rules. */
 export function validateThresholdTicks(
   yellowTicks: string | null,
   redTicks: string | null,
@@ -92,7 +92,7 @@ export function validateThresholdTicks(
     return "Thresholds must be nonnegative numbers within range.";
   }
   if (BigInt(redTicks) > BigInt(yellowTicks)) {
-    return "Red threshold must be no greater than yellow.";
+    return "Orange threshold must be no greater than yellow.";
   }
   return null;
 }

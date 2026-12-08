@@ -91,6 +91,20 @@ describe.each(Object.entries(THEME_SELECTORS))("The %s theme tokens", (_theme, s
     expect(low).toEqual([]);
   });
 
+  it("Keep imminent badge text at 4.5:1 on its tint over every resting surface", () => {
+    const backgrounds = SURFACES.map(
+      (name) =>
+        [
+          `${name} + imminent-soft`,
+          composite(color(tokens, "imminent-soft"), color(tokens, name)),
+        ] as const,
+    );
+
+    const low = failures(tokens, "imminent", backgrounds, TEXT_MINIMUM);
+
+    expect(low).toEqual([]);
+  });
+
   it("Keep on-accent text at 4.5:1 on the accent fill and its hover", () => {
     const backgrounds = fills(tokens, "accent", "accent-hover");
 

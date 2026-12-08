@@ -1,5 +1,5 @@
 import { Input } from "@base-ui/react/input";
-import { X } from "lucide-react";
+import { Clock, X } from "lucide-react";
 import { DateField } from "../date-picker/date-field.js";
 import { Button } from "../ui/button.js";
 import { fieldStyles } from "../ui/field-styles.js";
@@ -16,6 +16,11 @@ export interface ClearableInputProps {
   readonly clearTestId: string;
   /** Optional locale override for empty time placeholders and the date picker. */
   readonly locale?: string | undefined;
+  /**
+   * A time an empty time box can take with one click, such as the work day end (§6.3).
+   * The button shows only while the box is empty.
+   */
+  readonly suggestedTime?: { readonly value: string; readonly label: string } | undefined;
 }
 
 /** Names the calendar button after the clear button, so "Clear due date" gives "Choose due date". */
@@ -31,11 +36,23 @@ function pickLabelFor(clearLabel: string): string {
  * Use inside an {@link EditorField}.
  */
 export function ClearableInput(props: ClearableInputProps) {
-  const { value, onValueChange, clearLabel, clearTestId } = props;
+  const { value, onValueChange, clearLabel, clearTestId, suggestedTime, testId } = props;
   const empty = value === "";
   return (
     <div className="flex min-w-0 items-center gap-1">
       <ValueControl {...props} />
+      {empty && suggestedTime !== undefined ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={suggestedTime.label}
+          title={suggestedTime.label}
+          onClick={() => onValueChange(suggestedTime.value)}
+          data-testid={`${testId}-suggest`}
+        >
+          <Clock size={14} aria-hidden="true" />
+        </Button>
+      ) : null}
       <Button
         variant="ghost"
         size="icon"

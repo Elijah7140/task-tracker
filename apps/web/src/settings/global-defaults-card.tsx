@@ -39,6 +39,15 @@ import { ThresholdInput } from "./threshold-input.js";
 import { DEFAULT_TRAY_CARD, sameTrayCard, TrayCardChoices } from "./tray-card-choices.js";
 import { UrgencyColorFields } from "./urgency-color-fields.js";
 import { useExternalReset } from "./use-external-reset.js";
+import {
+  sameWorkSchedule,
+  type WorkDayDraft,
+  workDayDraftFrom,
+  workDayError,
+  workScheduleFrom,
+  workScheduleOf,
+} from "./work-day-draft.js";
+import { WorkDayFields } from "./work-day-fields.js";
 
 type Global = typeof GlobalSettings.Type;
 
@@ -80,6 +89,10 @@ interface GlobalDraft {
   readonly autoHideCompleted: boolean;
   /** The chosen urgency colors; null keeps the theme's (§6.3). */
   readonly urgencyColors: UrgencyColors;
+  /** Whether open cards tint their header with the urgency color (§6.3, §7.17). */
+  readonly cardUrgencyTint: boolean;
+  /** The work day urgency counts in (§6.3). */
+  readonly workDay: WorkDayDraft;
   /** The tray card's size and whether its cards show their items (§7.18). */
   readonly trayCard: TrayCard;
   /** Whether a ticket's card shows its Detail unless the ticket says otherwise (§7.17). */
@@ -147,7 +160,12 @@ const urgencyColorsOf = (settings: Global): UrgencyColors =>
   settings.urgencyColors ?? THEME_URGENCY_COLORS;
 
 const sameUrgencyColors = (left: UrgencyColors, right: UrgencyColors) =>
-  left.approaching === right.approaching && left.overdue === right.overdue;
+  left.approaching === right.approaching &&
+  left.imminent === right.imminent &&
+  left.overdue === right.overdue;
+
+/** The saved card tint choice, off for a server that sent none (§6.3). */
+const cardUrgencyTintOf = (settings: Global) => settings.cardUrgencyTint ?? false;
 
 /** The saved tray choice, off for a server that sent none (§7.12). */
 const keepRunningInTrayOf = (settings: Global) => settings.keepRunningInTray ?? false;
@@ -173,6 +191,8 @@ function sameGlobal(left: Global, right: Global) {
     sameAddViews(addOpensDetailsOf(left), addOpensDetailsOf(right)) &&
     autoHideCompletedOf(left) === autoHideCompletedOf(right) &&
     sameUrgencyColors(urgencyColorsOf(left), urgencyColorsOf(right)) &&
+    cardUrgencyTintOf(left) === cardUrgencyTintOf(right) &&
+    sameWorkSchedule(workScheduleOf(left), workScheduleOf(right)) &&
     sameTrayCard(trayCardOf(left), trayCardOf(right)) &&
     showTicketDetailOf(left) === showTicketDetailOf(right) &&
     sameWorkspaceLayout(workspaceLayoutOf(left), workspaceLayoutOf(right))
@@ -191,6 +211,8 @@ function draftFrom(settings: Global): GlobalDraft {
     addOpensDetails: addOpensDetailsOf(settings),
     autoHideCompleted: autoHideCompletedOf(settings),
     urgencyColors: urgencyColorsOf(settings),
+    cardUrgencyTint: cardUrgencyTintOf(settings),
+    workDay: workDayDraftFrom(workScheduleOf(settings)),
     trayCard: trayCardOf(settings),
     showTicketDetailOnCards: showTicketDetailOf(settings),
     workspaceLayout: workspaceLayoutOf(settings),
@@ -216,6 +238,7 @@ function useGlobalDraft(initial: Global) {
   const yellowTicks = resolveDurationFieldTicks(draft.yellow);
   const redTicks = resolveDurationFieldTicks(draft.red);
   const reminders = reminderDefaultsFrom(draft.reminders);
+  const workSchedule = workScheduleFrom(draft.workDay);
   const isDirty =
     draft.autoComplete !== saved.autoCompleteParents ||
     yellowTicks !== saved.urgencyYellowThreshold ||
@@ -226,6 +249,9 @@ function useGlobalDraft(initial: Global) {
     !sameAddViews(draft.addOpensDetails, addOpensDetailsOf(saved)) ||
     draft.autoHideCompleted !== autoHideCompletedOf(saved) ||
     !sameUrgencyColors(draft.urgencyColors, urgencyColorsOf(saved)) ||
+    draft.cardUrgencyTint !== cardUrgencyTintOf(saved) ||
+    workSchedule === null ||
+    !sameWorkSchedule(workSchedule, workScheduleOf(saved)) ||
     !sameTrayCard(draft.trayCard, trayCardOf(saved)) ||
     draft.showTicketDetailOnCards !== showTicketDetailOf(saved) ||
     !sameWorkspaceLayout(draft.workspaceLayout, workspaceLayoutOf(saved)) ||
@@ -233,6 +259,7 @@ function useGlobalDraft(initial: Global) {
     !sameReminderDefaults(reminders, reminderDefaultsOf(saved));
   const validationError =
     validateThresholdTicks(yellowTicks, redTicks) ??
+    workDayError(draft.workDay) ??
     (reminders === null ? REMINDER_TIME_ERROR : null);
   return {
     saved,
@@ -244,6 +271,7 @@ function useGlobalDraft(initial: Global) {
     yellowTicks,
     redTicks,
     reminders,
+    workSchedule,
     isDirty,
     validationError,
   };
@@ -357,7 +385,12 @@ function WorkspaceLayoutChoices({ form }: { readonly form: GlobalForm }) {
 
 /** The settings the draft would save, or null while a threshold is invalid. */
 function nextGlobal(form: GlobalForm): Global | null {
-  if (form.yellowTicks === null || form.redTicks === null || form.reminders === null) {
+  if (
+    form.yellowTicks === null ||
+    form.redTicks === null ||
+    form.reminders === null ||
+    form.workSchedule === null
+  ) {
     return null;
   }
   return {
@@ -371,6 +404,8 @@ function nextGlobal(form: GlobalForm): Global | null {
     addOpensDetails: form.draft.addOpensDetails,
     autoHideCompleted: form.draft.autoHideCompleted,
     urgencyColors: form.draft.urgencyColors,
+    cardUrgencyTint: form.draft.cardUrgencyTint,
+    workSchedule: form.workSchedule,
     trayCard: form.draft.trayCard,
     showTicketDetailOnCards: form.draft.showTicketDetailOnCards,
     workspaceLayout: form.draft.workspaceLayout,
@@ -495,8 +530,8 @@ function GlobalThresholdRows({ form }: { readonly form: GlobalForm }) {
       />
       <ThresholdFieldRow
         id="global-red-amount"
-        label="Red urgency threshold"
-        dotClass="bg-urgency-overdue"
+        label="Orange urgency threshold"
+        dotClass="bg-urgency-imminent"
         draft={form.draft.red}
         onChange={(red) => form.edit({ red })}
         amountTestId="global-red-amount"
@@ -551,11 +586,19 @@ export function GlobalDefaultsCard({
           Auto-hide completed ToDos right away
         </Checkbox>
         <GlobalThresholdRows form={form} />
+        <WorkDayFields draft={form.draft.workDay} onChange={(workDay) => form.edit({ workDay })} />
         <WorkspaceLayoutChoices form={form} />
         <UrgencyColorFields
           colors={form.draft.urgencyColors}
           onChange={(urgencyColors) => form.edit({ urgencyColors })}
         />
+        <Checkbox
+          checked={form.draft.cardUrgencyTint}
+          onCheckedChange={(cardUrgencyTint) => form.edit({ cardUrgencyTint })}
+          testId="global-card-urgency-tint"
+        >
+          Tint card headers with their urgency color
+        </Checkbox>
         <ReminderDefaultsFields
           draft={form.draft.reminders}
           onChange={(change) => form.edit({ reminders: { ...form.draft.reminders, ...change } })}

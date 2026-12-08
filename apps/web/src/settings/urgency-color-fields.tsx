@@ -30,11 +30,17 @@ const LEVELS: Record<Level, LevelInfo> = {
     fallback: "#a26a00",
     preview: ["Approaching"],
   },
+  imminent: {
+    label: "Imminent",
+    themeToken: "--tt-imminent",
+    fallback: "#b04a0a",
+    preview: ["Imminent"],
+  },
   overdue: {
-    label: "Imminent and overdue",
+    label: "Overdue",
     themeToken: "--tt-danger",
     fallback: "#c4332d",
-    preview: ["Imminent", "Overdue"],
+    preview: ["Overdue"],
   },
 };
 
@@ -111,8 +117,8 @@ function UrgencyColorRow({
 }
 
 /**
- * The urgency colors (§6.3): one for Approaching and one shared by Imminent and Overdue,
- * each previewed as its badge. A level without a chosen color uses the theme's.
+ * The urgency colors (§6.3): Approaching, Imminent and Overdue, each previewed as its
+ * badge. A level without a chosen color uses the theme's.
  */
 export function UrgencyColorFields({ colors, onChange }: UrgencyColorFieldsProps) {
   return (
@@ -121,6 +127,7 @@ export function UrgencyColorFields({ colors, onChange }: UrgencyColorFieldsProps
         Urgency colors
       </h3>
       <UrgencyColorRow level="approaching" colors={colors} onChange={onChange} />
+      <UrgencyColorRow level="imminent" colors={colors} onChange={onChange} />
       <UrgencyColorRow level="overdue" colors={colors} onChange={onChange} />
     </section>
   );

@@ -59,14 +59,14 @@ describe("resolveDurationFieldTicks", () => {
 });
 
 describe("validateThresholdTicks", () => {
-  it("Allows red thresholds less than or equal to yellow thresholds", () => {
+  it("Allows orange thresholds less than or equal to yellow thresholds", () => {
     expect(validateThresholdTicks(THREE_DAYS, DAY)).toBeNull();
     expect(validateThresholdTicks(DAY, DAY)).toBeNull();
   });
 
-  it("Reports when the red threshold exceeds the yellow threshold", () => {
+  it("Reports when the orange threshold exceeds the yellow threshold", () => {
     expect(validateThresholdTicks(THREE_DAYS, String(100n * 36_000_000_000n))).toBe(
-      "Red threshold must be no greater than yellow.",
+      "Orange threshold must be no greater than yellow.",
     );
   });
 

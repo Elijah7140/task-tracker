@@ -49,7 +49,7 @@ const TICKS_PER_HOUR = 36_000_000_000n;
 const TICKS_PER_DAY = 24n * TICKS_PER_HOUR;
 const DEFAULT_YELLOW = String(3n * TICKS_PER_DAY);
 const DEFAULT_RED = String(TICKS_PER_DAY);
-const INVALID_THRESHOLDS = "Red threshold must be nonnegative and no greater than yellow.";
+const INVALID_THRESHOLDS = "Orange threshold must be nonnegative and no greater than yellow.";
 
 /** The seeded levels, with the IDs that seeded items use (`FAKE_LOOKUPS`), as on the real server. */
 const BUILT_IN_PRIORITIES: ReadonlyArray<PriorityLevel> = [
@@ -115,10 +115,10 @@ function describeConflict(
   red: Project["urgencyRedThreshold"],
 ): string {
   if (yellow.source === "Project" && red.source === "Global") {
-    return `Project '${projectName}' overrides the yellow threshold to ${describeDuration(yellow.value)}, so the red threshold can't exceed it.`;
+    return `Project '${projectName}' overrides the yellow threshold to ${describeDuration(yellow.value)}, so the orange threshold can't exceed it.`;
   }
   if (red.source === "Project" && yellow.source === "Global") {
-    return `Project '${projectName}' overrides the red threshold to ${describeDuration(red.value)}, so the yellow threshold can't be lower than it.`;
+    return `Project '${projectName}' overrides the orange threshold to ${describeDuration(red.value)}, so the yellow threshold can't be lower than it.`;
   }
   return `Project '${projectName}' would be left with invalid thresholds. ${INVALID_THRESHOLDS}`;
 }
@@ -238,7 +238,9 @@ export class FakeSettingsAndLookups {
     startWithSystem: false,
     addOpensDetails: { todo: false, ticket: false },
     autoHideCompleted: true,
-    urgencyColors: { approaching: null, overdue: null },
+    urgencyColors: { approaching: null, imminent: null, overdue: null },
+    cardUrgencyTint: false,
+    workSchedule: { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] },
     trayCard: { size: "Full", showItems: true },
     showTicketDetailOnCards: true,
     workspaceLayout: {
@@ -439,8 +441,12 @@ export class FakeSettingsAndLookups {
     const showTicketDetailOnCards =
       next.showTicketDetailOnCards ?? this.globalSettings.showTicketDetailOnCards;
     const workspaceLayout = next.workspaceLayout ?? this.globalSettings.workspaceLayout;
+    const cardUrgencyTint = next.cardUrgencyTint ?? this.globalSettings.cardUrgencyTint;
+    const workSchedule = next.workSchedule ?? this.globalSettings.workSchedule;
     this.globalSettings = {
       ...next,
+      ...(cardUrgencyTint === undefined ? {} : { cardUrgencyTint }),
+      ...(workSchedule === undefined ? {} : { workSchedule }),
       ...(trayCard === undefined ? {} : { trayCard }),
       ...(autoHideCompleted === undefined ? {} : { autoHideCompleted }),
       ...(showTicketDetailOnCards === undefined ? {} : { showTicketDetailOnCards }),

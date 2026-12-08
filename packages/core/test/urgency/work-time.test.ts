@@ -21,7 +21,13 @@ it("leaves out whole non-work days between a Friday and a Monday", () => {
   const fridayEvening = at("2026-11-13T17:00:00Z");
   const mondayAfternoon = at("2026-11-16T16:00:00Z");
 
-  const counted = workTimeBetween(fridayEvening, mondayAfternoon, "UTC", DEFAULT_WORK_SCHEDULE, noLimit);
+  const counted = workTimeBetween(
+    fridayEvening,
+    mondayAfternoon,
+    "UTC",
+    DEFAULT_WORK_SCHEDULE,
+    noLimit,
+  );
 
   expect(counted).toBe(23n * hour);
 });

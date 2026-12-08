@@ -81,6 +81,7 @@ describe("Urgency colors", () => {
     await expect.element(saveButton()).toBeDisabled();
     expect(store.settingsAndLookups.globalSettings.urgencyColors).toEqual({
       approaching: PURPLE,
+      imminent: null,
       overdue: null,
     });
     await expect.poll(() => rootColor("approaching")).toBe(PURPLE);
@@ -93,7 +94,7 @@ describe("Urgency colors", () => {
   it("Resets a saved color to the theme color", async () => {
     const { store } = await openSettings((appStore) =>
       appStore.settingsAndLookups.setGlobalSettings({
-        urgencyColors: { approaching: null, overdue: PURPLE },
+        urgencyColors: { approaching: null, imminent: null, overdue: PURPLE },
       }),
     );
     const badge = previewBadge("overdue", "Overdue");
@@ -118,7 +119,19 @@ describe("Urgency colors", () => {
     await settleTheme("dark");
 
     await expect.element(colorInput("approaching")).toHaveValue("#f5b74e");
+    await expect.element(colorInput("imminent")).toHaveValue("#fb9a52");
     await expect.element(colorInput("overdue")).toHaveValue("#ff7b72");
+  });
+
+  it("Colors Imminent badges orange, apart from the red Overdue badges", async () => {
+    await openSettings();
+    await settleTheme("light");
+
+    const imminent = dotColor(previewBadge("imminent", "Imminent").element());
+    const overdue = dotColor(previewBadge("overdue", "Overdue").element());
+
+    expect(imminent).toEqual(toRgba("#b04a0a"));
+    expect(overdue).toEqual(toRgba("#c4332d"));
   });
 
   it.each(THEMES)(
@@ -128,11 +141,12 @@ describe("Urgency colors", () => {
       await settleTheme(theme);
 
       await colorInput("approaching").fill("#ffff99");
+      await colorInput("imminent").fill("#ffd8a0");
       await colorInput("overdue").fill("#200010");
 
       for (const [level, urgency] of [
         ["approaching", "Approaching"],
-        ["overdue", "Imminent"],
+        ["imminent", "Imminent"],
         ["overdue", "Overdue"],
       ] as const) {
         const badge = previewBadge(level, urgency);

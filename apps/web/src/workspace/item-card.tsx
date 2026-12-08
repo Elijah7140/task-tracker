@@ -26,6 +26,7 @@ import { ItemStatusChip } from "./item-status-chip.js";
 import { isTestingStatus } from "./status-rank.js";
 import { type ItemSurface, useItemSurface } from "./item-surface.js";
 import { type Urgency, UrgencyBadge } from "./urgency-badge.js";
+import { useCardUrgencyTint } from "./use-card-urgency-tint.js";
 import type { ItemActions } from "./use-item-actions.js";
 import type { ItemDropPosition } from "./use-item-drag.js";
 import { OutlineAddInput } from "./outline-add-input.js";
@@ -85,13 +86,16 @@ function CardDropFeedback({ position }: { readonly position: ItemDropPosition | 
 
 const HEADER_TINTS: Partial<Record<Urgency, string>> = {
   Approaching: "bg-urgency-approaching-soft",
-  Imminent: "bg-urgency-overdue-soft",
+  Imminent: "bg-urgency-imminent-soft",
   Overdue: "bg-urgency-overdue-soft",
 };
 
-/** Urgency tints an open card's header (§6.3, §7.17). */
-function headerTint(node: ItemNode) {
-  return node.item.completedAtUtc === null ? HEADER_TINTS[node.displayedUrgency.value] : undefined;
+/** Urgency tints an open card's header when the Tint card headers setting is on (§6.3, §7.17). */
+function headerTint(node: ItemNode, tinted: boolean) {
+  if (!tinted || node.item.completedAtUtc !== null) {
+    return undefined;
+  }
+  return HEADER_TINTS[node.displayedUrgency.value];
 }
 
 function CardMetadata({
@@ -156,10 +160,11 @@ function CardTitle({ node }: { readonly node: ItemNode }) {
 function CardHeader(props: ItemCardProps & { readonly date: ItemDate; readonly hasBody: boolean }) {
   const { node, lookups, actions, date, hasBody } = props;
   const surface = useItemSurface();
+  const tinted = useCardUrgencyTint();
   return (
     <div
       data-testid="item-card-header"
-      className={cx("px-3 py-2.5", headerTint(node), hasBody && "border-b border-line")}
+      className={cx("px-3 py-2.5", headerTint(node, tinted), hasBody && "border-b border-line")}
     >
       <div className="flex items-start gap-1.5">
         <span className="pt-px">

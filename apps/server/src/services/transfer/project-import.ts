@@ -18,7 +18,7 @@ import {
 } from "./import-plan.js";
 
 const INVALID_THRESHOLDS =
-  "With this computer's global settings the red threshold must be nonnegative and no greater than yellow.";
+  "With this computer's global settings the orange threshold must be nonnegative and no greater than yellow.";
 
 /** A project the import creates, kept with its document until its contents are planned. */
 export interface ImportedProject {

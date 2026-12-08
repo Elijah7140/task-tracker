@@ -5,6 +5,7 @@ import type { Ref } from "react";
 import { fieldStyles } from "../ui/field-styles.js";
 import { Select } from "../ui/select.js";
 import { ClearableInput } from "./clearable-input.js";
+import { useWorkdayEndSuggestion } from "./use-workday-end.js";
 import { MarkdownTextField } from "./markdown-text-field.js";
 import { EditorField } from "./editor-field.js";
 import { EditorGroup } from "./editor-group.js";
@@ -160,6 +161,7 @@ const TICKET_DATE_INPUTS: ReadonlyArray<DateInput> = [
 ];
 
 function ScheduleGroup({ texts, onChange, ticket }: ChangeProps & { readonly ticket: boolean }) {
+  const suggestion = useWorkdayEndSuggestion();
   return (
     <EditorGroup title="Schedule" testId="item-editor-schedule">
       <div className="flex flex-col gap-1.5">
@@ -172,6 +174,7 @@ function ScheduleGroup({ texts, onChange, ticket }: ChangeProps & { readonly tic
               clearLabel={`Clear ${input.label.toLowerCase()}`}
               testId={`item-editor-${input.testId}`}
               clearTestId={`item-editor-clear-${input.testId}`}
+              suggestedTime={input.type === "time" ? suggestion : undefined}
             />
           </EditorField>
         ))}
