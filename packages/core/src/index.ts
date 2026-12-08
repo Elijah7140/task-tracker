@@ -197,6 +197,14 @@ export {
 export { orderProjects, type OrderableProject } from "./projects/project-order.js";
 export { UrgencyThresholds } from "./urgency/urgency-thresholds.js";
 export {
+  CALENDAR_DAY_SCHEDULE,
+  DEFAULT_WORK_SCHEDULE,
+  validateWorkSchedule,
+  WorkSchedule,
+} from "./urgency/work-schedule.js";
+export { workTimeBetween } from "./urgency/work-time.js";
+export { checkWeekdays, type IsoWeekday, weekdaySetCodec } from "./settings/weekday-set-codec.js";
+export {
   createProject,
   renameProject,
   reorderProjects,

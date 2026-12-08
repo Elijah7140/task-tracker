@@ -1,6 +1,7 @@
 import { expect, it } from "@effect/vitest";
 import {
   booleanCodec,
+  DEFAULT_WORK_SCHEDULE,
   SettingDefinition,
   SettingsCatalogue,
   SettingsResolver,
@@ -121,4 +122,37 @@ it("Start with system defaults to off and cannot be overridden per project", () 
   expect(definition.key).toBe("startWithSystem");
   expect(definition.projectOverridable).toBe(false);
   expect(() => definition.formatOverride(true)).toThrow();
+});
+
+it("resolves the work schedule from global values", () => {
+  const global = new Map([
+    ["workdayStart", "06:30"],
+    ["workdayEnd", "15:00"],
+    ["workdays", "1,2,3,4"],
+  ]);
+
+  const schedule = SettingsResolver.resolveWorkSchedule(global);
+
+  expect(schedule.start.toString()).toBe("06:30:00");
+  expect(schedule.end.toString()).toBe("15:00:00");
+  expect(schedule.days).toEqual([1, 2, 3, 4]);
+});
+
+it("falls back to the default work schedule when the day would not end after it starts", () => {
+  const global = new Map([
+    ["workdayStart", "17:00"],
+    ["workdayEnd", "08:00"],
+  ]);
+
+  const schedule = SettingsResolver.resolveWorkSchedule(global);
+
+  expect(schedule).toBe(DEFAULT_WORK_SCHEDULE);
+});
+
+it("uses the default for a malformed workdays value", () => {
+  const global = new Map([["workdays", "weekdays"]]);
+
+  const schedule = SettingsResolver.resolveWorkSchedule(global);
+
+  expect(schedule.days).toEqual([1, 2, 3, 4, 5]);
 });

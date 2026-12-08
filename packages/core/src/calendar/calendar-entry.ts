@@ -4,14 +4,17 @@ import type { Urgency } from "../urgency/displayed-urgency.js";
 import { effectiveDeadline, urgencyForDeadline } from "../urgency/urgency-calculator.js";
 import { SettingsCatalogue } from "../settings/settings-catalogue.js";
 import { UrgencyThresholds } from "../urgency/urgency-thresholds.js";
+import { DEFAULT_WORK_SCHEDULE } from "../urgency/work-schedule.js";
 
 /**
  * Thresholds a loaded entry carries until the service attaches its project's
- * effective values: the application defaults of 3 days and 24 hours.
+ * effective values: the application defaults of 3 days and 24 hours in the
+ * default work schedule.
  */
 export const DEFAULT_CALENDAR_THRESHOLDS = new UrgencyThresholds(
   SettingsCatalogue.urgencyYellowThreshold.defaultValue,
   SettingsCatalogue.urgencyRedThreshold.defaultValue,
+  DEFAULT_WORK_SCHEDULE,
 );
 
 /** A bounded calendar request, optionally limited to one project. */
@@ -63,5 +66,6 @@ export function calculateCalendarEntryUrgency(
   if (entry.isCompleted) {
     return "None";
   }
-  return urgencyForDeadline(effectiveDeadline(entry, timeZone), now, entry.thresholds);
+  const deadline = effectiveDeadline(entry, timeZone, entry.thresholds.schedule);
+  return urgencyForDeadline(deadline, now, entry.thresholds, timeZone);
 }
