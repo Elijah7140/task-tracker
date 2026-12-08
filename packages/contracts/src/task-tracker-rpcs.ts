@@ -18,6 +18,7 @@ import { TicketRpcs } from "./ticket-rpcs.js";
 import { TicketListRpcs } from "./ticket-list-rpcs.js";
 import { TransferRpcs } from "./transfer-rpcs.js";
 import { InProgressRpcs } from "./in-progress-rpcs.js";
+import { UsageRpcs } from "./usage-rpcs.js";
 
 const ianaTimeZone = Schema.String.check(
   Schema.makeFilter((zone) => /^[a-z]/i.test(zone) && Option.isSome(DateTime.zoneMakeNamed(zone)), {
@@ -49,4 +50,5 @@ export const TaskTrackerRpcs = RpcGroup.make(
   TicketListRpcs,
   TransferRpcs,
   InProgressRpcs,
+  UsageRpcs,
 );

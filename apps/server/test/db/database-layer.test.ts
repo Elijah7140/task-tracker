@@ -54,6 +54,7 @@ const completedLedger = [
   { migration_id: 15, name: "DropTicketExtraFields" },
   { migration_id: 16, name: "AddItemNotes" },
   { migration_id: 17, name: "ReshapeTicketFields" },
+  { migration_id: 18, name: "AddUsageTracking" },
 ];
 const childId = "019A0000-0000-7000-8000-000000000CCB";
 const parentId = "019A0000-0000-7000-8000-000000000CCA";
@@ -148,6 +149,8 @@ function withoutLaterStages(objects: ReadonlyArray<Readonly<Record<string, unkno
       !["Project", "TodoItem", "StatusLevel"].includes(String(object["name"])) &&
       !removedObjects.includes(String(object["name"])) &&
       !String(object["tbl_name"]).startsWith("Ticket") &&
+      // Stage 18 adds the usage-tracking tables (§7.21).
+      !String(object["tbl_name"]).startsWith("Usage") &&
       // Stage 16 rebuilds the full-text table and its triggers with a Notes column.
       !String(object["name"]).startsWith("TodoItemSearch"),
   );

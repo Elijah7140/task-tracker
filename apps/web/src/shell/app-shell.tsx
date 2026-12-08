@@ -17,6 +17,8 @@ import { useHistoryActions } from "./use-history-actions.js";
 import { Sidebar } from "./sidebar.js";
 import { StatusNotice } from "./status-notice.js";
 import { TitleBar } from "./title-bar.js";
+import { useUsageRecorder } from "../usage/use-usage-recorder.js";
+import { useUsageViews } from "../usage/use-usage-views.js";
 
 /**
  * The undo and redo outcome toast. The live region stays mounted while empty, so
@@ -61,6 +63,8 @@ export function AppShell() {
   const covering = useReturnPageStore((state) => state.covering);
   useDataChangeListener();
   useAnnounceRecordedChanges();
+  useUsageRecorder("main");
+  useUsageViews();
   return (
     <UndoBlockers.Provider value={register}>
       <ReturnGuards.Provider value={returnGuards}>

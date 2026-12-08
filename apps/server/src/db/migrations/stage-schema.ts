@@ -25,6 +25,7 @@ import {
   ticketDetailCardColumns,
   withoutItemType,
 } from "./reshape-ticket-fields.js";
+import { usageTrackingSchema } from "./add-usage-tracking.js";
 import { todayCompletionsSchema } from "./index-today-completions.js";
 import { initialSchema } from "./initial-create.js";
 
@@ -117,6 +118,7 @@ export function stageSchema(stage: number) {
     ...(stage >= 8 ? todayCompletionsSchema : []),
     ...(stage >= 9 ? [...statusSchema(stage), ...itemStatusSchema] : []),
     ...(stage >= 11 ? ticketTables(stage) : []),
+    ...(stage >= 18 ? usageTrackingSchema : []),
   ];
   return stage >= 17 ? schema.filter((statement) => !isRemovedSchemaObject(statement)) : schema;
 }

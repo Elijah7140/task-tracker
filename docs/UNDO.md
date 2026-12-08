@@ -106,6 +106,7 @@ behind the history gate where it can conflict with replay.
 | Reminder delivery (scheduler) | Delivery bookkeeping prevents repeated notifications. `ReminderDeliveredFor` is also ignored by row comparison. | `reminder-service` “The due query respects effective settings, visibility and delivery history”; `undo-service` “Replays FTS changes and preserves reminder delivery markers” |
 | `DismissReminder` | Hides a delivered reminder for the session without changing stored data. | `reminders/reminders-panel` “Dismiss removes the entry and its count without recording history” |
 | `ImportJson`, `ImportCsv` | Bulk additions use the pre-import database backup for recovery (§7.9). | `transfer/transfer-service` and `transfer/csv-import` “Records no undo step and keeps the previous one” |
+| `RecordUsage`, `SetUsageTracking`, `ClearUsage` | Usage tracking (§7.21) is bookkeeping about the app, not user data, and its tables are never captured, so replay cannot conflict with it. | `usage-service` “Usage writes record no undo step” |
 | Seed and migrate | Initializes and upgrades storage outside user history. | `undo-service` “A reopened database retains committed rows and starts with empty history” |
 
 Exports, previews, loads and `FindTicketByNumber` only read. Navigation, selection, theme and the sidebar's

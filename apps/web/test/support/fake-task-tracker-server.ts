@@ -52,6 +52,7 @@ import { FakeReminders, reminderHandlers } from "./fake-reminder-handlers.js";
 import { FakeTickets, ticketHandlers } from "./fake-ticket-handlers.js";
 import { FakeTransfer, transferHandlers } from "./fake-transfer-handlers.js";
 import { FakeInProgress, inProgressHandlers } from "./fake-in-progress-handlers.js";
+import { FakeUsage, usageHandlers } from "./fake-usage-handlers.js";
 import { FakeTicketFields, ticketFieldHandlers } from "./fake-ticket-fields.js";
 
 type Summary = typeof ProjectSummary.Type;
@@ -175,6 +176,9 @@ export class FakeProjectStore {
 
   /** Controls for the tray card's in-progress stack (§7.18). */
   readonly inProgress = new FakeInProgress();
+
+  /** Opt-in usage tracking, off until a test turns it on. */
+  readonly usage = new FakeUsage();
 
   /** Saved searches listed on Home and the Search page. */
   readonly savedSearches = new FakeSavedSearches(this.nextId);
@@ -1007,6 +1011,7 @@ function handlers(store: FakeProjectStore) {
     ...ticketHandlers(store, history.track),
     ...transferHandlers(store),
     ...inProgressHandlers(store),
+    ...usageHandlers(store.usage),
     ...ticketFieldHandlers(store, record, history.track),
     EditItem: (payload) => {
       const title = payload.fields.title.trim();
