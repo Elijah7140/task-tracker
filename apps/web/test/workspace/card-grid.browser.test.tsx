@@ -626,6 +626,8 @@ describe("Workspace priority card grid", () => {
     await expect.element(surface("Queued card")).not.toHaveAttribute("data-status-testing");
     expect(background("Testing card")).toBe("rgb(29, 74, 42)");
     expect(background("Queued card")).not.toBe("rgb(29, 74, 42)");
+    const title = surface("Testing card").getByTestId("item-title").first().element();
+    expect(getComputedStyle(title).color).toBe("rgb(238, 246, 240)");
   });
 
   it("Puts the add bar above the sections by default and below them when set to Bottom", async () => {

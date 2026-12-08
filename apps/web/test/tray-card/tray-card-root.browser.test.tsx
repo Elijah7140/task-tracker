@@ -427,6 +427,8 @@ describe("context menu", () => {
 
     await expect.element(surface).toHaveAttribute("data-status-testing", "");
     expect(getComputedStyle(surface.element()).backgroundColor).toBe("rgb(29, 74, 42)");
+    const title = cardTree(TESTING).getByTestId("item-title").first().element();
+    expect(getComputedStyle(title).color).toBe("rgb(238, 246, 240)");
   });
 });
 

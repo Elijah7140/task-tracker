@@ -7,7 +7,13 @@ const compareTickets = new Intl.Collator("en", { numeric: true, sensitivity: "ac
 type Card = CardSortKey & { readonly name: string };
 
 function card(name: string, overrides: Partial<CardSortKey> = {}): Card {
-  const base = { dueDate: null, dueTime: null, statusRank: 0, ticketNumber: null, inTesting: false };
+  const base = {
+    dueDate: null,
+    dueTime: null,
+    statusRank: 0,
+    ticketNumber: null,
+    inTesting: false,
+  };
   return { name, ...base, ...overrides };
 }
 

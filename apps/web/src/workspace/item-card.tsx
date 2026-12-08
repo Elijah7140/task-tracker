@@ -267,6 +267,7 @@ export function ItemCard(props: ItemCardProps) {
   const addLine =
     open && props.addLine !== false ? <CardAddLine node={node} actions={actions} /> : null;
   const addLineAtTop = (props.addLinePosition ?? "Top") === "Top";
+  const testing = isTestingStatus(lookups.statuses, node.item.statusId);
   return (
     <ContextMenu.Root>
       <ContextMenu.Trigger
@@ -276,7 +277,7 @@ export function ItemCard(props: ItemCardProps) {
         data-item-row-id={node.item.id}
         data-dragging={dragging ? "true" : undefined}
         data-drop-into={dropIndicator === "into" ? "true" : undefined}
-        data-status-testing={isTestingStatus(lookups.statuses, node.item.statusId) ? "" : undefined}
+        data-status-testing={testing ? "" : undefined}
         onClick={(event) => {
           if (isOwnEvent(event)) {
             props.onSelect();
@@ -296,6 +297,8 @@ export function ItemCard(props: ItemCardProps) {
               ? "border-accent ring-1 ring-accent"
               : "border-line hover:border-line-strong hover:shadow-card-hover",
           node.isFinished && "text-fg-muted",
+          // The page's text color is inherited, so a green card sets its own light one.
+          testing && "text-fg",
           dragging && "opacity-45",
         )}
       >

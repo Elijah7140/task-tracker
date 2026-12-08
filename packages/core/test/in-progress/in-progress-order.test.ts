@@ -13,7 +13,13 @@ function key(
   title: string,
   overrides: Partial<Omit<InProgressSortKey, "card">> & { card?: Partial<CardSortKey> } = {},
 ): InProgressSortKey {
-  const card = { dueDate: null, dueTime: null, statusRank: 0, ticketNumber: null, inTesting: false };
+  const card = {
+    dueDate: null,
+    dueTime: null,
+    statusRank: 0,
+    ticketNumber: null,
+    inTesting: false,
+  };
   return {
     title,
     projectRank: 0,

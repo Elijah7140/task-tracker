@@ -61,7 +61,8 @@ function row(store: FakeProjectStore, item: Item): Row | undefined {
 
 /**
  * By project in the store's project order, then priority rank with no priority first, then
- * due date with undated last, then title: the server's default order (§7.18).
+ * Testing last, then due date with undated last, then title: the server's default order
+ * (§7.18).
  */
 function compareRows(store: FakeProjectStore) {
   const projectRank = (entry: Row) =>
@@ -70,10 +71,12 @@ function compareRows(store: FakeProjectStore) {
     const level = priorities(store).find((candidate) => candidate.name === entry.priorityName);
     return level?.sortOrder ?? -1;
   };
+  const testing = (entry: Row) => (entry.statusName.trim().toLowerCase() === "testing" ? 1 : 0);
   const due = (entry: Row) => entry.dueDate ?? "9999-12-31";
   return (left: Row, right: Row) =>
     projectRank(left) - projectRank(right) ||
     rank(left) - rank(right) ||
+    testing(left) - testing(right) ||
     due(left).localeCompare(due(right)) ||
     left.title.localeCompare(right.title);
 }

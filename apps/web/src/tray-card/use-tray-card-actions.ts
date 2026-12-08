@@ -111,7 +111,8 @@ function feedbackOf(state: FeedbackState, run: TrayCardCompletion): TrayCardFeed
     busy: state.busy,
     pending,
     message: state.message,
-    confirm: () => (pending === null ? nothing() : run(pending.node, pending.send, pending.itemIds)),
+    confirm: () =>
+      pending === null ? nothing() : run(pending.node, pending.send, pending.itemIds),
     cancel: () => state.setPending(null),
   };
 }
