@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { useDataChangeListener } from "../native/data-change-broadcast.js";
 import { popOutTrayCard } from "../native/tray-card-window.js";
 import { describeRpcFailure } from "../rpc/describe-rpc-failure.js";
+import { useUsageRecorder } from "../usage/use-usage-recorder.js";
 import { inProgressItemsAtom } from "../rpc/in-progress-queries.js";
 import { serverInfoAtom } from "../rpc/server-info-query.js";
 import { rpcProtocolAtom, type RpcProtocolLayer } from "../rpc/task-tracker-client.js";
@@ -184,6 +185,7 @@ function TrayCardScreen({ layout }: { readonly layout: TrayCardLayout }) {
   useDataChangeListener();
   useReloadWhenShown();
   useEffect(followExpandedDetails, []);
+  useUsageRecorder(layout === "card" ? "trayCard" : "inProgressWindow");
   return layout === "card" ? <CardScreen /> : <WindowScreen />;
 }
 

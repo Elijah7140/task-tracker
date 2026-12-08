@@ -148,3 +148,13 @@ export {
   TRAY_CARD_HASH,
 } from "./desktop-channel.js";
 export { AppVersionText, DesktopInstallation, UpdateCheckResult } from "./desktop-installation.js";
+export {
+  USAGE_BATCH_MAX_EVENTS,
+  USAGE_NAME_MAX_LENGTH,
+  UsageEntry,
+  UsageEvent,
+  UsageKind,
+  UsageReport,
+  UsageSurface,
+} from "./usage.js";
+export { UsageRpcs } from "./usage-rpcs.js";

@@ -132,7 +132,7 @@ it.effect("Drops item types and comments and keeps every item and its place", ()
     );
     expect(yield* sql`PRAGMA foreign_key_check`).toEqual([]);
     expect(yield* sql`PRAGMA integrity_check`).toEqual([{ integrity_check: "ok" }]);
-    expect(yield* sql.withTransaction(inspectSchema)).toEqual({ efStage: 0, effectStage: 17 });
+    expect(yield* sql.withTransaction(inspectSchema)).toEqual({ efStage: 0, effectStage: 18 });
   }).pipe(withDatabase),
 );
 

@@ -19,6 +19,7 @@ import { GlobalDefaultsCard } from "./global-defaults-card.js";
 import { LookupListCard } from "./lookup-list-card.js";
 import { StatusListCard } from "./status-list-card.js";
 import { TicketListsCard } from "./ticket-lists-card.js";
+import { UsageCard } from "./usage-card.js";
 import { useDesktopInstallation } from "./use-desktop-installation.js";
 import { useUnsavedSettingsGuard } from "./use-unsaved-settings-guard.js";
 
@@ -120,6 +121,7 @@ export function AppSettingsPage() {
           </div>
           <TicketListsCard />
           <FieldManagerCard projectId={null} />
+          <UsageCard />
         </div>
       )}
     </PageContainer>

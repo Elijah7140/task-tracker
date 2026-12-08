@@ -2044,6 +2044,42 @@ for review.
   Electron: the tray menu, adding a batch that the main window then shows, and the discard
   prompt. Light and dark baselines of the view.
 
+### 7.21 Usage tracking
+
+Requested by the owner on 8 Dec 2026 to find features worth cutting. Tracking is opt-in
+and local: counts stay in the app's database and nothing is sent anywhere.
+
+- **Switch.** App Settings › **Usage tracking** › **Record what I use**, off by default.
+  Turning it on stores when it started (`UsageTracking`, one row while on). Turning it off
+  stops recording and keeps the counts. **Clear data** asks first and deletes every count;
+  while tracking is on it also restarts the period. None of these writes is undoable
+  ([UNDO.md](UNDO.md) exclusions), and the tables take no part in export, import or undo.
+- **What is counted.** Every window records into `UsageCount`, one row per kind, name and
+  window (main window, tray card, in-progress window, Add tickets) with a use count, when
+  it was first seen and when it was last used:
+  - *Controls:* a click, or the keyboard activation that clicks, on a button, link, field,
+    menu item, tab, option, checkbox, row or tree item. A control is named by its
+    `data-testid`, or by its nearest named ancestor and role, such as `edit-menu › menuitem`.
+    Controls with neither are skipped, so no visible text, which could be user data, is
+    stored. IDs in names become `*` and numbers of three or more digits `#`.
+  - *Shortcuts:* a key press the app handled (its default was prevented) with Ctrl, Alt or
+    Meta, a function key, or Delete, Tab, Space (off a control that handles it) or the
+    Menu key. A shortcut without Ctrl, Alt or Meta also names its control, such as
+    `F2 on item-row`.
+  - *Context menus:* a right-click or Menu key the app handled, named by what it opened on.
+  - *Pages:* each route pattern the main window shows, such as `/projects/$projectId`, and
+    each covering page, such as `/calendar`; and each time a secondary window is shown.
+  - *Shown controls:* the named controls visible in a window are noted with no use, at
+    start, every 30 seconds and shortly after each click, so the report can list controls
+    that were shown but never used. Menu items count as shown only once their menu opens.
+- **Sending.** The renderer batches counts and sends them every 15 seconds and when a window
+  is hidden or closed. The server discards a batch while tracking is off and says so; the
+  window then stops collecting and asks again every five minutes, so turning tracking on in
+  App Settings reaches the tray windows.
+- **Report.** The card lists **Most used**, **Shown but never used**, **Keyboard
+  shortcuts**, **Context menus** and **Pages and windows**, with the kind, window, uses and
+  date last used. **Refresh** sends this window's pending counts first.
+
 ## 8. User interface (React)
 
 The replacement UI ships the owner’s Notion-like design directly. Use a clean
@@ -2295,6 +2331,9 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
     green and sort last in their priority section. Tray cards get a context menu for status,
     priority, completion, dates and repeats. Cards in a grid row stretch to the tallest card
     again, in the workspace and the tray's pop-out window (§7.17, §7.18).
+33. **Opt-in usage tracking (8 Dec 2026).** To decide what to cut, the app can count which
+    controls, shortcuts, context menus and pages are used, and which shown controls never are.
+    It is off until turned on in App Settings, and the counts stay in the local database (§7.21).
 
 ## Appendix A. Historical review log
 

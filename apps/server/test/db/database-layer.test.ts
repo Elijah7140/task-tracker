@@ -54,6 +54,7 @@ const completedLedger = [
   { migration_id: 15, name: "DropTicketExtraFields" },
   { migration_id: 16, name: "AddItemNotes" },
   { migration_id: 17, name: "ReshapeTicketFields" },
+  { migration_id: 18, name: "AddUsageTracking" },
 ];
 const childId = "019A0000-0000-7000-8000-000000000CCB";
 const parentId = "019A0000-0000-7000-8000-000000000CCA";

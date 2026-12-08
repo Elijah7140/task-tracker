@@ -3,6 +3,7 @@ import { AsyncResult } from "effect/reactivity";
 import { useEffect, useState } from "react";
 import { useDataChangeListener } from "../native/data-change-broadcast.js";
 import { describeRpcFailure } from "../rpc/describe-rpc-failure.js";
+import { useUsageRecorder } from "../usage/use-usage-recorder.js";
 import { projectSummariesAtom } from "../rpc/project-queries.js";
 import { rpcProtocolAtom, type RpcProtocolLayer } from "../rpc/task-tracker-client.js";
 import { useAppliedTheme } from "../state/use-applied-theme.js";
@@ -28,6 +29,7 @@ function NoProjects() {
  * the window closes once it has.
  */
 function TicketBatchScreen({ onClose }: { readonly onClose: () => void }) {
+  useUsageRecorder("addTickets");
   const [batch, setBatch] = useState<TicketBatch>(emptyBatch);
   const [chosen, setChosen] = useState<BatchDestination | null>(readStoredDestination);
   const [closing, setClosing] = useState(false);

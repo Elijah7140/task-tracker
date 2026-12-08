@@ -57,8 +57,8 @@ it.effect("Applies pending schema stages once and drops the item types", () =>
     const upgrade = yield* migrate;
     const replay = yield* migrate;
 
-    expect(upgrade).toHaveLength(16);
-    expect(upgrade.at(-1)).toEqual([17, "ReshapeTicketFields"]);
+    expect(upgrade).toHaveLength(17);
+    expect(upgrade.at(-1)).toEqual([18, "AddUsageTracking"]);
     expect(replay).toEqual([]);
     expect(yield* tables).toContainEqual(["TodoItemSearch"]);
     expect(yield* tables).toContainEqual(["FieldDefinition"]);

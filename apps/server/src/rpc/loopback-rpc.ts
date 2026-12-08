@@ -30,6 +30,7 @@ import { reminderRpcHandlers } from "./reminder-rpc-handlers.js";
 import { ticketRpcHandlers } from "./ticket-rpc-handlers.js";
 import { ticketListRpcHandlers } from "./ticket-list-rpc-handlers.js";
 import { inProgressRpcHandlers } from "./in-progress-rpc-handlers.js";
+import { usageRpcHandlers } from "./usage-rpc-handlers.js";
 import { UndoService } from "../services/undo-service.js";
 import { DatabaseBackup } from "../services/transfer/database-backup.js";
 import { TransferFileGrants } from "../services/transfer/transfer-file-grants.js";
@@ -142,7 +143,8 @@ function makeRpcApp(options: LoopbackRpcOptions, info: typeof ServerInfo.Type) {
       Effect.provide(ticketRpcHandlers),
       Effect.provide(ticketListRpcHandlers),
       Effect.provide(transferRpcHandlers),
-      Effect.provide(inProgressRpcHandlers(options.timeZone)),
+      // Merged because pipe takes at most 20 steps.
+      Effect.provide(Layer.mergeAll(inProgressRpcHandlers(options.timeZone), usageRpcHandlers)),
       Effect.provide(transferFiles),
       // One session layer supplies the shared UndoService to every handler above.
       Effect.provide(session),
