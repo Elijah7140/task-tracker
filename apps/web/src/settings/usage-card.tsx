@@ -70,7 +70,7 @@ function useUsageActions() {
 function UsageRow({ entry, timeZone }: { readonly entry: UsageEntry; readonly timeZone: string }) {
   return (
     <tr data-testid="usage-row" className="border-t border-line">
-      <td className="max-w-0 truncate py-1.5 pr-3 font-mono text-[12px]" title={entry.name}>
+      <td className="max-w-0 truncate py-1.5 pr-3 pl-3 font-mono text-[12px]" title={entry.name}>
         {entry.name}
       </td>
       <td className="py-1.5 pr-3 whitespace-nowrap text-fg-muted">
@@ -80,7 +80,7 @@ function UsageRow({ entry, timeZone }: { readonly entry: UsageEntry; readonly ti
         {USAGE_SURFACE_LABELS[entry.surface]}
       </td>
       <td className="py-1.5 pr-3 text-right tabular-nums">{entry.uses}</td>
-      <td className="py-1.5 whitespace-nowrap text-fg-muted">
+      <td className="py-1.5 pr-3 whitespace-nowrap text-fg-muted">
         {entry.lastUsedAtUtc === null ? "Never" : formatInstantDate(entry.lastUsedAtUtc, timeZone)}
       </td>
     </tr>
@@ -101,11 +101,11 @@ function UsageTable({ entries }: { readonly entries: ReadonlyArray<UsageEntry> }
       <table data-testid="usage-table" className="w-full table-fixed text-[13px]">
         <thead className="sticky top-0 bg-surface text-left text-fg-muted">
           <tr>
-            <th className="w-1/2 py-1.5 pr-3 pl-0 font-medium">Name</th>
+            <th className="w-1/2 py-1.5 pr-3 pl-3 font-medium">Name</th>
             <th className="py-1.5 pr-3 font-medium">Kind</th>
             <th className="py-1.5 pr-3 font-medium">Window</th>
             <th className="w-16 py-1.5 pr-3 text-right font-medium">Uses</th>
-            <th className="py-1.5 font-medium">Last used</th>
+            <th className="py-1.5 pr-3 font-medium">Last used</th>
           </tr>
         </thead>
         <tbody>

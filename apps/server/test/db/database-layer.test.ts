@@ -149,6 +149,8 @@ function withoutLaterStages(objects: ReadonlyArray<Readonly<Record<string, unkno
       !["Project", "TodoItem", "StatusLevel"].includes(String(object["name"])) &&
       !removedObjects.includes(String(object["name"])) &&
       !String(object["tbl_name"]).startsWith("Ticket") &&
+      // Stage 18 adds the usage-tracking tables (§7.21).
+      !String(object["tbl_name"]).startsWith("Usage") &&
       // Stage 16 rebuilds the full-text table and its triggers with a Notes column.
       !String(object["name"]).startsWith("TodoItemSearch"),
   );

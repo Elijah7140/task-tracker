@@ -63,12 +63,12 @@ describe("UsageCard", () => {
   it("Lists the most used first and the controls shown but never used", async () => {
     await openUsageCard(seedUsage);
 
-    await expect.element(rows().first()).toHaveTextContent("Ctrl+Shift+K");
+    await expect.element(rows().first()).toHaveTextContent(/^Ctrl\+Shift\+K/);
     await chooseList("Shown but never used");
 
-    await expect.element(rows().first()).toHaveTextContent("calendar-today");
-    await expect.element(rows().nth(1)).toHaveTextContent("transfer-export-project-csv");
-    await expect.element(rows().nth(1)).toHaveTextContent("Never");
+    await expect.element(rows().first()).toHaveTextContent(/^calendar-today/);
+    await expect.element(rows().nth(1)).toHaveTextContent(/^transfer-export-project-csv/);
+    await expect.element(rows().nth(1)).toHaveTextContent(/Never$/);
   });
 
   it("Clearing asks first and then empties the report", async () => {
