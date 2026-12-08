@@ -84,7 +84,7 @@ export function TrayItemCard(props: TrayItemCardProps) {
     onSuccess: ({ value }) => <LoadedTrayCard {...props} snapshot={value} />,
   });
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-1 flex-col gap-1">
       <TrayItemCaption
         folderPath={item.folderPath}
         label={itemLabel(item)}

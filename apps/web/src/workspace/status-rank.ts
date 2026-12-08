@@ -19,3 +19,21 @@ export function statusRankOf(statuses: ReadonlyArray<typeof StatusProjection.Typ
   const unlisted = ordered.length;
   return (statusId) => (statusId === null ? unlisted : (ranks.get(statusId) ?? unlisted));
 }
+
+/** The status whose cards turn dark green and sort last in their section (owner, 8 Dec 2026). */
+const TESTING_STATUS_NAME = "testing";
+
+/**
+ * Whether a status is Testing. Statuses are an editable list, so it is matched by name,
+ * ignoring case and surrounding spaces.
+ */
+export function isTestingStatus(
+  statuses: ReadonlyArray<typeof StatusProjection.Type>,
+  statusId: string | null,
+): boolean {
+  if (statusId === null) {
+    return false;
+  }
+  const status = statuses.find((candidate) => candidate.id === statusId);
+  return status?.name.trim().toLowerCase() === TESTING_STATUS_NAME;
+}

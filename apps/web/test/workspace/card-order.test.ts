@@ -5,7 +5,8 @@ import type { ItemNode } from "../../src/workspace/item-outline.js";
 
 const STATUSES: ReadonlyArray<typeof StatusProjection.Type> = [
   { id: "IP", name: "In progress", sortOrder: 0 },
-  { id: "TEST", name: "Testing", sortOrder: 1 },
+  { id: "QUEUED", name: "Queued", sortOrder: 1 },
+  { id: "TESTING", name: " testing ", sortOrder: 2 },
 ].map((status) => ({ ...status, kind: "Open", isArchived: false, isInProgress: false }));
 
 function card(
@@ -43,9 +44,9 @@ function card(
 }
 
 const CARDS = [
-  card("Testing, undated", { statusId: "TEST" }),
+  card("Queued, undated", { statusId: "QUEUED" }),
   card("Undated"),
-  card("Testing, tomorrow", { dueDate: "2026-12-01", statusId: "TEST" }),
+  card("Queued, tomorrow", { dueDate: "2026-12-01", statusId: "QUEUED" }),
   card("In progress, undated", { statusId: "IP" }),
   card("Today, all day", { dueDate: "2026-11-30" }),
   card("In progress, tomorrow", { dueDate: "2026-12-01", statusId: "IP" }),
@@ -63,9 +64,9 @@ describe("cardOrderOf", () => {
       "Today at nine",
       "Today, all day",
       "In progress, tomorrow",
-      "Testing, tomorrow",
+      "Queued, tomorrow",
       "In progress, undated",
-      "Testing, undated",
+      "Queued, undated",
       "Undated",
     ]);
   });
@@ -76,8 +77,8 @@ describe("cardOrderOf", () => {
     expect(titles).toEqual([
       "In progress, tomorrow",
       "In progress, undated",
-      "Testing, tomorrow",
-      "Testing, undated",
+      "Queued, tomorrow",
+      "Queued, undated",
       "Today at nine",
       "Today, all day",
       "Undated",
@@ -90,8 +91,8 @@ describe("cardOrderOf", () => {
     expect(titles).toEqual([
       "In progress, undated",
       "In progress, tomorrow",
-      "Testing, undated",
-      "Testing, tomorrow",
+      "Queued, undated",
+      "Queued, tomorrow",
       "Undated",
       "Today, all day",
       "Today at nine",
@@ -104,9 +105,9 @@ describe("cardOrderOf", () => {
     expect(titles).toEqual([
       "Today at nine",
       "Today, all day",
-      "Testing, tomorrow",
+      "Queued, tomorrow",
       "In progress, tomorrow",
-      "Testing, undated",
+      "Queued, undated",
       "Undated",
       "In progress, undated",
     ]);
@@ -116,5 +117,30 @@ describe("cardOrderOf", () => {
     const titles = titlesIn("Manual");
 
     expect(titles).toEqual(CARDS.map((node) => node.item.title));
+  });
+
+  it("Puts cards in Testing after every other card in every order", () => {
+    const cards = [
+      card("Testing, today", { dueDate: "2026-11-30", statusId: "TESTING" }),
+      card("Undated"),
+      card("Testing, undated", { statusId: "TESTING" }),
+      card("Queued, tomorrow", { dueDate: "2026-12-01", statusId: "QUEUED" }),
+    ];
+
+    const byDefault = cards.toSorted(cardOrderOf(STATUSES));
+    const manual = cards.toSorted(cardOrderOf(STATUSES, "Manual"));
+
+    expect(byDefault.map((node) => node.item.title)).toEqual([
+      "Queued, tomorrow",
+      "Undated",
+      "Testing, today",
+      "Testing, undated",
+    ]);
+    expect(manual.map((node) => node.item.title)).toEqual([
+      "Undated",
+      "Queued, tomorrow",
+      "Testing, today",
+      "Testing, undated",
+    ]);
   });
 });

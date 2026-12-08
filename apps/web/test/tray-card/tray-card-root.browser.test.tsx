@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { FakeItemNode } from "../support/fake-area-items.js";
 import type { FakeProjectStore, SeedProject } from "../support/fake-task-tracker-server.js";
@@ -190,13 +190,10 @@ describe("contents", () => {
       .toHaveTextContent("INC-42");
   });
 
-  it("Tray cards offer no menus, drags or add dialogs", async () => {
+  it("Tray cards offer no overflow menus, drags or add dialogs", async () => {
     await renderTrayCard({ projects: [PROJECT] });
     await expect.element(outlineRow(REVIEW, CHANGELOG)).toBeVisible();
 
-    await outlineRow(REVIEW, CHANGELOG).getByTestId("item-title").click({ button: "right" });
-
-    await expect.element(page.getByTestId("item-context-menu")).not.toBeInTheDocument();
     await expect.element(trayCard().getByTestId("item-menu")).not.toBeInTheDocument();
     await expect.element(trayCard().getByTestId("item-card-actions")).not.toBeInTheDocument();
     await expect.element(trayCard().getByTestId("item-drag-handle")).not.toBeInTheDocument();
@@ -349,6 +346,89 @@ describe("checking off", () => {
     await expect
       .element(cardFor(OUTAGE_LABEL).getByTestId("tray-card-message"))
       .toHaveTextContent("Finish the review checklist first.");
+  });
+});
+
+describe("context menu", () => {
+  const menu = () => page.getByTestId("item-context-menu");
+  const choice = (name: string) => page.getByRole("menuitemradio", { name, exact: true });
+  const openCardMenu = async (label: string) => {
+    await cardTree(label).getByTestId("item-card-header").getByTestId("item-title").click({
+      button: "right",
+    });
+    await expect.element(menu()).toBeVisible();
+  };
+
+  it("A card's context menu changes the item but has no edit, move or delete entries", async () => {
+    await renderTrayCard({ projects: [PROJECT] });
+
+    await openCardMenu(REVIEW);
+
+    await expect.element(menu().getByTestId("item-menu-set-status")).toBeVisible();
+    await expect.element(menu().getByTestId("item-menu-set-priority")).toBeVisible();
+    await expect.element(menu().getByTestId("item-menu-toggle-complete")).toBeVisible();
+    await expect.element(menu().getByTestId("item-menu-set-due-date")).toBeVisible();
+    for (const testId of [
+      "item-menu-edit",
+      "item-menu-add-subitem",
+      "item-menu-indent",
+      "item-menu-move-parent",
+      "item-menu-move-area",
+      "item-menu-delete",
+    ]) {
+      await expect.element(menu().getByTestId(testId)).not.toBeInTheDocument();
+    }
+  });
+
+  it("Setting another status from the menu takes the card off the stack", async () => {
+    const { store } = await renderTrayCard({ projects: [PROJECT] });
+    await openCardMenu(OUTAGE_LABEL);
+
+    await menu().getByTestId("item-menu-set-status").click();
+    await choice("Queued").click();
+
+    await expect.element(cardTree(OUTAGE_LABEL)).not.toBeInTheDocument();
+    expect(itemNamed(store, OUTAGE).statusId).toBe(
+      store.statuses.rows.find((row) => row.name === "Queued")!.id,
+    );
+  });
+
+  it("A Done status asks about open sub-items under the card and applies on approval", async () => {
+    const { store } = await renderTrayCard({ projects: [PROJECT] });
+    await openCardMenu(REVIEW);
+
+    await menu().getByTestId("item-menu-set-status").click();
+    await choice("Completed").click();
+    const question = cardFor(REVIEW).getByRole("group", { name: "Complete sub-items" });
+    await expect
+      .element(question)
+      .toMatchTextContent(`Also complete 2 open sub-items of ${REVIEW}?`);
+    await question.getByRole("button", { name: "Complete" }).click();
+
+    await expect.element(cardTree(REVIEW)).not.toBeInTheDocument();
+    expect(itemNamed(store, REVIEW).completedAtUtc).not.toBeNull();
+  });
+
+  it("Sets a priority from an outline row's menu", async () => {
+    const { store } = await renderTrayCard({ projects: [PROJECT] });
+    await outlineRow(REVIEW, CHANGELOG).getByTestId("item-title").click({ button: "right" });
+
+    await menu().getByTestId("item-menu-set-priority").click();
+    await choice("High").click();
+
+    await expect.poll(() => itemNamed(store, CHANGELOG).priorityLevelId).not.toBeNull();
+  });
+
+  it("A card in Testing is dark green", async () => {
+    await renderTrayCard({ projects: [PROJECT], configure: markTesting });
+    await expect.element(cardTree(TESTING)).toBeVisible();
+
+    const surface = cardTree(TESTING).getByTestId("item-row").first();
+
+    await expect.element(surface).toHaveAttribute("data-status-testing", "");
+    expect(getComputedStyle(surface.element()).backgroundColor).toBe("rgb(29, 74, 42)");
+    const title = cardTree(TESTING).getByTestId("item-title").first().element();
+    expect(getComputedStyle(title).color).toBe("rgb(238, 246, 240)");
   });
 });
 
@@ -629,6 +709,21 @@ describe("pop out", () => {
     await expect.element(cardTree(REVIEW)).toBeVisible();
     const list = trayCard().getByTestId("tray-card-list").element();
     expect(getComputedStyle(list).display).toBe("grid");
+  });
+
+  it("Cards in one row of the window are as tall as the row's tallest card", async () => {
+    stubBridge();
+    await renderTrayCard({ projects: [PROJECT], layout: "window" });
+    await expect.element(cardTree(OUTAGE_LABEL)).toBeVisible();
+    const { innerWidth, innerHeight } = window;
+    onTestFinished(() => page.viewport(innerWidth, innerHeight));
+    await page.viewport(1200, 800);
+
+    const height = (label: string) =>
+      cardTree(label).getByTestId("item-row").first().element().getBoundingClientRect().height;
+
+    await expect.poll(() => Math.abs(height(REVIEW) - height(OUTAGE_LABEL))).toBeLessThanOrEqual(1);
+    expect(height(OUTAGE_LABEL)).toBeGreaterThan(150);
   });
 
   it("Keep on top toggles main's setting and is remembered", async () => {

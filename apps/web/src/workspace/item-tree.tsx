@@ -214,7 +214,7 @@ function CardBranch({ node, context }: { readonly node: ItemNode; readonly conte
       data-testid="item-tree-item"
       data-item-card-item="true"
       {...{ [TREE_NODE_ATTRIBUTE]: id }}
-      className={cx(treeStyles.item, "min-w-0")}
+      className={cx(treeStyles.item, "min-w-0 flex-1")}
     >
       <ItemCard
         node={node}
@@ -750,7 +750,7 @@ function useCardTreeContext(props: ItemCardTreeProps, treeRef: RefObject<HTMLULi
 /**
  * One item as a workspace card inside its own ARIA tree, as the tray card lists the items in
  * progress (§7.18). The card and its outline look and complete as in the workspace grid,
- * with inline add, the add line and notes, but no drags, menus or add dialogs.
+ * with inline add, the add line, notes and a context menu, but no drags or add dialogs.
  */
 export function ItemCardTree(props: ItemCardTreeProps) {
   const treeRef = useRef<HTMLUListElement>(null);
@@ -769,7 +769,7 @@ export function ItemCardTree(props: ItemCardTreeProps) {
           canCollapse: isCompletedNode,
         })
       }
-      className="flex list-none flex-col p-0"
+      className="flex flex-1 list-none flex-col p-0"
     >
       <CardBranch node={props.node} context={context} />
     </ul>

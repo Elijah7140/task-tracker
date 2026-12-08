@@ -197,7 +197,7 @@ const REVEAL_CLASSES = {
 
 /**
  * The ⋯ button that opens the item's actions; it shows on hover and while open. Tray cards
- * have no item menus (§7.18).
+ * have only the context menu (§7.18).
  */
 export function ItemOverflowMenu({
   node,

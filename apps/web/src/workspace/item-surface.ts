@@ -2,8 +2,9 @@ import { createContext, useContext } from "react";
 
 /**
  * Where item cards are drawn (§7.17, §7.18). The workspace offers every card control. The
- * tray card shows the same cards for checking off, adding and notes only: no menus, drags
- * or add dialogs, and its circles and add lines take Tab stops of their own.
+ * tray card shows the same cards for checking off, adding, notes and a context menu that
+ * changes status, priority, dates and repeats: no overflow menus, drags, moves or dialogs,
+ * and its circles and add lines take Tab stops of their own.
  */
 export type ItemSurface = "workspace" | "tray";
 

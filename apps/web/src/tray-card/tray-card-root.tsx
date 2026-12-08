@@ -62,7 +62,12 @@ function ProjectGroup({
     <InProgressProjectGroup projectId={group.projectId} projectName={group.projectName}>
       <InProgressCards layout={props.layout} label={`In progress in ${group.projectName}`}>
         {group.items.map((item) => (
-          <li key={item.itemId} data-testid="tray-card-item" data-item-id={item.itemId}>
+          <li
+            key={item.itemId}
+            data-testid="tray-card-item"
+            data-item-id={item.itemId}
+            className="flex flex-col"
+          >
             <TrayItemCard
               item={item}
               timeZone={timeZone}
