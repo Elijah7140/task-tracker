@@ -1,4 +1,5 @@
 import type { GlobalSettings, ProjectSettingOverrides } from "@task-tracker/contracts";
+import { checkWeekdays } from "@task-tracker/core";
 import type {
   DurationTicks,
   EffectiveSettings,
@@ -8,6 +9,7 @@ import type {
 import type {
   ReminderDefaultsInput,
   ReminderOverridesInput,
+  WorkScheduleInput,
 } from "../services/settings-service.js";
 
 function projectDuration({ value, source }: EffectiveValue<DurationTicks>) {
@@ -102,6 +104,28 @@ export function parseReminderDefaults(
         enabled: values.remindersEnabled,
         offset: BigInt(values.defaultReminderOffset),
         dateOnlyTime: parseTime(values.dateOnlyReminderTime),
+      };
+}
+
+/** Carry the work day with times as `HH:mm:ss` (§6.3). */
+export function projectWorkSchedule(schedule: WorkScheduleInput) {
+  return {
+    start: formatTime(schedule.start),
+    end: formatTime(schedule.end),
+    days: [...schedule.days],
+  };
+}
+
+/** Convert a schema-validated work day for the service, if the save carried one. */
+export function parseWorkSchedule(
+  values: (typeof GlobalSettings.Type)["workSchedule"],
+): WorkScheduleInput | undefined {
+  return values === undefined
+    ? undefined
+    : {
+        start: parseTime(values.start),
+        end: parseTime(values.end),
+        days: checkWeekdays(values.days),
       };
 }
 

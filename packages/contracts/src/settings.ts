@@ -5,6 +5,7 @@ import { Guid } from "./guid.js";
 import { EffectiveReminderSettings, ReminderDefaults, ReminderOverrides } from "./reminder.js";
 import { TrayCardSettings } from "./tray-card-settings.js";
 import { UrgencyColors } from "./urgency-colors.js";
+import { WorkSchedule } from "./work-schedule.js";
 import { WorkspaceLayout } from "./workspace-layout.js";
 
 const effectiveValue = <Value extends Schema.Constraint>(value: Value) =>
@@ -50,6 +51,16 @@ export const GlobalSettings = Schema.Struct({
    * them keeps them.
    */
   urgencyColors: Schema.optionalKey(UrgencyColors),
+  /**
+   * Whether an open card's header takes its urgency tint (§6.3, §7.17). The server always
+   * sends it; a save without it keeps it.
+   */
+  cardUrgencyTint: Schema.optionalKey(Schema.Boolean),
+  /**
+   * The work day urgency counts in (§6.3). The server always sends it; a save without it
+   * keeps it.
+   */
+  workSchedule: Schema.optionalKey(WorkSchedule),
   /**
    * The tray card's size and whether its cards show their items (§7.18). The server
    * always sends it; a save without it keeps it.

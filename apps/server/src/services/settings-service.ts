@@ -6,11 +6,14 @@ import {
   SettingsCatalogue,
   SettingsResolver,
   validateThresholds,
+  validateWorkSchedule,
+  WorkSchedule,
   type AddLinePosition,
   type CardSortOrder,
   type ProjectSortOrder,
   type DetailsPanelPosition,
   type DurationTicks,
+  type IsoWeekday,
   type ReconciliationApproval,
   type SettingDefinition,
   type TrayCardSize,
@@ -40,7 +43,12 @@ const {
   ticketAddOpensDetails,
   autoHideCompleted,
   urgencyApproachingColor,
+  urgencyImminentColor,
   urgencyOverdueColor,
+  cardUrgencyTint,
+  workdayStart,
+  workdayEnd,
+  workdays,
   trayCardSize,
   trayCardShowsItems,
   showTicketDetailOnCards,
@@ -75,13 +83,18 @@ export interface TrayCardSettingsInput {
   readonly showItems: boolean;
 }
 
-/**
- * The chosen `#rrggbb` urgency colors (§6.3). Null keeps the theme's color. Imminent
- * and Overdue share the overdue color.
- */
+/** The chosen `#rrggbb` urgency colors (§6.3). Null keeps the theme's color. */
 export interface UrgencyColorsInput {
   readonly approaching: string | null;
+  readonly imminent: string | null;
   readonly overdue: string | null;
+}
+
+/** The global work day urgency counts in (§6.3). */
+export interface WorkScheduleInput {
+  readonly start: Temporal.PlainTime;
+  readonly end: Temporal.PlainTime;
+  readonly days: readonly IsoWeekday[];
 }
 
 /** Reminder defaults saved with the global settings form (§7.12). */
@@ -178,6 +191,18 @@ function proposeWorkspaceLayout(
   proposeGlobal(proposed, current, projectSortOrder, layout.projectSortOrder);
 }
 
+/** Proposes the work day values that change, once the day ends after it starts (§6.3). */
+function proposeWorkSchedule(
+  proposed: Map<string, string>,
+  current: ReadonlyMap<string, string>,
+  schedule: WorkScheduleInput,
+) {
+  validateWorkSchedule(new WorkSchedule(schedule.start, schedule.end, schedule.days));
+  proposeGlobal(proposed, current, workdayStart, schedule.start);
+  proposeGlobal(proposed, current, workdayEnd, schedule.end);
+  proposeGlobal(proposed, current, workdays, schedule.days);
+}
+
 function reminderOverrideEntries(reminders: ReminderOverridesInput): [string, string | null][] {
   return [
     [remindersEnabled.key, formatNullableOverride(remindersEnabled, reminders.enabled)],
@@ -258,8 +283,11 @@ const make = Effect.gen(function* () {
           urgencyApproachingColor,
           global.get(urgencyApproachingColor.key),
         ),
+        imminent: parseOrDefault(urgencyImminentColor, global.get(urgencyImminentColor.key)),
         overdue: parseOrDefault(urgencyOverdueColor, global.get(urgencyOverdueColor.key)),
       } satisfies UrgencyColorsInput,
+      cardUrgencyTint: parseOrDefault(cardUrgencyTint, global.get(cardUrgencyTint.key)),
+      workSchedule: resolved.workSchedule satisfies WorkScheduleInput,
       trayCard: {
         size: parseOrDefault(trayCardSize, global.get(trayCardSize.key)),
         showItems: parseOrDefault(trayCardShowsItems, global.get(trayCardShowsItems.key)),
@@ -445,6 +473,8 @@ const make = Effect.gen(function* () {
       trayCard?: TrayCardSettingsInput,
       ticketDetailOnCards?: boolean,
       workspaceLayout?: WorkspaceLayoutInput,
+      cardTint?: boolean,
+      workSchedule?: WorkScheduleInput,
     ) =>
       updateGlobal((current) => {
         const proposed = new Map<string, string>();
@@ -471,6 +501,7 @@ const make = Effect.gen(function* () {
         }
         if (urgencyColors !== undefined) {
           proposeGlobal(proposed, current, urgencyApproachingColor, urgencyColors.approaching);
+          proposeGlobal(proposed, current, urgencyImminentColor, urgencyColors.imminent);
           proposeGlobal(proposed, current, urgencyOverdueColor, urgencyColors.overdue);
         }
         if (autoHide !== undefined) {
@@ -485,6 +516,12 @@ const make = Effect.gen(function* () {
         }
         if (workspaceLayout !== undefined) {
           proposeWorkspaceLayout(proposed, current, workspaceLayout);
+        }
+        if (cardTint !== undefined) {
+          proposeGlobal(proposed, current, cardUrgencyTint, cardTint);
+        }
+        if (workSchedule !== undefined) {
+          proposeWorkSchedule(proposed, current, workSchedule);
         }
         return proposed;
       }, approval),

@@ -27,6 +27,7 @@ export { ItemLink, ItemLinkInput } from "./item-link.js";
 export { CompletionResult } from "./completion-result.js";
 export { CardColumns } from "./card-columns.js";
 export { HexColor, UrgencyColors } from "./urgency-colors.js";
+export { IsoWeekday, WorkSchedule } from "./work-schedule.js";
 export {
   AddLinePosition,
   CardSortOrder,

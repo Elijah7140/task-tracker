@@ -1,4 +1,5 @@
 import { expect, it } from "@effect/vitest";
+import { DEFAULT_WORK_SCHEDULE } from "@task-tracker/core";
 import { Effect } from "effect";
 import { SqlClient } from "effect/sql";
 import { EffectiveSettingsService } from "../../../src/services/effective-settings-service.js";
@@ -32,6 +33,7 @@ it.effect("Effective settings read legacy text, overrides and built-in defaults"
       urgencyYellowThreshold: { value: 864_000_000_000n, source: "Global" },
       urgencyRedThreshold: { value: 5_000_000n, source: "Project" },
       workspaceCardColumns: { value: 4, source: "Global" },
+      workSchedule: DEFAULT_WORK_SCHEDULE,
     });
     expect(inherited.urgencyRedThreshold).toEqual({ value: 108_000_000_000n, source: "Global" });
   }).pipe(

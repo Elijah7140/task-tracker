@@ -52,6 +52,8 @@ const DEFAULT_WORKSPACE_LAYOUT = {
   cardSortOrder: "DueDateStatusTicket",
   projectSortOrder: "Custom",
 };
+const DEFAULT_WORK_SCHEDULE_WIRE = { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] };
+
 const DEFAULT_REMINDERS = {
   remindersEnabled: true,
   defaultReminderOffset: "36000000000",
@@ -90,7 +92,9 @@ it.effect("Reads and saves global defaults as exact tick strings stored in XmlCo
         startWithSystem: false,
         addOpensDetails: { todo: false, ticket: false },
         autoHideCompleted: true,
-        urgencyColors: { approaching: null, overdue: null },
+        urgencyColors: { approaching: null, imminent: null, overdue: null },
+        cardUrgencyTint: false,
+        workSchedule: DEFAULT_WORK_SCHEDULE_WIRE,
         trayCard: { size: "Full", showItems: true },
         showTicketDetailOnCards: true,
         workspaceLayout: DEFAULT_WORKSPACE_LAYOUT,
@@ -103,7 +107,9 @@ it.effect("Reads and saves global defaults as exact tick strings stored in XmlCo
         startWithSystem: false,
         addOpensDetails: { todo: false, ticket: false },
         autoHideCompleted: true,
-        urgencyColors: { approaching: null, overdue: null },
+        urgencyColors: { approaching: null, imminent: null, overdue: null },
+        cardUrgencyTint: false,
+        workSchedule: DEFAULT_WORK_SCHEDULE_WIRE,
         trayCard: { size: "Full", showItems: true },
         showTicketDetailOnCards: true,
         workspaceLayout: DEFAULT_WORKSPACE_LAYOUT,
@@ -148,7 +154,7 @@ it.effect("Saves urgency colors in lowercase and keeps them when a save omits th
       const defaults = yield* client.LoadGlobalSettings();
 
       yield* client.SaveGlobalSettings({
-        settings: { ...defaults, urgencyColors: { approaching: "#00AA88", overdue: null } },
+        settings: { ...defaults, urgencyColors: { approaching: "#00AA88", imminent: null, overdue: null } },
       });
       const { urgencyColors: _omitted, ...withoutColors } = defaults;
       yield* client.SaveGlobalSettings({
@@ -156,7 +162,7 @@ it.effect("Saves urgency colors in lowercase and keeps them when a save omits th
       });
       const saved = yield* client.LoadGlobalSettings();
 
-      expect(saved.urgencyColors).toEqual({ approaching: "#00aa88", overdue: null });
+      expect(saved.urgencyColors).toEqual({ approaching: "#00aa88", imminent: null, overdue: null });
       expect(yield* storedRows("GlobalSetting")).toEqual([
         { Key: "autoCompleteParents", Value: "false" },
         { Key: "urgencyApproachingColor", Value: "#00aa88" },
@@ -222,7 +228,7 @@ it.effect("Reads a malformed stored urgency color as the theme color", () =>
 
       const settings = yield* client.LoadGlobalSettings();
 
-      expect(settings.urgencyColors).toEqual({ approaching: null, overdue: null });
+      expect(settings.urgencyColors).toEqual({ approaching: null, imminent: null, overdue: null });
     }),
   ),
 );

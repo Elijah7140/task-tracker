@@ -2,7 +2,7 @@ import {
   calculateDisplayedUrgency,
   calculateUrgency,
   CompletionService,
-  UrgencyThresholds,
+  SettingsResolver,
   type DisplayedUrgency,
   type EffectiveSettings,
   type ItemTree,
@@ -47,10 +47,7 @@ export function projectAreaItems(
   timeZone: string,
   showsDetailOnCard: (item: TodoItem) => boolean = () => false,
 ): ItemSiblings {
-  const thresholds = new UrgencyThresholds(
-    settings.urgencyYellowThreshold.value,
-    settings.urgencyRedThreshold.value,
-  );
+  const thresholds = SettingsResolver.urgencyThresholdsOf(settings);
   const buildNode = (item: TodoItem): ItemNode => ({
     item,
     ownUrgency: calculateUrgency(item, now, timeZone, thresholds),

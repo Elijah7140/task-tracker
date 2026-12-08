@@ -1,7 +1,8 @@
 import { expect, it } from "@effect/vitest";
-import { SettingsCatalogue } from "@task-tracker/core";
+import { DEFAULT_WORK_SCHEDULE, SettingsCatalogue } from "@task-tracker/core";
 import { Effect, Layer } from "effect";
 import { SqlClient } from "effect/sql";
+import { TestClock } from "effect/testing";
 import { FolderService } from "../../../src/services/folder-service.js";
 import { ItemService } from "../../../src/services/item-service.js";
 import { ProjectService } from "../../../src/services/project-service.js";
@@ -260,6 +261,7 @@ it.effect("Saving project overrides persists all three together and null clears 
       urgencyYellowThreshold: { value: 3n * day, source: "Global" },
       urgencyRedThreshold: { value: 12n * hour, source: "Project" },
       workspaceCardColumns: { value: 4, source: "Global" },
+      workSchedule: DEFAULT_WORK_SCHEDULE,
     });
   }).pipe(withServices, withSchema),
 );
@@ -489,6 +491,7 @@ it.effect("Global settings read every stored value and default the rest in one s
       urgencyYellowThreshold: { value: 3n * day, source: "Global" },
       urgencyRedThreshold: { value: 12n * hour, source: "Global" },
       workspaceCardColumns: { value: 4, source: "Global" },
+      workSchedule: DEFAULT_WORK_SCHEDULE,
     });
   }).pipe(withServices, withSchema),
 );
@@ -774,14 +777,14 @@ it.effect("Loads no urgency colors by default and undoes a saved color", () =>
       undefined,
       undefined,
       undefined,
-      { approaching: null, overdue: "#7B2FBE" },
+      { approaching: null, imminent: null, overdue: "#7B2FBE" },
     );
     const saved = yield* settings.loadGlobal();
     const rows = yield* globalRows;
     yield* undo.apply("undo");
 
-    expect(defaults.urgencyColors).toEqual({ approaching: null, overdue: null });
-    expect(saved.urgencyColors).toEqual({ approaching: null, overdue: "#7b2fbe" });
+    expect(defaults.urgencyColors).toEqual({ approaching: null, imminent: null, overdue: null });
+    expect(saved.urgencyColors).toEqual({ approaching: null, imminent: null, overdue: "#7b2fbe" });
     expect(rows).toEqual([{ Key: "urgencyOverdueColor", Value: "#7b2fbe" }]);
     expect(yield* globalRows).toEqual([]);
     expect((yield* settings.loadGlobal()).urgencyColors.overdue).toBeNull();
@@ -803,7 +806,7 @@ it.effect("Resetting an urgency color to the theme color stores empty text", () 
       undefined,
       undefined,
       undefined,
-      { approaching: null, overdue: null },
+      { approaching: null, imminent: null, overdue: null },
     );
 
     expect((yield* settings.loadGlobal()).urgencyColors.approaching).toBeNull();
@@ -839,5 +842,106 @@ it.effect("Loads auto-hide completed on by default and saves only a change", () 
     expect(unchangedRows).toEqual([]);
     expect(saved.autoHideCompleted).toBe(false);
     expect(yield* globalRows).toEqual([{ Key: "autoHideCompleted", Value: "false" }]);
+  }).pipe(withServices, withSchema),
+);
+
+const saveDefaultsWith = (extra: {
+  readonly cardTint?: boolean;
+  readonly workSchedule?: {
+    readonly start: Temporal.PlainTime;
+    readonly end: Temporal.PlainTime;
+    readonly days: readonly (1 | 2 | 3 | 4 | 5 | 6 | 7)[];
+  };
+}) =>
+  Effect.gen(function* () {
+    const settings = yield* SettingsService;
+    return yield* settings.saveGlobal(
+      true,
+      3n * day,
+      day,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      extra.cardTint,
+      extra.workSchedule,
+    );
+  });
+
+it.effect("Loads the default work day and card tint and saves only what changes", () =>
+  Effect.gen(function* () {
+    const settings = yield* SettingsService;
+    const defaults = yield* settings.loadGlobal();
+
+    yield* saveDefaultsWith({
+      cardTint: true,
+      workSchedule: {
+        start: Temporal.PlainTime.from("07:00"),
+        end: Temporal.PlainTime.from("17:30"),
+        days: [1, 2, 3, 4],
+      },
+    });
+    const saved = yield* settings.loadGlobal();
+
+    expect(defaults.cardUrgencyTint).toBe(false);
+    expect(defaults.workSchedule.start.toString()).toBe("07:00:00");
+    expect(defaults.workSchedule.end.toString()).toBe("16:00:00");
+    expect(defaults.workSchedule.days).toEqual([1, 2, 3, 4, 5]);
+    expect(saved.cardUrgencyTint).toBe(true);
+    expect(saved.workSchedule.end.toString()).toBe("17:30:00");
+    expect(saved.workSchedule.days).toEqual([1, 2, 3, 4]);
+    expect(yield* globalRows).toEqual([
+      { Key: "cardUrgencyTint", Value: "true" },
+      { Key: "workdayEnd", Value: "17:30:00" },
+      { Key: "workdays", Value: "1,2,3,4" },
+    ]);
+  }).pipe(withServices, withSchema),
+);
+
+it.effect("Refuses a work day that ends before it starts", () =>
+  Effect.gen(function* () {
+    const failure = yield* Effect.flip(
+      saveDefaultsWith({
+        workSchedule: {
+          start: Temporal.PlainTime.from("17:00"),
+          end: Temporal.PlainTime.from("08:00"),
+          days: [1, 2, 3, 4, 5],
+        },
+      }),
+    );
+
+    expect(failure.message).toBe("The work day must end after it starts.");
+    expect(yield* globalRows).toEqual([]);
+  }).pipe(withServices, withSchema),
+);
+
+it.effect("Makes a date-only item due at the saved work day end", () =>
+  Effect.gen(function* () {
+    const projects = yield* ProjectService;
+    const items = yield* ItemService;
+    yield* TestClock.setTime(Date.parse("2026-11-13T12:00:00Z"));
+    const project = yield* projects.create("Billing DB");
+    const created = yield* items.create(project.id, null, null, "Due today");
+    yield* items.setDueDate(created.id, Temporal.PlainDate.from("2026-11-13"));
+    const beforeEnd = (yield* items.loadArea(project.id, null)).items.open[0]!.ownUrgency;
+    yield* saveDefaultsWith({
+      workSchedule: {
+        start: Temporal.PlainTime.from("07:00"),
+        end: Temporal.PlainTime.from("11:00"),
+        days: [1, 2, 3, 4, 5],
+      },
+    });
+
+    const afterEnd = (yield* items.loadArea(project.id, null)).items.open[0]!.ownUrgency;
+
+    expect(beforeEnd).toBe("Imminent");
+    expect(afterEnd).toBe("Overdue");
   }).pipe(withServices, withSchema),
 );
