@@ -7,6 +7,7 @@ import { optionalHexColorCodec } from "./optional-hex-color-codec.js";
 import { reminderOffsetCodec } from "./reminder-offset-codec.js";
 import { SettingDefinition } from "./setting-definition.js";
 import { trayCardSizeCodec } from "./tray-card-size-codec.js";
+import { weekdaySetCodec, type IsoWeekday } from "./weekday-set-codec.js";
 import { wholeNumberCodec } from "./whole-number-codec.js";
 import {
   ADD_LINE_POSITIONS,
@@ -45,14 +46,55 @@ export const SettingsCatalogue = {
     optionalHexColorCodec,
   ),
   /**
-   * The `#rrggbb` color of Imminent and Overdue urgency (§6.3), or null for the theme's
-   * red. Global only.
+   * The `#rrggbb` color of Imminent urgency (§6.3), or null for the theme's orange.
+   * Global only.
+   */
+  urgencyImminentColor: new SettingDefinition(
+    "urgencyImminentColor",
+    null,
+    false,
+    optionalHexColorCodec,
+  ),
+  /**
+   * The `#rrggbb` color of Overdue urgency (§6.3), or null for the theme's red.
+   * Global only.
    */
   urgencyOverdueColor: new SettingDefinition(
     "urgencyOverdueColor",
     null,
     false,
     optionalHexColorCodec,
+  ),
+  /**
+   * Whether an open card's header takes a tint of its urgency color (§6.3, §7.17). Off
+   * leaves only the urgency badge. Global only.
+   */
+  cardUrgencyTint: new SettingDefinition("cardUrgencyTint", false, false, booleanCodec),
+  /** The local time the work day starts (§6.3). Global only. */
+  workdayStart: new SettingDefinition(
+    "workdayStart",
+    Temporal.PlainTime.from("07:00"),
+    false,
+    localTimeCodec,
+  ),
+  /**
+   * The local time the work day ends, when a date-only item is due (§6.3). Global only.
+   */
+  workdayEnd: new SettingDefinition(
+    "workdayEnd",
+    Temporal.PlainTime.from("16:00"),
+    false,
+    localTimeCodec,
+  ),
+  /**
+   * The ISO weekdays that are work days, Monday to Friday by default. Urgency lead times
+   * count only time on them (§6.3). Global only.
+   */
+  workdays: new SettingDefinition<readonly IsoWeekday[]>(
+    "workdays",
+    [1, 2, 3, 4, 5],
+    false,
+    weekdaySetCodec,
   ),
   workspaceCardColumns: new SettingDefinition(
     "workspaceCardColumns",

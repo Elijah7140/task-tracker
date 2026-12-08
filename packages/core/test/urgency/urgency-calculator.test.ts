@@ -3,6 +3,7 @@ import {
   calculateDisplayedNodeUrgency,
   calculateDisplayedUrgency,
   calculateUrgency,
+  DEFAULT_WORK_SCHEDULE,
   ItemTree,
   UrgencyThresholds,
   type TodoItem,
@@ -247,4 +248,56 @@ it("names the first most urgent descendant in sibling order", () => {
   );
 
   expect(actual).toEqual({ value: "Overdue", sourceDescendantId: "grandchild" });
+});
+
+it("gives an item due tomorrow with no time the urgency of one due tomorrow at the work day end", () => {
+  const thursdayNoon = Temporal.Instant.from("2026-11-12T12:00:00Z");
+  const thresholds = new UrgencyThresholds(3n * day, day, DEFAULT_WORK_SCHEDULE);
+  const friday = Temporal.PlainDate.from("2026-11-13");
+  const dateOnly = item("date-only", { dueDate: friday });
+  const timed = item("timed", { dueDate: friday, dueTime: Temporal.PlainTime.from("16:00") });
+
+  const dateOnlyUrgency = calculateUrgency(dateOnly, thursdayNoon, zone, thresholds);
+  const timedUrgency = calculateUrgency(timed, thursdayNoon, zone, thresholds);
+
+  expect(dateOnlyUrgency).toBe("Approaching");
+  expect(timedUrgency).toBe("Approaching");
+});
+
+it("counts lead time in work days, so a Monday item is imminent on Friday evening", () => {
+  const fridayEvening = Temporal.Instant.from("2026-11-13T17:00:00Z");
+  const monday = item("monday", {
+    dueDate: Temporal.PlainDate.from("2026-11-16"),
+    dueTime: Temporal.PlainTime.from("16:00"),
+  });
+  const workDays = new UrgencyThresholds(3n * day, day, DEFAULT_WORK_SCHEDULE);
+  const everyDay = new UrgencyThresholds(3n * day, day);
+
+  const counted = calculateUrgency(monday, fridayEvening, zone, workDays);
+  const calendar = calculateUrgency(monday, fridayEvening, zone, everyDay);
+
+  expect(counted).toBe("Imminent");
+  expect(calendar).toBe("Approaching");
+});
+
+it("makes a date-only item overdue once its work day has ended", () => {
+  const friday = Temporal.PlainDate.from("2026-11-13");
+  const task = item("task", { dueDate: friday });
+  const thresholds = new UrgencyThresholds(3n * day, day, DEFAULT_WORK_SCHEDULE);
+
+  const before = calculateUrgency(
+    task,
+    Temporal.Instant.from("2026-11-13T15:59:00Z"),
+    zone,
+    thresholds,
+  );
+  const after = calculateUrgency(
+    task,
+    Temporal.Instant.from("2026-11-13T16:01:00Z"),
+    zone,
+    thresholds,
+  );
+
+  expect(before).toBe("Imminent");
+  expect(after).toBe("Overdue");
 });

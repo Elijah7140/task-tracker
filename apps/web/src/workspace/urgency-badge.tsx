@@ -8,7 +8,7 @@ const tones: Record<Exclude<Urgency, "None">, { readonly pill: string; readonly 
     pill: "bg-urgency-approaching-soft text-urgency-approaching",
     dot: "bg-urgency-approaching",
   },
-  Imminent: { pill: "bg-urgency-overdue-soft text-urgency-overdue", dot: "bg-urgency-overdue" },
+  Imminent: { pill: "bg-urgency-imminent-soft text-urgency-imminent", dot: "bg-urgency-imminent" },
   Overdue: { pill: "bg-urgency-overdue-soft text-urgency-overdue", dot: "bg-urgency-overdue" },
 };
 

@@ -1,6 +1,7 @@
 import { Input } from "@base-ui/react/input";
 import type { ReactNode, Ref } from "react";
 import { ClearableInput } from "../editor/clearable-input.js";
+import { useWorkdayEndSuggestion } from "../editor/use-workday-end.js";
 import { EditorField } from "../editor/editor-field.js";
 import { REMINDER_OFFSETS } from "../editor/reminder-draft.js";
 import { fieldStyles } from "../ui/field-styles.js";
@@ -120,6 +121,7 @@ export function DraftDate({
   readonly type: "date" | "time";
   readonly testId: string;
 }) {
+  const suggestion = useWorkdayEndSuggestion();
   return (
     <EditorField label={label}>
       <ClearableInput
@@ -129,6 +131,7 @@ export function DraftDate({
         clearLabel={`Clear ${label.toLowerCase()}`}
         testId={testId}
         clearTestId={`${testId}-clear`}
+        suggestedTime={type === "time" ? suggestion : undefined}
       />
     </EditorField>
   );

@@ -21,7 +21,7 @@ const URGENCY_TONES = {
   Approaching:
     "border-urgency-approaching/35 bg-urgency-approaching-soft text-urgency-approaching hover:brightness-95",
   Imminent:
-    "border-urgency-overdue/35 bg-urgency-overdue-soft text-urgency-overdue hover:brightness-95",
+    "border-urgency-imminent/35 bg-urgency-imminent-soft text-urgency-imminent hover:brightness-95",
   Overdue:
     "border-urgency-overdue/45 bg-urgency-overdue-soft text-urgency-overdue hover:brightness-95",
 } as const;

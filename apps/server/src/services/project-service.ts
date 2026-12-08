@@ -10,6 +10,7 @@ import {
   reorderProjects,
   setProjectIcon,
   SettingsCatalogue,
+  SettingsResolver,
   summarizeProject,
 } from "@task-tracker/core";
 import { Context, Effect, Layer, Option, Schema } from "effect";
@@ -101,6 +102,7 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
   const list = Effect.fnUntraced(function* () {
     const globals = yield* settings.global();
     const order = parseOrDefault(projectSortOrder, globals.get(projectSortOrder.key));
+    const schedule = SettingsResolver.resolveWorkSchedule(globals);
     const rows = orderProjects(yield* projects.listActive(), order, compareNames);
     const now = yield* operationTime;
     const counts = yield* summaries.countOpen();
@@ -114,6 +116,7 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
         openDeadlines.get(project.id) ?? [],
         now,
         timeZone,
+        schedule,
       ),
     );
   }, sql.withTransaction);

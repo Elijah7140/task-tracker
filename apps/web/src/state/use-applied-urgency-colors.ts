@@ -13,12 +13,13 @@ export function useAppliedUrgencyColors(): void {
   const colors = AsyncResult.isSuccess(settings)
     ? (settings.value.urgencyColors ?? THEME_URGENCY_COLORS)
     : THEME_URGENCY_COLORS;
-  const { approaching, overdue } = colors;
+  const { approaching, imminent, overdue } = colors;
 
   useEffect(() => {
     const style = document.documentElement.style;
-    for (const [property, value] of Object.entries(urgencyColorStyle({ approaching, overdue }))) {
+    const properties = urgencyColorStyle({ approaching, imminent, overdue });
+    for (const [property, value] of Object.entries(properties)) {
       style.setProperty(property, value);
     }
-  }, [approaching, overdue]);
+  }, [approaching, imminent, overdue]);
 }

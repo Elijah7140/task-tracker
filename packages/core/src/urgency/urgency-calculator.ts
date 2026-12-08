@@ -4,6 +4,8 @@ import { nanosecondsPerTick } from "../time/duration-ticks.js";
 import { dueToUtc } from "../time/floating-time.js";
 import type { DisplayedUrgency, Urgency } from "./displayed-urgency.js";
 import type { UrgencyThresholds } from "./urgency-thresholds.js";
+import type { WorkSchedule } from "./work-schedule.js";
+import { workTimeBetween } from "./work-time.js";
 
 const urgencyRank: Record<Urgency, number> = {
   None: 0,
@@ -20,13 +22,17 @@ export interface DeadlineFields {
 
 /**
  * Resolve the effective deadline in `timeZone`: the due date and time, else
- * none. A date-only due date ends that local day.
+ * none. A date-only due date is due when that day's work day ends.
  */
 export function effectiveDeadline(
   fields: DeadlineFields,
   timeZone: string,
+  schedule: WorkSchedule,
 ): Temporal.Instant | null {
-  return fields.dueDate === null ? null : dueToUtc(fields.dueDate, fields.dueTime, timeZone);
+  if (fields.dueDate === null) {
+    return null;
+  }
+  return dueToUtc(fields.dueDate, fields.dueTime ?? schedule.end, timeZone);
 }
 
 /** Whether an open item's `deadline` has passed. No threshold setting changes this. */
@@ -34,11 +40,15 @@ export function isOverdue(deadline: Temporal.Instant | null, now: Temporal.Insta
   return deadline !== null && deadline.epochNanoseconds < now.epochNanoseconds;
 }
 
-/** Classify the time left until an open item's `deadline` against `thresholds`. */
+/**
+ * Classify the time left until an open item's `deadline` against `thresholds`,
+ * counting only time on the thresholds' work days in `timeZone`.
+ */
 export function urgencyForDeadline(
   deadline: Temporal.Instant | null,
   now: Temporal.Instant,
   thresholds: UrgencyThresholds,
+  timeZone: string,
 ): Urgency {
   if (deadline === null) {
     return "None";
@@ -46,7 +56,8 @@ export function urgencyForDeadline(
   if (isOverdue(deadline, now)) {
     return "Overdue";
   }
-  const remaining = deadline.epochNanoseconds - now.epochNanoseconds;
+  const limit = thresholds.yellow * nanosecondsPerTick;
+  const remaining = workTimeBetween(now, deadline, timeZone, thresholds.schedule, limit);
   if (remaining <= thresholds.red * nanosecondsPerTick) {
     return "Imminent";
   }
@@ -63,7 +74,8 @@ export function calculateUrgency(
   if (item.completedAtUtc !== null || item.deletedAtUtc !== null) {
     return "None";
   }
-  return urgencyForDeadline(effectiveDeadline(item, timeZone), now, thresholds);
+  const deadline = effectiveDeadline(item, timeZone, thresholds.schedule);
+  return urgencyForDeadline(deadline, now, thresholds, timeZone);
 }
 
 function rollUp(

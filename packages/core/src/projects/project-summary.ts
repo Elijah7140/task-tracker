@@ -4,6 +4,7 @@ import {
   effectiveDeadline,
   isOverdue,
 } from "../urgency/urgency-calculator.js";
+import type { WorkSchedule } from "../urgency/work-schedule.js";
 import type { Project } from "./project.js";
 
 /**
@@ -36,7 +37,8 @@ export function overdueDateBound(now: Temporal.Instant, timeZone: string): Tempo
 
 /**
  * Summarize a project from its open counts and the deadlines of open items
- * that might be overdue. Overdue follows the workspace's urgency rule (§6.3).
+ * that might be overdue. Overdue follows the workspace's urgency rule (§6.3), so a
+ * date-only item is overdue once its day's work day ends.
  */
 export function summarizeProject(
   project: Project,
@@ -44,9 +46,10 @@ export function summarizeProject(
   openDeadlines: readonly DeadlineFields[],
   now: Temporal.Instant,
   timeZone: string,
+  schedule: WorkSchedule,
 ): ProjectSummary {
   const overdue = openDeadlines.filter((fields) =>
-    isOverdue(effectiveDeadline(fields, timeZone), now),
+    isOverdue(effectiveDeadline(fields, timeZone, schedule), now),
   );
   return {
     project,

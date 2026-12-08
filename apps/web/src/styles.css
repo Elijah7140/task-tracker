@@ -51,6 +51,8 @@
   --tt-danger-soft: #fdebec;
   --tt-approaching: #a26a00;
   --tt-approaching-soft: #fbf3db;
+  --tt-imminent: #b04a0a;
+  --tt-imminent-soft: #fdeee2;
   --tt-focus: rgb(28 106 184 / 0.55);
   --tt-backdrop: rgb(15 15 15 / 0.32);
   --tt-shadow-card: 0 1px 2px rgb(15 15 15 / 0.04);
@@ -85,6 +87,8 @@
   --tt-danger-soft: rgb(224 62 62 / 0.18);
   --tt-approaching: #f5b74e;
   --tt-approaching-soft: rgb(245 183 78 / 0.15);
+  --tt-imminent: #fb9a52;
+  --tt-imminent-soft: rgb(251 154 82 / 0.16);
   --tt-focus: rgb(102 169 236 / 0.65);
   --tt-backdrop: rgb(0 0 0 / 0.55);
   --tt-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
@@ -95,7 +99,8 @@
 
 /*
  * Urgency colors the user chose in App Settings (§6.3). The renderer sets
- * --tt-user-urgency-approaching and --tt-user-urgency-overdue to `#rrggbb` on <html>, or on
+ * --tt-user-urgency-approaching, --tt-user-urgency-imminent and --tt-user-urgency-overdue to
+ * `#rrggbb` on <html>, or on
  * an element marked data-urgency-colors such as the settings preview. Text and dots keep
  * the chosen hue at a lightness that stays readable on its tint: at most 0.5 OKLCH
  * lightness in the light theme and at least 0.75 in the dark one. Tints are the chosen
@@ -110,6 +115,8 @@
     var(--tt-user-urgency-approaching) 14%,
     transparent
   );
+  --tt-custom-imminent: oklch(from var(--tt-user-urgency-imminent) min(l, 0.5) c h);
+  --tt-custom-imminent-soft: color-mix(in srgb, var(--tt-user-urgency-imminent) 12%, transparent);
   --tt-custom-overdue: oklch(from var(--tt-user-urgency-overdue) min(l, 0.5) c h);
   --tt-custom-overdue-soft: color-mix(in srgb, var(--tt-user-urgency-overdue) 12%, transparent);
 }
@@ -122,6 +129,8 @@
     var(--tt-user-urgency-approaching) 18%,
     transparent
   );
+  --tt-custom-imminent: oklch(from var(--tt-user-urgency-imminent) max(l, 0.75) c h);
+  --tt-custom-imminent-soft: color-mix(in srgb, var(--tt-user-urgency-imminent) 18%, transparent);
   --tt-custom-overdue: oklch(from var(--tt-user-urgency-overdue) max(l, 0.75) c h);
   --tt-custom-overdue-soft: color-mix(in srgb, var(--tt-user-urgency-overdue) 18%, transparent);
 }
@@ -157,6 +166,8 @@
   --tt-danger-soft: rgb(224 62 62 / 0.22);
   --tt-approaching: #f5b74e;
   --tt-approaching-soft: rgb(245 183 78 / 0.15);
+  --tt-imminent: #ffc08f;
+  --tt-imminent-soft: rgb(251 154 82 / 0.18);
   --tt-focus: rgb(156 203 245 / 0.7);
   --tt-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
   --tt-shadow-card-hover: 0 2px 10px rgb(0 0 0 / 0.4);
@@ -166,6 +177,8 @@
     var(--tt-user-urgency-approaching) 18%,
     transparent
   );
+  --tt-custom-imminent: oklch(from var(--tt-user-urgency-imminent) max(l, 0.75) c h);
+  --tt-custom-imminent-soft: color-mix(in srgb, var(--tt-user-urgency-imminent) 18%, transparent);
   --tt-custom-overdue: oklch(from var(--tt-user-urgency-overdue) max(l, 0.75) c h);
   --tt-custom-overdue-soft: color-mix(in srgb, var(--tt-user-urgency-overdue) 18%, transparent);
 }
@@ -200,6 +213,8 @@
   --color-danger-soft: var(--tt-danger-soft);
   --color-urgency-approaching: var(--tt-custom-approaching, var(--tt-approaching));
   --color-urgency-approaching-soft: var(--tt-custom-approaching-soft, var(--tt-approaching-soft));
+  --color-urgency-imminent: var(--tt-custom-imminent, var(--tt-imminent));
+  --color-urgency-imminent-soft: var(--tt-custom-imminent-soft, var(--tt-imminent-soft));
   --color-urgency-overdue: var(--tt-custom-overdue, var(--tt-danger));
   --color-urgency-overdue-soft: var(--tt-custom-overdue-soft, var(--tt-danger-soft));
   --color-focus: var(--tt-focus);

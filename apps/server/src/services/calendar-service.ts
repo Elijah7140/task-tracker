@@ -2,7 +2,8 @@ import {
   EntityMissing,
   planCalendarMove,
   type CalendarMoveIntent,
-  UrgencyThresholds,
+  SettingsResolver,
+  type UrgencyThresholds,
   validateCalendarRange,
   type CalendarEntry,
   type CalendarQuery,
@@ -41,13 +42,7 @@ const make = Effect.gen(function* () {
             projectId,
             Effect.succeed(globals),
           );
-          thresholdsByProject.set(
-            projectId,
-            new UrgencyThresholds(
-              effective.urgencyYellowThreshold.value,
-              effective.urgencyRedThreshold.value,
-            ),
-          );
+          thresholdsByProject.set(projectId, SettingsResolver.urgencyThresholdsOf(effective));
         }
         return entries.map((entry): CalendarEntry => ({
           ...entry,

@@ -7,6 +7,7 @@ import {
   parseOrDefault,
   priorityLabel,
   SettingsCatalogue,
+  SettingsResolver,
   urgencyForDeadline,
   UrgencyThresholds,
   type InProgressSortKey,
@@ -118,11 +119,7 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
     const thresholds = new Map<string, UrgencyThresholds>();
     for (const projectId of new Set(rows.map((row) => row.projectId))) {
       const effective = yield* readEffectiveSettings(settings, projectId, Effect.succeed(globals));
-      const { urgencyYellowThreshold, urgencyRedThreshold } = effective;
-      thresholds.set(
-        projectId,
-        new UrgencyThresholds(urgencyYellowThreshold.value, urgencyRedThreshold.value),
-      );
+      thresholds.set(projectId, SettingsResolver.urgencyThresholdsOf(effective));
     }
     return thresholds;
   });
@@ -140,8 +137,9 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
         compareTickets,
       );
       const rank = (row: Row): RankedRow => {
-        const deadline = effectiveDeadline(row, timeZone);
-        const urgency = urgencyForDeadline(deadline, now, thresholds.get(row.projectId)!);
+        const projectThresholds = thresholds.get(row.projectId)!;
+        const deadline = effectiveDeadline(row, timeZone, projectThresholds.schedule);
+        const urgency = urgencyForDeadline(deadline, now, projectThresholds, timeZone);
         return { row, urgency, key: sortKey(row, ranks.get(row.projectId)!) };
       };
       const compareRanked = (left: RankedRow, right: RankedRow) =>

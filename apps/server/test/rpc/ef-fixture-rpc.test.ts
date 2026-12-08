@@ -95,6 +95,8 @@ const DEFAULT_WORKSPACE_LAYOUT = {
   cardSortOrder: "DueDateStatusTicket",
   projectSortOrder: "Custom",
 };
+const DEFAULT_WORK_SCHEDULE_WIRE = { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] };
+
 const DEFAULT_REMINDERS = {
   remindersEnabled: true,
   defaultReminderOffset: "36000000000",
@@ -123,7 +125,9 @@ function assertSharedFixtureState(
     keepRunningInTray: false,
     addOpensDetails: { todo: false, ticket: false },
     autoHideCompleted: true,
-    urgencyColors: { approaching: null, overdue: null },
+    urgencyColors: { approaching: null, imminent: null, overdue: null },
+    cardUrgencyTint: false,
+    workSchedule: DEFAULT_WORK_SCHEDULE_WIRE,
     trayCard: { size: "Full", showItems: true },
     showTicketDetailOnCards: true,
     workspaceLayout: DEFAULT_WORKSPACE_LAYOUT,
@@ -384,7 +388,9 @@ it.effect(
               startWithSystem: false,
               addOpensDetails: { todo: false, ticket: false },
               autoHideCompleted: true,
-              urgencyColors: { approaching: null, overdue: null },
+              urgencyColors: { approaching: null, imminent: null, overdue: null },
+              cardUrgencyTint: false,
+              workSchedule: DEFAULT_WORK_SCHEDULE_WIRE,
               trayCard: { size: "Full", showItems: true },
               showTicketDetailOnCards: true,
               workspaceLayout: DEFAULT_WORKSPACE_LAYOUT,
@@ -739,7 +745,9 @@ it.effect(
               startWithSystem: false,
               addOpensDetails: { todo: false, ticket: false },
               autoHideCompleted: true,
-              urgencyColors: { approaching: null, overdue: null },
+              urgencyColors: { approaching: null, imminent: null, overdue: null },
+              cardUrgencyTint: false,
+              workSchedule: DEFAULT_WORK_SCHEDULE_WIRE,
               trayCard: { size: "Full", showItems: true },
               showTicketDetailOnCards: true,
               workspaceLayout: DEFAULT_WORKSPACE_LAYOUT,

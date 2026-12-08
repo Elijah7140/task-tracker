@@ -379,20 +379,29 @@ usual. **Tickets ignore the setting**: a completed ticket leaves the open list a
 item's floating deadline with `FloatingTime` (§5.4) using the `timeZone` passed in.
 
 **Effective deadline** = the due date/time if set; otherwise none. A due date without a time
-is due at the end of that local day.
+is due when that day's work day ends (default 4:00 PM), so "tomorrow" and "tomorrow 4 PM"
+show the same urgency.
 
 | Condition | Urgency | Default color |
 |-----------|---------|---------------|
 | No effective deadline, or item complete | `None` | Neutral |
 | Deadline more than *Yellow threshold* away | `None` | Neutral |
 | Deadline within *Yellow threshold* (default 3 days) | `Approaching` | Yellow |
-| Deadline within *Red threshold* (default 24 hours) | `Imminent` | Red |
-| Deadline passed | `Overdue` | Red, plus bold title and "Overdue" badge |
+| Deadline within *Orange threshold* (default 24 hours) | `Imminent` | Orange |
+| Deadline passed, by time or by date | `Overdue` | Red, plus bold title and "Overdue" badge |
 
-- A date-only due date counts as due at the end of that day (local).
+- **Work day.** A global setting (§6.5) gives the work day's start and end times and its
+  work days (default 7:00 AM to 4:00 PM, Monday to Friday). A date-only due date is due at
+  the end time. The end must be after the start; a stored value that breaks this reads as
+  the default work day.
+- **Lead time counts work days.** The time left before a deadline leaves out whole non-work
+  days in the local zone, so on Friday at 5 PM an item due Monday at 4 PM is 23 hours away
+  and Imminent. Counting stops once it passes the yellow threshold, so far deadlines stay
+  cheap. Overdue never depends on the schedule: a deadline in the past is overdue.
 - Thresholds are settings (§6.5): global defaults, overridable per project. The settings
-  forms keep red ≤ yellow for the *effective* values; the calculator also clamps
-  defensively, treating yellow as at least red.
+  forms keep orange ≤ yellow for the *effective* values; the calculator also clamps
+  defensively, treating yellow as at least orange. Storage keeps the legacy key
+  `urgencyRedThreshold` for the orange threshold.
 
 **Displayed urgency rolls up.** Each row shows the most urgent of its own urgency and
 its sub-items': `Displayed(item) = max(Own(item), Displayed(child) for each active child)`,
@@ -405,8 +414,8 @@ tooltip naming it, so the user knows the parent's own deadline isn't the cause.
   a manual refresh.
 - The indicator uses theme tokens with readable contrast and a label or icon so its
   meaning is available without color.
-- **Urgency colors are settings** (§6.5): `UrgencyApproachingColor` for Approaching and
-  `UrgencyOverdueColor` shared by Imminent and Overdue, as the theme's red is. Each is a
+- **Urgency colors are settings** (§6.5): `UrgencyApproachingColor` (yellow),
+  `UrgencyImminentColor` (orange) and `UrgencyOverdueColor` (red). Each is a
   `#rrggbb` color or empty for the theme color, so nothing changes until the user picks
   one. App Settings shows a color box, a badge preview and "Reset to default" per color;
   the choice applies when the defaults are saved and is undoable with them. The renderer
@@ -415,6 +424,10 @@ tooltip naming it, so the user knows the parent's own deadline isn't the cause.
   the hue at no more than 0.5 OKLCH lightness in the light theme and at least 0.75 in
   the dark one, and tints mix the chosen color with transparent. A malformed stored color
   reads as the theme color.
+- **Badges by default.** Urgency shows as a small badge with a colored dot and the urgency
+  word. Tinting the whole card header is the `CardUrgencyTint` setting, off by default.
+- **New due times start at the work day end.** An empty due time box offers a one-click
+  "Use end of work day" button; nothing fills the box on its own.
 
 ### 6.4 Moving and ordering
 
@@ -437,7 +450,10 @@ otherwise the global value.
 |---------|------|---------|----------------------|
 | `AutoCompleteParents` | boolean | on | yes |
 | `UrgencyYellowThreshold` | duration | 3 days | yes |
-| `UrgencyRedThreshold` | duration | 24 hours | yes |
+| `UrgencyRedThreshold` (shown as the orange threshold) | duration | 24 hours | yes |
+| `WorkdayStart` / `WorkdayEnd` | local time | 7:00 / 16:00 | no (§6.3) |
+| `Workdays` | ISO weekdays, such as `1,2,3,4,5` | Monday to Friday | no (§6.3) |
+| `CardUrgencyTint` | boolean | off | no (§6.3, §7.17) |
 | `WorkspaceCardColumns` | whole number, 1–8 | 4 | no (§7.17) |
 | `ScaleCardColumnsToWindow` | boolean | on | no (§7.17) |
 | `CardSortOrder` | `DueDateStatusTicket`, `StatusThenDueDate`, `Status`, `DueDate` or `Manual` | `DueDateStatusTicket` | no (§7.17, §7.18) |
@@ -449,7 +465,7 @@ otherwise the global value.
 | `TrayCardSize` | `Full` or `Compact` | Full | no (§7.18) |
 | `TrayCardShowsItems` | boolean | on | no (§7.18) |
 | `ShowTicketDetailOnCards` | boolean | on | no; a ticket can override it (§7.17) |
-| `UrgencyApproachingColor` / `UrgencyOverdueColor` | `#rrggbb` color or empty | empty (theme color) | no (§6.3) |
+| `UrgencyApproachingColor` / `UrgencyImminentColor` / `UrgencyOverdueColor` | `#rrggbb` color or empty | empty (theme color) | no (§6.3) |
 
 Design:
 
@@ -1622,7 +1638,7 @@ below were made while building it and are listed for review.
 - **Cards.** Each open top-level item in the area is one card. The card header has the
   completion checkbox, the title, the status chip, and a line with the ticket number, due
   date, urgency label, the "from sub-item" marker and the repeat marker. Urgency tints the
-  header (§6.3). Sub-items never get cards of their own.
+  header only when Tint card headers is on (§6.3). Sub-items never get cards of their own.
 - **Card body.** The owner's request from 2026-11-23: the body reads like a simple dotted list.
   In order:
   - **Detail.** A ticket's Detail, rendered in full as Markdown and never clamped, when its card
@@ -2334,6 +2350,11 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
 33. **Opt-in usage tracking (8 Dec 2026).** To decide what to cut, the app can count which
     controls, shortcuts, context menus and pages are used, and which shown controls never are.
     It is off until turned on in App Settings, and the counts stay in the local database (§7.21).
+34. **Work day and quieter urgency (8 Dec 2026).** A date-only item is due at the end of the
+    work day (7:00 AM to 4:00 PM, Monday to Friday by default), and lead times count only
+    work days. Urgency runs yellow (3 days), orange (1 day) and red (past due), each color
+    and lead time a setting. Cards show a badge by default; header tinting is an opt-in
+    setting. An empty due time offers the work day end as a one-click suggestion (§6.3).
 
 ## Appendix A. Historical review log
 

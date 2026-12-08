@@ -74,7 +74,7 @@ describe("calculateCalendarEntryUrgency", () => {
   it.each([
     [11, "Overdue"],
     [13, "Imminent"],
-    [12 + 48, "Approaching"],
+    [12 + 24 * 4, "Approaching"],
     [12 + 24 * 6, "None"],
   ] as const)("Gives a timed due entry %i hours into the day %s urgency", (hours, expected) => {
     const due = TODAY.toPlainDateTime().add({ hours });
@@ -126,15 +126,26 @@ describe("calculateCalendarEntryUrgency", () => {
     expect(after).toBe("Overdue");
   });
 
-  it("Treats a date-only due date as due at the end of the local day", () => {
+  it("Treats a date-only due date as due when the work day ends", () => {
     const entry = dueEntry(TODAY);
-    const lateEvening = Temporal.Instant.from("2026-11-13T23:59:59Z");
-    const nextDay = Temporal.Instant.from("2026-11-14T00:00:00Z");
+    const beforeEnd = Temporal.Instant.from("2026-11-13T15:59:59Z");
+    const afterEnd = Temporal.Instant.from("2026-11-13T16:00:01Z");
 
-    const evening = calculateCalendarEntryUrgency(entry, lateEvening, "UTC");
-    const following = calculateCalendarEntryUrgency(entry, nextDay, "UTC");
+    const before = calculateCalendarEntryUrgency(entry, beforeEnd, "UTC");
+    const after = calculateCalendarEntryUrgency(entry, afterEnd, "UTC");
 
-    expect(evening).toBe("Imminent");
-    expect(following).toBe("Overdue");
+    expect(before).toBe("Imminent");
+    expect(after).toBe("Overdue");
+  });
+
+  it("Gives a date-only and a 4 PM entry on the same day the same urgency", () => {
+    const tomorrow = TODAY.add({ days: 4 });
+    const dateOnly = dueEntry(tomorrow);
+    const timed = dueEntry(tomorrow, Temporal.PlainTime.from("16:00"));
+
+    const dateOnlyUrgency = calculateCalendarEntryUrgency(dateOnly, NOW, "UTC");
+    const timedUrgency = calculateCalendarEntryUrgency(timed, NOW, "UTC");
+
+    expect(dateOnlyUrgency).toBe(timedUrgency);
   });
 });

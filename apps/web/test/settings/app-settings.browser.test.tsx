@@ -177,14 +177,14 @@ describe("AppSettingsPage", () => {
     await expect.element(saveButton()).toBeDisabled();
   });
 
-  it("Disables saving when red threshold exceeds yellow and persists nothing", async () => {
+  it("Disables saving when orange threshold exceeds yellow and persists nothing", async () => {
     const { store } = await openAppSettings();
 
     await redAmount().fill("100");
 
     await expect
       .element(page.getByTestId("global-settings-error"))
-      .toHaveTextContent("Red threshold must be no greater than yellow.");
+      .toHaveTextContent("Orange threshold must be no greater than yellow.");
     await expect.element(saveButton()).toBeDisabled();
     expect(store.settingsAndLookups.globalSettings.urgencyRedThreshold).toBe(hoursTicks(24));
   });
@@ -208,7 +208,9 @@ describe("AppSettingsPage", () => {
       startWithSystem: false,
       addOpensDetails: { todo: false, ticket: false },
       autoHideCompleted: true,
-      urgencyColors: { approaching: null, overdue: null },
+      urgencyColors: { approaching: null, imminent: null, overdue: null },
+      cardUrgencyTint: false,
+      workSchedule: { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] },
       trayCard: { size: "Full", showItems: true },
       showTicketDetailOnCards: true,
       workspaceLayout: DEFAULT_LAYOUT,
@@ -303,7 +305,7 @@ describe("AppSettingsPage", () => {
 
     await expect
       .element(page.getByTestId("global-settings-error"))
-      .toHaveTextContent("Red threshold must be no greater than yellow.");
+      .toHaveTextContent("Orange threshold must be no greater than yellow.");
 
     await yellowAmount().fill("48");
     await saveButton().click();
@@ -442,7 +444,7 @@ describe("AppSettingsPage", () => {
     await expect
       .element(page.getByTestId("global-settings-error"))
       .toHaveTextContent(
-        "Project 'Billing DB' overrides the yellow threshold to 2 days, so the red threshold can't exceed it.",
+        "Project 'Billing DB' overrides the yellow threshold to 2 days, so the orange threshold can't exceed it.",
       );
     expect(store.settingsAndLookups.globalSettings).toEqual({
       autoCompleteParents: true,
@@ -454,7 +456,9 @@ describe("AppSettingsPage", () => {
       startWithSystem: false,
       addOpensDetails: { todo: false, ticket: false },
       autoHideCompleted: true,
-      urgencyColors: { approaching: null, overdue: null },
+      urgencyColors: { approaching: null, imminent: null, overdue: null },
+      cardUrgencyTint: false,
+      workSchedule: { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] },
       trayCard: { size: "Full", showItems: true },
       showTicketDetailOnCards: true,
       workspaceLayout: DEFAULT_LAYOUT,
@@ -491,7 +495,7 @@ describe("AppSettingsPage", () => {
     await expect
       .element(page.getByTestId("global-settings-error"))
       .toHaveTextContent(
-        "Project 'Billing DB' overrides the yellow threshold to 2 days, so the red threshold can't exceed it.",
+        "Project 'Billing DB' overrides the yellow threshold to 2 days, so the orange threshold can't exceed it.",
       );
     await expect.element(saveButton()).toBeEnabled();
     expect(store.settingsAndLookups.globalSettings).toEqual({
@@ -504,7 +508,9 @@ describe("AppSettingsPage", () => {
       startWithSystem: false,
       addOpensDetails: { todo: false, ticket: false },
       autoHideCompleted: true,
-      urgencyColors: { approaching: null, overdue: null },
+      urgencyColors: { approaching: null, imminent: null, overdue: null },
+      cardUrgencyTint: false,
+      workSchedule: { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] },
       trayCard: { size: "Full", showItems: true },
       showTicketDetailOnCards: true,
       workspaceLayout: DEFAULT_LAYOUT,

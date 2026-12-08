@@ -116,6 +116,19 @@ describe("Item editor", () => {
       await expect.element(schedule.getByTestId("item-editor-due-time")).toBeVisible();
       expect(schedule.element().querySelectorAll("input").length).toBe(2);
     });
+
+    it("Fills an empty due time with the end of the work day in one click", async () => {
+      await openEditorWorkspace();
+      await openEditor();
+      const schedule = editor().getByTestId("item-editor-schedule");
+      await schedule.getByTestId("item-editor-clear-due-time").click({ force: true });
+      const suggest = schedule.getByTestId("item-editor-due-time-suggest");
+
+      await suggest.click();
+
+      await expect.element(schedule.getByTestId("item-editor-due-time")).toHaveValue("16:00");
+      await expect.element(suggest).not.toBeInTheDocument();
+    });
   });
 
   describe("Built-in fields", () => {

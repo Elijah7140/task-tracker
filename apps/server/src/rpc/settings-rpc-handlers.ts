@@ -7,10 +7,12 @@ import {
   parseProjectOverrides,
   parseReminderDefaults,
   parseReminderOverrides,
+  parseWorkSchedule,
   projectGlobalSettings,
   projectOverridableSettings,
   projectReminderDefaults,
   projectReminderSettings,
+  projectWorkSchedule,
 } from "./settings-projection.js";
 
 /** Bind settings reads, reconciliation previews and confirmed saves to the settings service. */
@@ -29,6 +31,8 @@ export const settingsRpcHandlers = SettingsRpcs.toLayer(
               addOpensDetails,
               autoHideCompleted,
               urgencyColors,
+              cardUrgencyTint,
+              workSchedule,
               trayCard,
               showTicketDetailOnCards,
               workspaceLayout,
@@ -40,6 +44,8 @@ export const settingsRpcHandlers = SettingsRpcs.toLayer(
               addOpensDetails,
               autoHideCompleted,
               urgencyColors,
+              cardUrgencyTint,
+              workSchedule: projectWorkSchedule(workSchedule),
               trayCard,
               showTicketDetailOnCards,
               workspaceLayout,
@@ -74,6 +80,8 @@ export const settingsRpcHandlers = SettingsRpcs.toLayer(
             values.trayCard,
             values.showTicketDetailOnCards,
             values.workspaceLayout,
+            values.cardUrgencyTint,
+            parseWorkSchedule(values.workSchedule),
           ),
         ).pipe(mapOperationError),
       SaveProjectSettings: ({ projectId, overrides, approval }) =>

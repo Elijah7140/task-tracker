@@ -314,9 +314,9 @@ function ThresholdOverrideRow({ form, setting }: ThresholdOverrideRowProps) {
   };
   return (
     <ProjectOverrideRow
-      label={isYellow ? "Yellow urgency threshold" : "Red urgency threshold"}
+      label={isYellow ? "Yellow urgency threshold" : "Orange urgency threshold"}
       labelFor={amountId}
-      dotClass={isYellow ? "bg-urgency-approaching" : "bg-urgency-overdue"}
+      dotClass={isYellow ? "bg-urgency-approaching" : "bg-urgency-imminent"}
       overridden={overridden}
       onOverriddenChange={(checked) => form.toggle(setting, checked)}
       onReset={() => form.toggle(setting, false)}
