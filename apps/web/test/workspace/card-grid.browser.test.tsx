@@ -290,7 +290,7 @@ describe("Workspace priority card grid", () => {
     expect(page.getByTestId("item-card-header").elements()).toHaveLength(2);
   });
 
-  it("Sizes each row to its tallest card and keeps shorter cards at their own height", async () => {
+  it("Sizes each row to its tallest card's content with no minimum height", async () => {
     await openProject({
       name: "Heights",
       items: [
@@ -311,9 +311,7 @@ describe("Workspace priority card grid", () => {
     const height = (name: string) => surface(name).element().getBoundingClientRect().height;
     const pane = page.getByRole("main").element().clientHeight;
 
-    const top = (name: string) => surface(name).element().getBoundingClientRect().top;
-    expect(height("Short card")).toBeLessThan(height("Tall card") - 60);
-    expect(Math.abs(top("Short card") - top("Tall card"))).toBeLessThanOrEqual(1);
+    expect(Math.abs(height("Short card") - height("Tall card"))).toBeLessThanOrEqual(1);
     expect(Math.abs(height("Small high") - height("Other small high"))).toBeLessThanOrEqual(1);
     expect(height("Small high")).toBeLessThan(height("Tall card") - 60);
     expect(height("Small high")).toBeLessThan(pane / 4);
@@ -555,7 +553,7 @@ describe("Workspace priority card grid", () => {
       .toHaveAttribute("data-columns", "4");
   });
 
-  it("Orders the cards in a section by the Statuses list, with no status last", async () => {
+  it("Orders the cards in a section by the Statuses list, with no status then Testing last", async () => {
     await openProject(STATUS_PROJECT, (store) => {
       store.statuses.rows = store.statuses.rows.map((row) =>
         row.name === "Testing" ? { ...row, sortOrder: 7 } : row,
@@ -566,8 +564,8 @@ describe("Workspace priority card grid", () => {
       "Queued card",
       "First in progress",
       "Second in progress",
-      "Testing card",
       "Bare card",
+      "Testing card",
     ]);
   });
 
@@ -587,8 +585,8 @@ describe("Workspace priority card grid", () => {
         "Queued card",
         "Second in progress",
         "First in progress",
-        "Testing card",
         "Bare card",
+        "Testing card",
       ]);
     const moved = store.findItemByTitle(projectId, null, "First in progress")!.item;
     expect(moved.statusId).toBe(statusIdOf(store, "In progress"));
@@ -606,17 +604,28 @@ describe("Workspace priority card grid", () => {
         "Queued card",
         "Second in progress",
         "First in progress",
-        "Testing card",
         "Bare card",
+        "Testing card",
       ]);
     item("Testing card").element().focus();
     await userEvent.keyboard("{Alt>}{ArrowUp}{/Alt}");
 
-    // Testing sorts before a card with no status, so it lands ahead of Plain card.
-    await expect.poll(() => cardTitles("No priority")).toEqual(["Testing card", "Plain card"]);
+    // A card in Testing sorts after every other card, so it lands after Plain card.
+    await expect.poll(() => cardTitles("No priority")).toEqual(["Plain card", "Testing card"]);
     const moved = store.findItemByTitle(projectId, null, "Testing card")!.item;
     expect(moved.statusId).toBe(statusIdOf(store, "Testing"));
     expect(moved.priorityLevelId).toBeNull();
+  });
+
+  it("Draws a card in Testing dark green and other cards on the theme's surface", async () => {
+    await openProject(STATUS_PROJECT);
+
+    const background = (name: string) => getComputedStyle(surface(name).element()).backgroundColor;
+
+    await expect.element(surface("Testing card")).toHaveAttribute("data-status-testing", "");
+    await expect.element(surface("Queued card")).not.toHaveAttribute("data-status-testing");
+    expect(background("Testing card")).toBe("rgb(29, 74, 42)");
+    expect(background("Queued card")).not.toBe("rgb(29, 74, 42)");
   });
 
   it("Puts the add bar above the sections by default and below them when set to Bottom", async () => {

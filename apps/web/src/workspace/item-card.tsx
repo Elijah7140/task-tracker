@@ -23,6 +23,7 @@ import {
   urgencySourceTitle,
 } from "./item-parts.js";
 import { ItemStatusChip } from "./item-status-chip.js";
+import { isTestingStatus } from "./status-rank.js";
 import { type ItemSurface, useItemSurface } from "./item-surface.js";
 import { type Urgency, UrgencyBadge } from "./urgency-badge.js";
 import type { ItemActions } from "./use-item-actions.js";
@@ -248,7 +249,8 @@ function CardAddLine({ node, actions }: Pick<ItemCardProps, "node" | "actions">)
 
 /**
  * A top-level item as a workspace card (§7.17): an urgency-tinted header with the completion
- * button, the full title, the status chip and a line with the ticket, date and urgency. The
+ * button, the full title, the status chip and a line with the ticket, date and urgency. A card
+ * in Testing is dark green. The
  * body reads like a dotted list: a ticket's Detail when the card shows it, the Markdown notes
  * and every descendant nested under its parent, with an add line above or below the outline.
  * No text is cut off; the card grows to fit.
@@ -266,7 +268,7 @@ export function ItemCard(props: ItemCardProps) {
     open && props.addLine !== false ? <CardAddLine node={node} actions={actions} /> : null;
   const addLineAtTop = (props.addLinePosition ?? "Top") === "Top";
   return (
-    <ContextMenu.Root disabled={surface === "tray"}>
+    <ContextMenu.Root>
       <ContextMenu.Trigger
         data-tree-row=""
         data-testid="item-row"
@@ -274,6 +276,7 @@ export function ItemCard(props: ItemCardProps) {
         data-item-row-id={node.item.id}
         data-dragging={dragging ? "true" : undefined}
         data-drop-into={dropIndicator === "into" ? "true" : undefined}
+        data-status-testing={isTestingStatus(lookups.statuses, node.item.statusId) ? "" : undefined}
         onClick={(event) => {
           if (isOwnEvent(event)) {
             props.onSelect();

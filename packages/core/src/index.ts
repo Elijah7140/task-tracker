@@ -188,7 +188,12 @@ export {
   type UrgencyNode,
 } from "./urgency/urgency-calculator.js";
 export { compareInProgress, type InProgressSortKey } from "./in-progress/in-progress-order.js";
-export { cardComparator, type CardSortKey, type TextComparator } from "./ordering/card-order.js";
+export {
+  cardComparator,
+  type CardSortKey,
+  isTestingStatusName,
+  type TextComparator,
+} from "./ordering/card-order.js";
 export { orderProjects, type OrderableProject } from "./projects/project-order.js";
 export { UrgencyThresholds } from "./urgency/urgency-thresholds.js";
 export {

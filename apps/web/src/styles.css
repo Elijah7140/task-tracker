@@ -126,6 +126,50 @@
   --tt-custom-overdue-soft: color-mix(in srgb, var(--tt-user-urgency-overdue) 18%, transparent);
 }
 
+/*
+ * A card whose item is in Testing (§7.17) is dark green in both themes, with light text and
+ * the dark theme's urgency colors (above), so it reads the same on a light or dark page. It
+ * meets the same contrast minimums as the themes.
+ */
+[data-status-testing] {
+  color-scheme: dark;
+  --tt-canvas: #163b21;
+  --tt-sidebar: #1a4426;
+  --tt-surface: #1d4a2a;
+  --tt-raised: #1f4e2d;
+  --tt-hover: rgb(255 255 255 / 0.07);
+  --tt-pressed: rgb(255 255 255 / 0.11);
+  --tt-line: #2d6339;
+  --tt-line-strong: #3d7a4b;
+  --tt-control-outline: #9cc2a5;
+  --tt-fg: #eef6f0;
+  --tt-fg-muted: #c4dbc9;
+  --tt-fg-subtle: #b5d0bb;
+  --tt-accent: #5aa2e8;
+  --tt-accent-hover: #74b1ee;
+  --tt-accent-text: #b0d6f8;
+  --tt-on-accent: #0c1f13;
+  --tt-accent-soft: rgb(90 162 232 / 0.22);
+  --tt-danger: #ffb5af;
+  --tt-danger-solid: #d93a35;
+  --tt-danger-solid-hover: #c4302b;
+  --tt-on-danger: #ffffff;
+  --tt-danger-soft: rgb(224 62 62 / 0.22);
+  --tt-approaching: #f5b74e;
+  --tt-approaching-soft: rgb(245 183 78 / 0.15);
+  --tt-focus: rgb(156 203 245 / 0.7);
+  --tt-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --tt-shadow-card-hover: 0 2px 10px rgb(0 0 0 / 0.4);
+  --tt-custom-approaching: oklch(from var(--tt-user-urgency-approaching) max(l, 0.75) c h);
+  --tt-custom-approaching-soft: color-mix(
+    in srgb,
+    var(--tt-user-urgency-approaching) 18%,
+    transparent
+  );
+  --tt-custom-overdue: oklch(from var(--tt-user-urgency-overdue) max(l, 0.75) c h);
+  --tt-custom-overdue-soft: color-mix(in srgb, var(--tt-user-urgency-overdue) 18%, transparent);
+}
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {

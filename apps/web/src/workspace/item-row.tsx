@@ -252,9 +252,8 @@ function RowContent(props: ItemRowProps) {
 export function ItemRow(props: ItemRowProps) {
   const { node, depth, selected, canIndent, hasFolders, dragging, dropIndicator } = props;
   const { lookups, actions, onSelect, onStartDrag } = props;
-  const surface = useItemSurface();
   return (
-    <ContextMenu.Root disabled={surface === "tray"}>
+    <ContextMenu.Root>
       <ContextMenu.Trigger
         data-tree-row=""
         data-testid="item-row"

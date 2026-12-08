@@ -1668,6 +1668,11 @@ below were made while building it and are listed for review.
   card's own due date counts, not a sub-item's. Cards that tie keep the sibling order
   (`SortOrder`), which is all **Manual order** uses. This applies to ToDos and tickets alike;
   the Completed section keeps its own order.
+- **Testing** (owner, 8 Dec 2026). A card whose status is Testing (matched by name, ignoring
+  case) sorts after every other card of its priority section in every Card order, Manual
+  included; the chosen order applies among the Testing cards. Its card is dark green with light
+  text in both themes, on the workspace grid and the tray alike. The tray stack orders it the
+  same way.
 - **Columns.** A global setting, **Cards per row** (1–8, default 4), in App Settings (§6.5).
   With **Scale cards per row with window width** on (the default, owner 25 Nov 2026), the
   setting counts the cards in a row when the window fills the screen. The target card width is
@@ -1678,10 +1683,10 @@ below were made while building it and are listed for review.
   2560-wide screen at half width, 4 becomes 2. The grid measures again when the window resizes
   or moves to another screen. With the option off, the grid always shows Cards per row. Either
   way a column is never narrower than 220 px, so a narrow pane uses fewer columns.
-- **Height** (owner, 25 Nov 2026; revised 30 Nov 2026). A grid row is exactly as tall as its
-  tallest card's content. Every other card in the row keeps its own content height and sits at
-  the top of the row, so cards with less on them stay compact. There is no minimum, so small
-  cards make short rows; taller content makes its row taller and the pane scrolls.
+- **Height** (owner, 25 Nov 2026; restored 8 Dec 2026). A grid row is exactly as tall as its
+  tallest card's content, and the other cards in the row stretch to that height. There is no
+  minimum, so small cards make short rows; taller content makes its row taller and the pane
+  scrolls. The tray's pop-out window lays out its rows the same way.
 - **Add-item line position** (owner, 25 Nov 2026). A global setting, **Top** (default) or
   **Bottom**, places every card's "Add a ToDo…" line above its outline, under the notes, or
   below the outline, and the level's add bar above or below the priority sections. At the top the line
@@ -1790,9 +1795,14 @@ workspace card, so in-progress work can be viewed, checked off and added to from
     behave as in the workspace and make the same requests, so each is the same undo step.
     The open sub-items question and any refusal appear under the card instead of a dialog.
     Every applied change is announced on the windows' shared channel, so the main window
-    reloads it. Tray cards have no item menus, drags, Add ToDo/Add Ticket buttons or row
+    reloads it. Tray cards have no ⋯ menus, drags, Add ToDo/Add Ticket buttons or row
     keys beyond Space (complete or reopen) and Enter (open); the editor in the main window
     covers the rest.
+  - **Context menu** (owner, 8 Dec 2026): right-clicking a card or an outline row opens the
+    item menu's changes: Set priority, Complete or Reopen, Set status, Push back one day, Set
+    due date, and Skip this one and Stop repeating for a repeating item. Edit…, the Detail
+    toggle, Add sub-item, the moves and Delete stay in the main window, since they need its
+    dialogs. A Done status asks about open sub-items under the card, as the circle does.
   - **Opening:** **Open**, double-clicking a card's header, double-clicking an outline row
     or Enter on a focused card or row brings the main window forward with that item opened.
   - **Keyboard:** each card is its own tree and one Tab stop, followed by its header circle
@@ -2275,13 +2285,16 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
     under one heading per project, then priority (none first), then Card order. Projects list in
     a position set in Project Settings, used by the sidebar, Home and the tray, or by name when
     App Settings › Project order is Alphabetical (§6.5, §7.17, §7.18).
-30. **Compact cards (30 Nov 2026).** Cards no longer stretch to their row's height. The
-    tallest card still sets the row, and shorter cards keep their own height at the top of the
-    row (§7.17).
+30. **Compact cards (30 Nov 2026; reversed 8 Dec 2026).** Cards no longer stretched to their
+    row's height. Decision 32 restores equal heights (§7.17).
 31. **Nightly releases (30 Nov 2026).** Every night at 03:00 UTC, main is released as the
     next patch version of the newest stable tag when it has changed beyond Markdown since
     that tag and CI passed on its newest checked commit. Otherwise the night is skipped.
     Nightly releases are stable, so installed builds offer them (§7.13).
+32. **Testing cards, tray menu and equal heights (8 Dec 2026).** Cards in Testing are dark
+    green and sort last in their priority section. Tray cards get a context menu for status,
+    priority, completion, dates and repeats. Cards in a grid row stretch to the tallest card
+    again, in the workspace and the tray's pop-out window (§7.17, §7.18).
 
 ## Appendix A. Historical review log
 

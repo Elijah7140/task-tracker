@@ -2,6 +2,7 @@ import {
   cardComparator,
   compareInProgress,
   effectiveDeadline,
+  isTestingStatusName,
   orderProjects,
   parseOrDefault,
   priorityLabel,
@@ -78,6 +79,7 @@ function sortKey(row: Row, projectRank: number): InProgressSortKey {
       dueTime: row.dueTime?.toString() ?? null,
       statusRank: row.statusRank,
       ticketNumber: row.ticketNumber,
+      inTesting: isTestingStatusName(row.statusName),
     },
     title: row.title,
   };

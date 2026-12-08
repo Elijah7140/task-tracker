@@ -19,6 +19,7 @@ const OUTLINE_MINIMUM = 3;
 const THEME_SELECTORS = {
   light: ":root",
   dark: ':root[data-theme="dark"]',
+  "Testing card": "[data-status-testing]",
 } as const;
 
 const SURFACES = ["canvas", "sidebar", "surface", "raised"] as const;

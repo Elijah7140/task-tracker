@@ -18,6 +18,7 @@ import type { PriorityLevelProjection, StatusProjection } from "@task-tracker/co
 import { MenuItem, MenuSeparator } from "../ui/menu.js";
 import type { ItemNode } from "./item-outline.js";
 import { ItemStatusMenu } from "./item-status-menu.js";
+import { useItemSurface } from "./item-surface.js";
 import { itemPushBackState } from "./push-back-availability.js";
 import { PushBackMenuItem } from "./push-back-menu-item.js";
 import { RowLookupMenu } from "./row-lookup-menu.js";
@@ -80,57 +81,15 @@ function DetailOnCardMenuItem({ node, actions }: Pick<ItemMenuItemsProps, "node"
   );
 }
 
-/** Item actions shared by an item row's overflow menu and context menu. */
-export function ItemMenuItems({
+/** Add sub-item, the moves and Delete: the workspace's structure changes. */
+function StructureMenuItems({
   node,
   canIndent,
   hasFolders,
-  priorityLevels,
-  statuses,
   actions,
-}: ItemMenuItemsProps) {
-  const completed = node.item.completedAtUtc !== null;
+}: Pick<ItemMenuItemsProps, "node" | "canIndent" | "hasFolders" | "actions">) {
   return (
     <>
-      <MenuItem
-        icon={<SquarePen size={14} />}
-        onClick={() => actions.editItem(node)}
-        testId="item-menu-edit"
-      >
-        Edit…
-      </MenuItem>
-      <DetailOnCardMenuItem node={node} actions={actions} />
-      <RowLookupMenu
-        label="Set priority"
-        icon={<Flag size={14} />}
-        entries={priorityLevels}
-        currentId={node.item.priorityLevelId}
-        onSelect={(id) => void actions.setPriority(node, id)}
-        testId="item-menu-set-priority"
-      />
-      <MenuSeparator />
-      <MenuItem
-        icon={completed ? <RotateCcw size={14} /> : <CircleCheck size={14} />}
-        onClick={() => void actions.toggleComplete(node)}
-        testId="item-menu-toggle-complete"
-      >
-        {completed ? "Reopen" : "Complete"}
-      </MenuItem>
-      <ItemStatusMenu
-        statuses={statuses}
-        statusId={node.item.statusId}
-        onChange={(statusId) => void actions.setStatus(node, statusId)}
-      />
-      <PushBackMenuItem
-        state={itemPushBackState(node.item)}
-        onPushBack={() => void actions.pushBack(node)}
-      />
-      <SetDueDateMenu
-        dueDate={node.item.dueDate}
-        isCompleted={completed}
-        onSelect={(dueDate) => void actions.setDueDate(node, dueDate)}
-      />
-      <RepeatMenuItems node={node} actions={actions} />
       <MenuItem
         icon={<ListPlus size={14} />}
         onClick={() => void actions.addSubItem(node)}
@@ -181,6 +140,83 @@ export function ItemMenuItems({
       >
         Delete
       </MenuItem>
+    </>
+  );
+}
+
+/** Edit… and the Detail toggle, which only the workspace offers. */
+function WorkspaceEditItems({ node, actions }: Pick<ItemMenuItemsProps, "node" | "actions">) {
+  return (
+    <>
+      <MenuItem
+        icon={<SquarePen size={14} />}
+        onClick={() => actions.editItem(node)}
+        testId="item-menu-edit"
+      >
+        Edit…
+      </MenuItem>
+      <DetailOnCardMenuItem node={node} actions={actions} />
+    </>
+  );
+}
+
+/**
+ * Item actions shared by an item row's overflow menu and context menu. A tray card's menu
+ * (§7.18) only changes the item: priority, completion, status, dates and repeats. It has no
+ * Edit…, Detail toggle, moves or Delete, which need the main window's dialogs.
+ */
+export function ItemMenuItems({
+  node,
+  canIndent,
+  hasFolders,
+  priorityLevels,
+  statuses,
+  actions,
+}: ItemMenuItemsProps) {
+  const completed = node.item.completedAtUtc !== null;
+  const workspace = useItemSurface() === "workspace";
+  return (
+    <>
+      {workspace ? <WorkspaceEditItems node={node} actions={actions} /> : null}
+      <RowLookupMenu
+        label="Set priority"
+        icon={<Flag size={14} />}
+        entries={priorityLevels}
+        currentId={node.item.priorityLevelId}
+        onSelect={(id) => void actions.setPriority(node, id)}
+        testId="item-menu-set-priority"
+      />
+      {workspace ? <MenuSeparator /> : null}
+      <MenuItem
+        icon={completed ? <RotateCcw size={14} /> : <CircleCheck size={14} />}
+        onClick={() => void actions.toggleComplete(node)}
+        testId="item-menu-toggle-complete"
+      >
+        {completed ? "Reopen" : "Complete"}
+      </MenuItem>
+      <ItemStatusMenu
+        statuses={statuses}
+        statusId={node.item.statusId}
+        onChange={(statusId) => void actions.setStatus(node, statusId)}
+      />
+      <PushBackMenuItem
+        state={itemPushBackState(node.item)}
+        onPushBack={() => void actions.pushBack(node)}
+      />
+      <SetDueDateMenu
+        dueDate={node.item.dueDate}
+        isCompleted={completed}
+        onSelect={(dueDate) => void actions.setDueDate(node, dueDate)}
+      />
+      <RepeatMenuItems node={node} actions={actions} />
+      {workspace ? (
+        <StructureMenuItems
+          node={node}
+          canIndent={canIndent}
+          hasFolders={hasFolders}
+          actions={actions}
+        />
+      ) : null}
     </>
   );
 }

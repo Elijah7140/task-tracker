@@ -4,7 +4,7 @@ import type { ReactNode, RefObject } from "react";
 import { Button } from "../ui/button.js";
 import { cx } from "../ui/class-names.js";
 import { Tooltip } from "../ui/tooltip.js";
-import type { TrayCardFeedback } from "./use-tray-card-actions.js";
+import type { TrayCardFeedback } from "./tray-card-feedback.js";
 
 type Size = typeof TrayCardSize.Type;
 
@@ -139,7 +139,8 @@ export function InProgressProjectGroup({
 
 /**
  * A project's list of cards. The tray card stacks them one card wide; the popped-out
- * window lays them out in as many columns as its width fits.
+ * window lays them out in as many columns as its width fits, each row as tall as its tallest
+ * card, with the other cards stretched to match.
  */
 export function InProgressCards({
   children,
@@ -159,7 +160,7 @@ export function InProgressCards({
         "m-0 list-none p-0",
         layout === "card"
           ? "flex flex-col gap-3"
-          : "grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] items-start gap-3",
+          : "grid grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] items-stretch gap-3",
       )}
     >
       {children}

@@ -1,6 +1,6 @@
 import type { CardSortOrder, StatusProjection } from "@task-tracker/contracts";
 import type { ItemNode } from "./item-outline.js";
-import { cardStatusId, statusRankOf } from "./status-rank.js";
+import { cardStatusId, isTestingStatus, statusRankOf } from "./status-rank.js";
 
 /**
  * Compares two cards of one priority section (§7.17): negative when `left` sorts first, zero
@@ -52,6 +52,12 @@ function statusComparator(statuses: ReadonlyArray<typeof StatusProjection.Type>)
   return (left, right) => statusRank(cardStatusId(left)) - statusRank(cardStatusId(right));
 }
 
+/** Puts cards in Testing after every other card of their section, whatever the Card order. */
+function testingLast(statuses: ReadonlyArray<typeof StatusProjection.Type>): CardComparator {
+  const rank = (node: ItemNode) => (isTestingStatus(statuses, cardStatusId(node)) ? 1 : 0);
+  return (left, right) => rank(left) - rank(right);
+}
+
 /** Applies each comparator in turn, each only to break the ties of those before it. */
 function thenBy(...comparators: ReadonlyArray<CardComparator>): CardComparator {
   return (left, right) => {
@@ -66,14 +72,23 @@ function thenBy(...comparators: ReadonlyArray<CardComparator>): CardComparator {
 }
 
 /**
- * The card grid's order inside a section for the chosen Card order (§7.17). By default cards
+ * The card grid's order inside a section for the chosen Card order (§7.17). Cards in Testing
+ * always come last; the order then applies within them and within the rest. By default cards
  * sort by due date, soonest first and undated last, then by status, then by ticket number with
  * cards without one last. `Manual` ties every card, so the sibling order alone decides. The
- * server orders the tray card's stack the same way (§7.18).
+ * server orders the tray card's stack by Card order too (§7.18).
  */
 export function cardOrderOf(
   statuses: ReadonlyArray<typeof StatusProjection.Type>,
   sortOrder: typeof CardSortOrder.Type = DEFAULT_CARD_SORT_ORDER,
+): CardComparator {
+  return thenBy(testingLast(statuses), chosenOrder(statuses, sortOrder));
+}
+
+/** The comparator of the chosen Card order alone. */
+function chosenOrder(
+  statuses: ReadonlyArray<typeof StatusProjection.Type>,
+  sortOrder: typeof CardSortOrder.Type,
 ): CardComparator {
   const byStatus = statusComparator(statuses);
   switch (sortOrder) {

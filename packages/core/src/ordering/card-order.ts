@@ -12,6 +12,19 @@ export interface CardSortKey {
   /** The status's position in the Statuses list; lower sorts first. */
   readonly statusRank: number;
   readonly ticketNumber: string | null;
+  /** Whether the card's status is Testing, which sorts after every other card. */
+  readonly inTesting: boolean;
+}
+
+/** The status whose cards sort last in their section and show dark green (owner, 8 Dec 2026). */
+const TESTING_STATUS_NAME = "testing";
+
+/**
+ * Whether a status name is Testing. Statuses are an editable list, so the rule matches the
+ * name, ignoring case and surrounding spaces.
+ */
+export function isTestingStatusName(name: string | null): boolean {
+  return name?.trim().toLowerCase() === TESTING_STATUS_NAME;
 }
 
 type Comparator = (left: CardSortKey, right: CardSortKey) => number;
@@ -38,6 +51,8 @@ const compareDeadlines: Comparator = (left, right) =>
   compareNullsLast(left.dueDate, right.dueDate, compareIsoText) ||
   (left.dueDate === null ? 0 : compareNullsLast(left.dueTime, right.dueTime, compareIsoText));
 
+const testingLast: Comparator = (left, right) => Number(left.inTesting) - Number(right.inTesting);
+
 const compareStatuses: Comparator = (left, right) => left.statusRank - right.statusRank;
 
 function thenBy(...comparators: readonly Comparator[]): Comparator {
@@ -53,11 +68,17 @@ function thenBy(...comparators: readonly Comparator[]): Comparator {
 }
 
 /**
- * The order of cards inside a priority section for the chosen Card order (§7.17). The default
- * sorts by due date, then status, then ticket number with `compareTickets` (cards without one
- * last). `Manual` ties every card, so the caller's own tie-break decides.
+ * The order of cards inside a priority section for the chosen Card order (§7.17). Cards in
+ * Testing always come last, and the chosen order applies within them and within the rest.
+ * The default sorts by due date, then status, then ticket number with `compareTickets` (cards
+ * without one last). `Manual` ties every card, so the caller's own tie-break decides.
  */
 export function cardComparator(order: CardSortOrder, compareTickets: TextComparator): Comparator {
+  return thenBy(testingLast, chosenOrder(order, compareTickets));
+}
+
+/** The comparator of the chosen Card order alone. */
+function chosenOrder(order: CardSortOrder, compareTickets: TextComparator): Comparator {
   const byTicket: Comparator = (left, right) =>
     compareNullsLast(left.ticketNumber, right.ticketNumber, compareTickets);
   switch (order) {
