@@ -8,6 +8,7 @@ import { settleTheme, THEMES } from "../support/screenshots.js";
 const card = () => page.getByTestId("usage-card");
 const trackingBox = () => page.getByRole("checkbox", { name: "Record what I use" });
 const rows = () => card().getByTestId("usage-row");
+const rowName = (index: number) => rows().nth(index).getByTestId("usage-row-name");
 
 const entry = (
   kind: UsageEntry["kind"],
@@ -63,12 +64,12 @@ describe("UsageCard", () => {
   it("Lists the most used first and the controls shown but never used", async () => {
     await openUsageCard(seedUsage);
 
-    await expect.element(rows().first()).toHaveTextContent(/^Ctrl\+Shift\+K/);
+    await expect.element(rowName(0)).toHaveTextContent("Ctrl+Shift+K");
     await chooseList("Shown but never used");
 
-    await expect.element(rows().first()).toHaveTextContent(/^calendar-today/);
-    await expect.element(rows().nth(1)).toHaveTextContent(/^transfer-export-project-csv/);
-    await expect.element(rows().nth(1)).toHaveTextContent(/Never$/);
+    await expect.element(rowName(0)).toHaveTextContent("calendar-today");
+    await expect.element(rowName(1)).toHaveTextContent("transfer-export-project-csv");
+    expect(rows().nth(1).element().textContent).toContain("Never");
   });
 
   it("Clearing asks first and then empties the report", async () => {

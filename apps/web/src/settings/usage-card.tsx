@@ -70,7 +70,11 @@ function useUsageActions() {
 function UsageRow({ entry, timeZone }: { readonly entry: UsageEntry; readonly timeZone: string }) {
   return (
     <tr data-testid="usage-row" className="border-t border-line">
-      <td className="max-w-0 truncate py-1.5 pr-3 pl-3 font-mono text-[12px]" title={entry.name}>
+      <td
+        data-testid="usage-row-name"
+        className="max-w-0 truncate py-1.5 pr-3 pl-3 font-mono text-[12px]"
+        title={entry.name}
+      >
         {entry.name}
       </td>
       <td className="py-1.5 pr-3 whitespace-nowrap text-fg-muted">
