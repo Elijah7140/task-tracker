@@ -57,6 +57,11 @@ export const GlobalSettings = Schema.Struct({
    */
   cardUrgencyTint: Schema.optionalKey(Schema.Boolean),
   /**
+   * Whether an open card in Testing tints its header green (§7.17). The server always sends
+   * it; a save without it keeps it.
+   */
+  cardTestingTint: Schema.optionalKey(Schema.Boolean),
+  /**
    * The work day urgency counts in (§6.3). The server always sends it; a save without it
    * keeps it.
    */

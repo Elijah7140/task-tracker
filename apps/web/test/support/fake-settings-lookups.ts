@@ -240,6 +240,7 @@ export class FakeSettingsAndLookups {
     autoHideCompleted: true,
     urgencyColors: { approaching: null, imminent: null, overdue: null },
     cardUrgencyTint: false,
+    cardTestingTint: false,
     workSchedule: { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] },
     trayCard: { size: "Full", showItems: true },
     showTicketDetailOnCards: true,
@@ -442,10 +443,12 @@ export class FakeSettingsAndLookups {
       next.showTicketDetailOnCards ?? this.globalSettings.showTicketDetailOnCards;
     const workspaceLayout = next.workspaceLayout ?? this.globalSettings.workspaceLayout;
     const cardUrgencyTint = next.cardUrgencyTint ?? this.globalSettings.cardUrgencyTint;
+    const cardTestingTint = next.cardTestingTint ?? this.globalSettings.cardTestingTint;
     const workSchedule = next.workSchedule ?? this.globalSettings.workSchedule;
     this.globalSettings = {
       ...next,
       ...(cardUrgencyTint === undefined ? {} : { cardUrgencyTint }),
+      ...(cardTestingTint === undefined ? {} : { cardTestingTint }),
       ...(workSchedule === undefined ? {} : { workSchedule }),
       ...(trayCard === undefined ? {} : { trayCard }),
       ...(autoHideCompleted === undefined ? {} : { autoHideCompleted }),

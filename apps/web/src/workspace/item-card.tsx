@@ -26,6 +26,7 @@ import { ItemStatusChip } from "./item-status-chip.js";
 import { isTestingStatus } from "./status-rank.js";
 import { type ItemSurface, useItemSurface } from "./item-surface.js";
 import { type Urgency, UrgencyBadge } from "./urgency-badge.js";
+import { useCardTestingTint } from "./use-card-testing-tint.js";
 import { useCardUrgencyTint } from "./use-card-urgency-tint.js";
 import type { ItemActions } from "./use-item-actions.js";
 import type { ItemDropPosition } from "./use-item-drag.js";
@@ -90,15 +91,22 @@ const HEADER_TINTS: Partial<Record<Urgency, string>> = {
   Overdue: "bg-urgency-overdue-soft",
 };
 
+/** Which header tints the settings turn on (§6.3, §7.17). */
+interface HeaderTints {
+  readonly urgency: boolean;
+  readonly testing: boolean;
+}
+
 /**
- * Urgency tints an open card's header when the Tint card headers setting is on (§6.3, §7.17).
- * A Testing card without urgency takes its badge's green the same way.
+ * An open card's header tint: its urgency color when Tint card headers is on, else the
+ * Testing badge's green when the card is in Testing and Tint Testing card headers is on.
  */
-function headerTint(node: ItemNode, tinted: boolean, testing: boolean) {
-  if (!tinted || node.item.completedAtUtc !== null) {
+function headerTint(node: ItemNode, tints: HeaderTints, testing: boolean) {
+  if (node.item.completedAtUtc !== null) {
     return undefined;
   }
-  return HEADER_TINTS[node.displayedUrgency.value] ?? (testing ? "bg-testing-soft" : undefined);
+  const urgency = tints.urgency ? HEADER_TINTS[node.displayedUrgency.value] : undefined;
+  return urgency ?? (tints.testing && testing ? "bg-testing-soft" : undefined);
 }
 
 function CardMetadata({
@@ -188,14 +196,14 @@ function CardBadges({
 function CardHeader(props: ItemCardProps & { readonly date: ItemDate; readonly hasBody: boolean }) {
   const { node, lookups, actions, date, hasBody } = props;
   const surface = useItemSurface();
-  const tinted = useCardUrgencyTint();
+  const tints = { urgency: useCardUrgencyTint(), testing: useCardTestingTint() };
   const testing = isTestingStatus(lookups.statuses, node.item.statusId);
   return (
     <div
       data-testid="item-card-header"
       className={cx(
         "px-3 py-2.5",
-        headerTint(node, tinted, testing),
+        headerTint(node, tints, testing),
         hasBody && "border-b border-line",
       )}
     >

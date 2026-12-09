@@ -46,6 +46,7 @@ const {
   urgencyImminentColor,
   urgencyOverdueColor,
   cardUrgencyTint,
+  cardTestingTint,
   workdayStart,
   workdayEnd,
   workdays,
@@ -287,6 +288,7 @@ const make = Effect.gen(function* () {
         overdue: parseOrDefault(urgencyOverdueColor, global.get(urgencyOverdueColor.key)),
       } satisfies UrgencyColorsInput,
       cardUrgencyTint: parseOrDefault(cardUrgencyTint, global.get(cardUrgencyTint.key)),
+      cardTestingTint: parseOrDefault(cardTestingTint, global.get(cardTestingTint.key)),
       workSchedule: resolved.workSchedule satisfies WorkScheduleInput,
       trayCard: {
         size: parseOrDefault(trayCardSize, global.get(trayCardSize.key)),
@@ -475,6 +477,7 @@ const make = Effect.gen(function* () {
       workspaceLayout?: WorkspaceLayoutInput,
       cardTint?: boolean,
       workSchedule?: WorkScheduleInput,
+      testingTint?: boolean,
     ) =>
       updateGlobal((current) => {
         const proposed = new Map<string, string>();
@@ -522,6 +525,9 @@ const make = Effect.gen(function* () {
         }
         if (workSchedule !== undefined) {
           proposeWorkSchedule(proposed, current, workSchedule);
+        }
+        if (testingTint !== undefined) {
+          proposeGlobal(proposed, current, cardTestingTint, testingTint);
         }
         return proposed;
       }, approval),

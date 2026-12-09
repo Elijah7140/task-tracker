@@ -152,7 +152,7 @@ describe("Start with system", () => {
       await settleTheme(theme);
 
       await expect
-        .element(page.getByTestId("global-defaults-card"))
+        .element(page.getByTestId("global-general-card"))
         .toMatchScreenshot(`global-defaults-startup-${theme}`);
     });
   });
@@ -164,6 +164,39 @@ describe("AppSettingsPage", () => {
 
     await expect.element(appSettingsHeading()).toBeVisible();
     expect(history.location.pathname).toBe("/settings");
+  });
+
+  it("Shows the global defaults as separate cards above one Save defaults bar", async () => {
+    await openAppSettings();
+
+    const titles = page
+      .getByTestId("global-defaults-card")
+      .getByRole("heading", { level: 2 })
+      .elements()
+      .map((heading) => heading.textContent);
+
+    expect(titles).toEqual([
+      "General",
+      "Workspace",
+      "Urgency",
+      "Work day",
+      "Colors",
+      "Reminders",
+      "Tray",
+    ]);
+    await expect.element(saveButton()).toBeVisible();
+  });
+
+  it("Saves the Testing header tint choice", async () => {
+    const { store } = await openAppSettings();
+    const tint = page.getByTestId("global-card-testing-tint");
+    await expect.element(tint).not.toBeChecked();
+
+    await tint.click();
+    await saveButton().click();
+
+    await expect.element(saveButton()).toBeDisabled();
+    expect(store.settingsAndLookups.globalSettings.cardTestingTint).toBe(true);
   });
 
   it("Loads global defaults and keeps Save defaults disabled until edited", async () => {
@@ -210,6 +243,7 @@ describe("AppSettingsPage", () => {
       autoHideCompleted: true,
       urgencyColors: { approaching: null, imminent: null, overdue: null },
       cardUrgencyTint: false,
+      cardTestingTint: false,
       workSchedule: { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] },
       trayCard: { size: "Full", showItems: true },
       showTicketDetailOnCards: true,
@@ -458,6 +492,7 @@ describe("AppSettingsPage", () => {
       autoHideCompleted: true,
       urgencyColors: { approaching: null, imminent: null, overdue: null },
       cardUrgencyTint: false,
+      cardTestingTint: false,
       workSchedule: { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] },
       trayCard: { size: "Full", showItems: true },
       showTicketDetailOnCards: true,
@@ -510,6 +545,7 @@ describe("AppSettingsPage", () => {
       autoHideCompleted: true,
       urgencyColors: { approaching: null, imminent: null, overdue: null },
       cardUrgencyTint: false,
+      cardTestingTint: false,
       workSchedule: { start: "07:00:00", end: "16:00:00", days: [1, 2, 3, 4, 5] },
       trayCard: { size: "Full", showItems: true },
       showTicketDetailOnCards: true,

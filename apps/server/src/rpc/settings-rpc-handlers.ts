@@ -32,6 +32,7 @@ export const settingsRpcHandlers = SettingsRpcs.toLayer(
               autoHideCompleted,
               urgencyColors,
               cardUrgencyTint,
+              cardTestingTint,
               workSchedule,
               trayCard,
               showTicketDetailOnCards,
@@ -45,6 +46,7 @@ export const settingsRpcHandlers = SettingsRpcs.toLayer(
               autoHideCompleted,
               urgencyColors,
               cardUrgencyTint,
+              cardTestingTint,
               workSchedule: projectWorkSchedule(workSchedule),
               trayCard,
               showTicketDetailOnCards,
@@ -82,6 +84,7 @@ export const settingsRpcHandlers = SettingsRpcs.toLayer(
             values.workspaceLayout,
             values.cardUrgencyTint,
             parseWorkSchedule(values.workSchedule),
+            values.cardTestingTint,
           ),
         ).pipe(mapOperationError),
       SaveProjectSettings: ({ projectId, overrides, approval }) =>

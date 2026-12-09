@@ -70,6 +70,11 @@ export const SettingsCatalogue = {
    * leaves only the urgency badge. Global only.
    */
   cardUrgencyTint: new SettingDefinition("cardUrgencyTint", false, false, booleanCodec),
+  /**
+   * Whether an open card in Testing tints its header with the Testing badge's green when no
+   * urgency tint applies (§7.17). Global only.
+   */
+  cardTestingTint: new SettingDefinition("cardTestingTint", false, false, booleanCodec),
   /** The local time the work day starts (§6.3). Global only. */
   workdayStart: new SettingDefinition(
     "workdayStart",

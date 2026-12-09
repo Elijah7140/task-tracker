@@ -91,6 +91,8 @@ interface GlobalDraft {
   readonly urgencyColors: UrgencyColors;
   /** Whether open cards tint their header with the urgency color (§6.3, §7.17). */
   readonly cardUrgencyTint: boolean;
+  /** Whether open cards in Testing tint their header green (§7.17). */
+  readonly cardTestingTint: boolean;
   /** The work day urgency counts in (§6.3). */
   readonly workDay: WorkDayDraft;
   /** The tray card's size and whether its cards show their items (§7.18). */
@@ -167,6 +169,9 @@ const sameUrgencyColors = (left: UrgencyColors, right: UrgencyColors) =>
 /** The saved card tint choice, off for a server that sent none (§6.3). */
 const cardUrgencyTintOf = (settings: Global) => settings.cardUrgencyTint ?? false;
 
+/** The saved Testing tint choice, off for a server that sent none (§7.17). */
+const cardTestingTintOf = (settings: Global) => settings.cardTestingTint ?? false;
+
 /** The saved tray choice, off for a server that sent none (§7.12). */
 const keepRunningInTrayOf = (settings: Global) => settings.keepRunningInTray ?? false;
 
@@ -192,6 +197,7 @@ function sameGlobal(left: Global, right: Global) {
     autoHideCompletedOf(left) === autoHideCompletedOf(right) &&
     sameUrgencyColors(urgencyColorsOf(left), urgencyColorsOf(right)) &&
     cardUrgencyTintOf(left) === cardUrgencyTintOf(right) &&
+    cardTestingTintOf(left) === cardTestingTintOf(right) &&
     sameWorkSchedule(workScheduleOf(left), workScheduleOf(right)) &&
     sameTrayCard(trayCardOf(left), trayCardOf(right)) &&
     showTicketDetailOf(left) === showTicketDetailOf(right) &&
@@ -212,6 +218,7 @@ function draftFrom(settings: Global): GlobalDraft {
     autoHideCompleted: autoHideCompletedOf(settings),
     urgencyColors: urgencyColorsOf(settings),
     cardUrgencyTint: cardUrgencyTintOf(settings),
+    cardTestingTint: cardTestingTintOf(settings),
     workDay: workDayDraftFrom(workScheduleOf(settings)),
     trayCard: trayCardOf(settings),
     showTicketDetailOnCards: showTicketDetailOf(settings),
@@ -250,6 +257,7 @@ function useGlobalDraft(initial: Global) {
     draft.autoHideCompleted !== autoHideCompletedOf(saved) ||
     !sameUrgencyColors(draft.urgencyColors, urgencyColorsOf(saved)) ||
     draft.cardUrgencyTint !== cardUrgencyTintOf(saved) ||
+    draft.cardTestingTint !== cardTestingTintOf(saved) ||
     workSchedule === null ||
     !sameWorkSchedule(workSchedule, workScheduleOf(saved)) ||
     !sameTrayCard(draft.trayCard, trayCardOf(saved)) ||
@@ -329,7 +337,7 @@ function WorkspaceLayoutChoices({ form }: { readonly form: GlobalForm }) {
     form.edit({ workspaceLayout: { ...layout, ...change } });
   return (
     <fieldset className="flex flex-col gap-2.5">
-      <legend className="mb-1 text-[13px] font-medium text-fg-muted">Workspace layout</legend>
+      <legend className="mb-1 text-[13px] font-medium text-fg-muted">Layout</legend>
       <Checkbox
         checked={layout.scaleCardColumnsToWindow}
         onCheckedChange={(scaleCardColumnsToWindow) => edit({ scaleCardColumnsToWindow })}
@@ -338,6 +346,16 @@ function WorkspaceLayoutChoices({ form }: { readonly form: GlobalForm }) {
         Scale cards per row with window width
       </Checkbox>
       <div className="grid grid-cols-1 items-center gap-x-3 gap-y-2.5 sm:grid-cols-[13rem_12rem]">
+        <span aria-hidden="true" className="text-sm text-fg">
+          Cards per row
+        </span>
+        <Select
+          value={String(form.draft.cardColumns)}
+          onValueChange={(value) => form.edit({ cardColumns: Number(value) })}
+          options={CARD_COLUMN_OPTIONS}
+          ariaLabel="Cards per row"
+          testId="global-card-columns"
+        />
         <span aria-hidden="true" className="text-sm text-fg">
           Card order
         </span>
@@ -405,6 +423,7 @@ function nextGlobal(form: GlobalForm): Global | null {
     autoHideCompleted: form.draft.autoHideCompleted,
     urgencyColors: form.draft.urgencyColors,
     cardUrgencyTint: form.draft.cardUrgencyTint,
+    cardTestingTint: form.draft.cardTestingTint,
     workSchedule: form.workSchedule,
     trayCard: form.draft.trayCard,
     showTicketDetailOnCards: form.draft.showTicketDetailOnCards,
@@ -537,23 +556,189 @@ function GlobalThresholdRows({ form }: { readonly form: GlobalForm }) {
         amountTestId="global-red-amount"
         unitTestId="global-red-unit"
       />
-      <span aria-hidden="true" className="text-sm text-fg">
-        Cards per row
-      </span>
-      <Select
-        value={String(form.draft.cardColumns)}
-        onValueChange={(value) => form.edit({ cardColumns: Number(value) })}
-        options={CARD_COLUMN_OPTIONS}
-        ariaLabel="Cards per row"
-        testId="global-card-columns"
+    </div>
+  );
+}
+
+/** Auto-complete, auto-hide and start with system. */
+function GeneralCard({
+  form,
+  startWithSystemAvailable,
+}: {
+  readonly form: GlobalForm;
+  readonly startWithSystemAvailable: boolean;
+}) {
+  return (
+    <SectionCard title="General" testId="global-general-card">
+      <div className="flex flex-col gap-3">
+        <Checkbox
+          checked={form.draft.autoComplete}
+          onCheckedChange={(autoComplete) => form.edit({ autoComplete })}
+          testId="global-auto-complete"
+        >
+          Automatically complete parents when all sub-items are complete
+        </Checkbox>
+        <Checkbox
+          checked={form.draft.autoHideCompleted}
+          onCheckedChange={(autoHideCompleted) => form.edit({ autoHideCompleted })}
+          testId="global-auto-hide-completed"
+        >
+          Auto-hide completed ToDos right away
+        </Checkbox>
+        {startWithSystemAvailable ? (
+          <Checkbox
+            checked={form.draft.startWithSystem}
+            onCheckedChange={(startWithSystem) => form.edit({ startWithSystem })}
+            testId="global-start-with-system"
+          >
+            Start Task Tracker when I sign in
+          </Checkbox>
+        ) : null}
+      </div>
+    </SectionCard>
+  );
+}
+
+/** How the workspace lays out cards and what the add buttons open (§7.17, §7.19). */
+function WorkspaceCard({ form }: { readonly form: GlobalForm }) {
+  return (
+    <SectionCard title="Workspace" testId="global-workspace-card">
+      <div className="flex flex-col gap-4">
+        <WorkspaceLayoutChoices form={form} />
+        <TicketCardChoice form={form} />
+        <AddViewChoices form={form} />
+      </div>
+    </SectionCard>
+  );
+}
+
+/** When items turn yellow and orange, and the work day those lead times count in (§6.3). */
+function UrgencyCards({ form }: { readonly form: GlobalForm }) {
+  return (
+    <>
+      <SectionCard
+        title="Urgency"
+        description="How long before the due date an item turns yellow, then orange."
+        testId="global-urgency-card"
+      >
+        <GlobalThresholdRows form={form} />
+      </SectionCard>
+      <SectionCard
+        title="Work day"
+        description="Items with a date but no time are due when the work day ends. Urgency lead times count only work days."
+        testId="global-work-day-card"
+      >
+        <WorkDayFields draft={form.draft.workDay} onChange={(workDay) => form.edit({ workDay })} />
+      </SectionCard>
+    </>
+  );
+}
+
+/** The urgency colors and which card headers take a tint (§6.3, §7.17). */
+function ColorsCard({ form }: { readonly form: GlobalForm }) {
+  return (
+    <SectionCard title="Colors" testId="global-colors-card">
+      <div className="flex flex-col gap-4">
+        <UrgencyColorFields
+          colors={form.draft.urgencyColors}
+          onChange={(urgencyColors) => form.edit({ urgencyColors })}
+        />
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 text-[13px] font-medium text-fg-muted">Card headers</legend>
+          <Checkbox
+            checked={form.draft.cardUrgencyTint}
+            onCheckedChange={(cardUrgencyTint) => form.edit({ cardUrgencyTint })}
+            testId="global-card-urgency-tint"
+          >
+            Tint card headers with their urgency color
+          </Checkbox>
+          <Checkbox
+            checked={form.draft.cardTestingTint}
+            onCheckedChange={(cardTestingTint) => form.edit({ cardTestingTint })}
+            testId="global-card-testing-tint"
+          >
+            Tint the headers of cards in Testing green
+          </Checkbox>
+        </fieldset>
+      </div>
+    </SectionCard>
+  );
+}
+
+/** The global reminder defaults (§7.12). */
+function RemindersCard({ form }: { readonly form: GlobalForm }) {
+  return (
+    <SectionCard title="Reminders" testId="global-reminders-card">
+      <ReminderDefaultsFields
+        draft={form.draft.reminders}
+        onChange={(change) => form.edit({ reminders: { ...form.draft.reminders, ...change } })}
       />
+    </SectionCard>
+  );
+}
+
+/** Running in the tray and how the tray card draws its cards (§7.12, §7.18). */
+function TraySettingsCard({ form }: { readonly form: GlobalForm }) {
+  return (
+    <SectionCard title="Tray" testId="global-tray-settings-card">
+      <div className="flex flex-col gap-4">
+        <Checkbox
+          checked={form.draft.keepRunningInTray}
+          onCheckedChange={(keepRunningInTray) => form.edit({ keepRunningInTray })}
+          testId="global-keep-running-in-tray"
+        >
+          Keep running in the tray when the window closes
+        </Checkbox>
+        <TrayCardChoices
+          value={form.draft.trayCard}
+          onChange={(trayCard) => form.edit({ trayCard })}
+        />
+      </div>
+    </SectionCard>
+  );
+}
+
+/**
+ * The bar under the global settings cards: any error and the one Save button. It sticks to
+ * the bottom of the window while the cards scroll, so a change never hides its save.
+ */
+function SaveDefaultsBar({
+  error,
+  canSave,
+  saving,
+  onSave,
+}: {
+  readonly error: string | null;
+  readonly canSave: boolean;
+  readonly saving: boolean;
+  readonly onSave: () => void;
+}) {
+  return (
+    <div className="sticky bottom-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-line bg-surface px-5 py-3 shadow-card">
+      <Button
+        variant="primary"
+        disabled={!canSave}
+        aria-busy={saving || undefined}
+        onClick={onSave}
+        data-testid="save-global-settings"
+      >
+        Save defaults
+      </Button>
+      {error === null ? (
+        <p className="text-[13px] text-fg-muted">The settings above save together.</p>
+      ) : (
+        <p role="alert" data-testid="global-settings-error" className="text-[13px] text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
 /**
- * Edits global auto-complete, urgency and reminder defaults and the tray and startup choices. They save together
- * and prompt when enabling auto-complete changes parent completion states.
+ * The global defaults as a stack of cards: General, Workspace, Urgency, Work day, Colors,
+ * Reminders and Tray. They share one draft and save together from the bar beneath them,
+ * which prompts when enabling auto-complete changes parent completion states.
  */
 export function GlobalDefaultsCard({
   initial,
@@ -569,79 +754,14 @@ export function GlobalDefaultsCard({
   }, [form.isDirty, onDirtyChange]);
 
   return (
-    <SectionCard title="Global defaults" testId="global-defaults-card">
-      <div className="flex flex-col gap-4">
-        <Checkbox
-          checked={form.draft.autoComplete}
-          onCheckedChange={(autoComplete) => form.edit({ autoComplete })}
-          testId="global-auto-complete"
-        >
-          Automatically complete parents when all sub-items are complete
-        </Checkbox>
-        <Checkbox
-          checked={form.draft.autoHideCompleted}
-          onCheckedChange={(autoHideCompleted) => form.edit({ autoHideCompleted })}
-          testId="global-auto-hide-completed"
-        >
-          Auto-hide completed ToDos right away
-        </Checkbox>
-        <GlobalThresholdRows form={form} />
-        <WorkDayFields draft={form.draft.workDay} onChange={(workDay) => form.edit({ workDay })} />
-        <WorkspaceLayoutChoices form={form} />
-        <UrgencyColorFields
-          colors={form.draft.urgencyColors}
-          onChange={(urgencyColors) => form.edit({ urgencyColors })}
-        />
-        <Checkbox
-          checked={form.draft.cardUrgencyTint}
-          onCheckedChange={(cardUrgencyTint) => form.edit({ cardUrgencyTint })}
-          testId="global-card-urgency-tint"
-        >
-          Tint card headers with their urgency color
-        </Checkbox>
-        <ReminderDefaultsFields
-          draft={form.draft.reminders}
-          onChange={(change) => form.edit({ reminders: { ...form.draft.reminders, ...change } })}
-        />
-        <Checkbox
-          checked={form.draft.keepRunningInTray}
-          onCheckedChange={(keepRunningInTray) => form.edit({ keepRunningInTray })}
-          testId="global-keep-running-in-tray"
-        >
-          Keep running in the tray when the window closes
-        </Checkbox>
-        <AddViewChoices form={form} />
-        <TrayCardChoices
-          value={form.draft.trayCard}
-          onChange={(trayCard) => form.edit({ trayCard })}
-        />
-        <TicketCardChoice form={form} />
-        {startWithSystemAvailable ? (
-          <Checkbox
-            checked={form.draft.startWithSystem}
-            onCheckedChange={(startWithSystem) => form.edit({ startWithSystem })}
-            testId="global-start-with-system"
-          >
-            Start Task Tracker when I sign in
-          </Checkbox>
-        ) : null}
-        {error === null ? null : (
-          <p role="alert" data-testid="global-settings-error" className="text-[13px] text-danger">
-            {error}
-          </p>
-        )}
-        <div>
-          <Button
-            variant="primary"
-            disabled={!canSave}
-            aria-busy={saving || undefined}
-            onClick={() => void save()}
-            data-testid="save-global-settings"
-          >
-            Save defaults
-          </Button>
-        </div>
-      </div>
-    </SectionCard>
+    <div data-testid="global-defaults-card" className="flex flex-col gap-6">
+      <GeneralCard form={form} startWithSystemAvailable={startWithSystemAvailable} />
+      <WorkspaceCard form={form} />
+      <UrgencyCards form={form} />
+      <ColorsCard form={form} />
+      <RemindersCard form={form} />
+      <TraySettingsCard form={form} />
+      <SaveDefaultsBar error={error} canSave={canSave} saving={saving} onSave={() => void save()} />
+    </div>
   );
 }

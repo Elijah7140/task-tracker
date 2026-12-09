@@ -122,13 +122,11 @@ function UrgencyColorRow({
  */
 export function UrgencyColorFields({ colors, onChange }: UrgencyColorFieldsProps) {
   return (
-    <section aria-labelledby="global-urgency-colors-heading" className="flex flex-col gap-2.5">
-      <h3 id="global-urgency-colors-heading" className="text-sm font-semibold text-fg">
-        Urgency colors
-      </h3>
+    <fieldset className="flex flex-col gap-2.5">
+      <legend className="mb-1 text-[13px] font-medium text-fg-muted">Urgency colors</legend>
       <UrgencyColorRow level="approaching" colors={colors} onChange={onChange} />
       <UrgencyColorRow level="imminent" colors={colors} onChange={onChange} />
       <UrgencyColorRow level="overdue" colors={colors} onChange={onChange} />
-    </section>
+    </fieldset>
   );
 }

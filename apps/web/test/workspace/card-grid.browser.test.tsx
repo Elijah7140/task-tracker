@@ -628,23 +628,25 @@ describe("Workspace priority card grid", () => {
     await expect.element(chip("Testing card")).toHaveAttribute("data-status-testing", "");
     await expect.element(chip("Queued card")).not.toHaveAttribute("data-status-testing");
     expect(getComputedStyle(chip("Testing card").element()).backgroundColor).toBe(
-      "rgb(229, 244, 233)",
+      "rgb(225, 237, 230)",
     );
-    expect(getComputedStyle(chip("Testing card").element()).color).toBe("rgb(29, 112, 52)");
+    expect(getComputedStyle(chip("Testing card").element()).color).toBe("rgb(26, 92, 62)");
   });
 
-  it("Tints a Testing card's header green only when Tint card headers is on", async () => {
+  it("Leaves a Testing card's header untinted unless Tint Testing headers is on", async () => {
     const header = () => surface("Testing card").getByTestId("item-card-header").first();
     const headerBackground = () => getComputedStyle(header().element()).backgroundColor;
-    const plain = await openProject(STATUS_PROJECT);
-    expect(headerBackground()).toBe("rgba(0, 0, 0, 0)");
-    await plain.screen.unmount();
-
-    await openProject(STATUS_PROJECT, (store) =>
+    const urgencyOnly = await openProject(STATUS_PROJECT, (store) =>
       store.settingsAndLookups.setGlobalSettings({ cardUrgencyTint: true }),
     );
+    expect(headerBackground()).toBe("rgba(0, 0, 0, 0)");
+    await urgencyOnly.screen.unmount();
 
-    expect(headerBackground()).toBe("rgb(229, 244, 233)");
+    await openProject(STATUS_PROJECT, (store) =>
+      store.settingsAndLookups.setGlobalSettings({ cardTestingTint: true }),
+    );
+
+    expect(headerBackground()).toBe("rgb(225, 237, 230)");
   });
 
   it("Puts the add bar above the sections by default and below them when set to Bottom", async () => {
