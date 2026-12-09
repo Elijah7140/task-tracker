@@ -20,7 +20,7 @@ export function statusRankOf(statuses: ReadonlyArray<typeof StatusProjection.Typ
   return (statusId) => (statusId === null ? unlisted : (ranks.get(statusId) ?? unlisted));
 }
 
-/** The status whose cards turn dark green and sort last in their section (owner, 8 Dec 2026). */
+/** The status whose cards sort last in their section and get a green badge (owner, 8 Dec 2026). */
 const TESTING_STATUS_NAME = "testing";
 
 /**
@@ -35,5 +35,10 @@ export function isTestingStatus(
     return false;
   }
   const status = statuses.find((candidate) => candidate.id === statusId);
-  return status?.name.trim().toLowerCase() === TESTING_STATUS_NAME;
+  return status !== undefined && isTestingStatusName(status.name);
+}
+
+/** Whether a status name is Testing, ignoring case and surrounding spaces. */
+export function isTestingStatusName(name: string): boolean {
+  return name.trim().toLowerCase() === TESTING_STATUS_NAME;
 }

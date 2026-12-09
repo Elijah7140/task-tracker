@@ -419,16 +419,17 @@ describe("context menu", () => {
     await expect.poll(() => itemNamed(store, CHANGELOG).priorityLevelId).not.toBeNull();
   });
 
-  it("A card in Testing is dark green", async () => {
+  it("A card in Testing shows a green status badge on the theme's surface", async () => {
     await renderTrayCard({ projects: [PROJECT], configure: markTesting });
     await expect.element(cardTree(TESTING)).toBeVisible();
 
     const surface = cardTree(TESTING).getByTestId("item-row").first();
+    const chip = cardTree(TESTING).getByTestId("item-status-chip").first();
 
     await expect.element(surface).toHaveAttribute("data-status-testing", "");
-    expect(getComputedStyle(surface.element()).backgroundColor).toBe("rgb(29, 74, 42)");
-    const title = cardTree(TESTING).getByTestId("item-title").first().element();
-    expect(getComputedStyle(title).color).toBe("rgb(238, 246, 240)");
+    expect(getComputedStyle(surface.element()).backgroundColor).not.toBe("rgb(29, 74, 42)");
+    await expect.element(chip).toHaveAttribute("data-status-testing", "");
+    expect(getComputedStyle(chip.element()).backgroundColor).toBe("rgb(229, 244, 233)");
   });
 });
 

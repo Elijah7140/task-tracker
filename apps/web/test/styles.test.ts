@@ -19,7 +19,6 @@ const OUTLINE_MINIMUM = 3;
 const THEME_SELECTORS = {
   light: ":root",
   dark: ':root[data-theme="dark"]',
-  "Testing card": "[data-status-testing]",
 } as const;
 
 const SURFACES = ["canvas", "sidebar", "surface", "raised"] as const;
@@ -91,19 +90,22 @@ describe.each(Object.entries(THEME_SELECTORS))("The %s theme tokens", (_theme, s
     expect(low).toEqual([]);
   });
 
-  it("Keep imminent badge text at 4.5:1 on its tint over every resting surface", () => {
-    const backgrounds = SURFACES.map(
-      (name) =>
-        [
-          `${name} + imminent-soft`,
-          composite(color(tokens, "imminent-soft"), color(tokens, name)),
-        ] as const,
-    );
+  it.each(["imminent", "testing"])(
+    "Keep %s badge text at 4.5:1 on its tint over every resting surface",
+    (badge) => {
+      const backgrounds = SURFACES.map(
+        (name) =>
+          [
+            `${name} + ${badge}-soft`,
+            composite(color(tokens, `${badge}-soft`), color(tokens, name)),
+          ] as const,
+      );
 
-    const low = failures(tokens, "imminent", backgrounds, TEXT_MINIMUM);
+      const low = failures(tokens, badge, backgrounds, TEXT_MINIMUM);
 
-    expect(low).toEqual([]);
-  });
+      expect(low).toEqual([]);
+    },
+  );
 
   it("Keep on-accent text at 4.5:1 on the accent fill and its hover", () => {
     const backgrounds = fills(tokens, "accent", "accent-hover");
