@@ -11,17 +11,11 @@ export interface WorkDayFieldsProps {
 /**
  * The work day (§6.3): when it starts and ends and which weekdays are work days. A
  * date-only item is due when the work day ends, and urgency lead times count only work days.
+ * The App Settings card around it gives the heading and explanation.
  */
 export function WorkDayFields({ draft, onChange }: WorkDayFieldsProps) {
   return (
-    <section aria-labelledby="global-work-day-heading" className="flex flex-col gap-2.5">
-      <h3 id="global-work-day-heading" className="text-sm font-semibold text-fg">
-        Work day
-      </h3>
-      <p className="text-[13px] text-fg-muted">
-        Items with a date but no time are due when the work day ends. Urgency lead times count only
-        work days.
-      </p>
+    <div className="flex flex-col gap-2.5">
       <div className="grid grid-cols-1 items-center gap-x-3 gap-y-2.5 sm:grid-cols-[13rem_8rem]">
         <label htmlFor="global-workday-start" className="text-sm text-fg">
           Starts at
@@ -58,6 +52,6 @@ export function WorkDayFields({ draft, onChange }: WorkDayFieldsProps) {
           </Checkbox>
         ))}
       </fieldset>
-    </section>
+    </div>
   );
 }

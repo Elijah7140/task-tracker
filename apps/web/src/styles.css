@@ -53,8 +53,8 @@
   --tt-approaching-soft: #fbf3db;
   --tt-imminent: #b04a0a;
   --tt-imminent-soft: #fdeee2;
-  --tt-testing: #1d7034;
-  --tt-testing-soft: #e5f4e9;
+  --tt-testing: #1a5c3e;
+  --tt-testing-soft: #e1ede6;
   --tt-focus: rgb(28 106 184 / 0.55);
   --tt-backdrop: rgb(15 15 15 / 0.32);
   --tt-shadow-card: 0 1px 2px rgb(15 15 15 / 0.04);
@@ -91,8 +91,8 @@
   --tt-approaching-soft: rgb(245 183 78 / 0.15);
   --tt-imminent: #fb9a52;
   --tt-imminent-soft: rgb(251 154 82 / 0.16);
-  --tt-testing: #6fcf87;
-  --tt-testing-soft: rgb(111 207 135 / 0.15);
+  --tt-testing: #6bbd93;
+  --tt-testing-soft: rgb(42 110 78 / 0.26);
   --tt-focus: rgb(102 169 236 / 0.65);
   --tt-backdrop: rgb(0 0 0 / 0.55);
   --tt-shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);

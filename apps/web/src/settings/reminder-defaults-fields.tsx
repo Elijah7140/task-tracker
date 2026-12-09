@@ -48,10 +48,7 @@ export function ReminderTimeInput({
  */
 export function ReminderDefaultsFields({ draft, onChange }: ReminderDefaultsFieldsProps) {
   return (
-    <section aria-labelledby="global-reminders-heading" className="flex flex-col gap-2.5">
-      <h3 id="global-reminders-heading" className="text-sm font-semibold text-fg">
-        Reminders
-      </h3>
+    <div className="flex flex-col gap-2.5">
       <Checkbox
         checked={draft.enabled}
         onCheckedChange={(enabled) => onChange({ enabled })}
@@ -80,6 +77,6 @@ export function ReminderDefaultsFields({ draft, onChange }: ReminderDefaultsFiel
           testId="global-reminder-time"
         />
       </div>
-    </section>
+    </div>
   );
 }

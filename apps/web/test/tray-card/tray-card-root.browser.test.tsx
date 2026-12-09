@@ -429,7 +429,7 @@ describe("context menu", () => {
     await expect.element(surface).toHaveAttribute("data-status-testing", "");
     expect(getComputedStyle(surface.element()).backgroundColor).not.toBe("rgb(29, 74, 42)");
     await expect.element(chip).toHaveAttribute("data-status-testing", "");
-    expect(getComputedStyle(chip.element()).backgroundColor).toBe("rgb(229, 244, 233)");
+    expect(getComputedStyle(chip.element()).backgroundColor).toBe("rgb(225, 237, 230)");
   });
 });
 

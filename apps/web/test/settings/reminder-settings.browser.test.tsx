@@ -148,7 +148,9 @@ describe("Reminder defaults in App Settings", () => {
 
     await settleTheme(theme);
 
-    await expect.element(globalCard()).toMatchScreenshot(`reminder-settings-global-${theme}`);
+    await expect
+      .element(page.getByTestId("global-reminders-card"))
+      .toMatchScreenshot(`reminder-settings-global-${theme}`);
   });
 });
 

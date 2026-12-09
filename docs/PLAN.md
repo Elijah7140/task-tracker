@@ -454,6 +454,7 @@ otherwise the global value.
 | `WorkdayStart` / `WorkdayEnd` | local time | 7:00 / 16:00 | no (§6.3) |
 | `Workdays` | ISO weekdays, such as `1,2,3,4,5` | Monday to Friday | no (§6.3) |
 | `CardUrgencyTint` | boolean | off | no (§6.3, §7.17) |
+| `CardTestingTint` | boolean | off | no (§7.17) |
 | `WorkspaceCardColumns` | whole number, 1–8 | 4 | no (§7.17) |
 | `ScaleCardColumnsToWindow` | boolean | on | no (§7.17) |
 | `CardSortOrder` | `DueDateStatusTicket`, `StatusThenDueDate`, `Status`, `DueDate` or `Manual` | `DueDateStatusTicket` | no (§7.17, §7.18) |
@@ -480,7 +481,12 @@ Design:
   that turns auto-complete on for some projects (a project override, or a global change
   that inheriting projects pick up) runs the reconcile prompt for exactly those projects,
   in one transaction with the setting change.
-- UI: **App Settings** holds global values and the priority and status lists. **Project
+- UI: **App Settings** holds global values and the priority and status lists. The global
+  values sit on their own cards by area (owner, 9 Dec 2026): **General** (auto-complete,
+  auto-hide, start with system), **Workspace** (cards per row, layout, ticket card detail,
+  adding items), **Urgency** (thresholds), **Work day**, **Colors** (urgency colors and both
+  header tints), **Reminders** and **Tray**. They share one draft and save together from a
+  **Save defaults** bar under them that stays in view while the cards scroll. **Project
   Settings** (from the project's menu) shows each overridable setting with an
   "Override" checkbox.
 
@@ -1688,9 +1694,11 @@ below were made while building it and are listed for review.
 - **Testing** (owner, 8 Dec 2026). A card whose status is Testing (matched by name, ignoring
   case) sorts after every other card of its priority section in every Card order, Manual
   included; the chosen order applies among the Testing cards. The card itself keeps the theme's
-  surface; its status chip is a green badge with a dot and the word, like the urgency badges,
-  wherever a status chip shows. With **Tint card headers** on, an open Testing card with no
-  urgency tints its header the same green (owner, 9 Dec 2026). The tray stack orders it the
+  surface; its status chip is a pine green badge with a dot and the word, like the urgency
+  badges, wherever a status chip shows. A separate setting, **Tint the headers of cards in
+  Testing green** (`CardTestingTint`, off by default), tints an open Testing card's header
+  the same pine green; an urgency tint, when on and the card has urgency, wins (owner, 9 Dec
+  2026). The tray stack orders it the
   same way.
 - **Columns.** A global setting, **Cards per row** (1–8, default 4), in App Settings (§6.5).
   With **Scale cards per row with window width** on (the default, owner 25 Nov 2026), the

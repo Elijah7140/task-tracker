@@ -851,6 +851,7 @@ it.effect("Loads auto-hide completed on by default and saves only a change", () 
 
 const saveDefaultsWith = (extra: {
   readonly cardTint?: boolean;
+  readonly testingTint?: boolean;
   readonly workSchedule?: {
     readonly start: Temporal.PlainTime;
     readonly end: Temporal.PlainTime;
@@ -876,6 +877,7 @@ const saveDefaultsWith = (extra: {
       undefined,
       extra.cardTint,
       extra.workSchedule,
+      extra.testingTint,
     );
   });
 
@@ -906,6 +908,20 @@ it.effect("Loads the default work day and card tint and saves only what changes"
       { Key: "workdayEnd", Value: "17:30:00" },
       { Key: "workdays", Value: "1,2,3,4" },
     ]);
+  }).pipe(withServices, withSchema),
+);
+
+it.effect("Loads the Testing card tint as off and saves it when turned on", () =>
+  Effect.gen(function* () {
+    const settings = yield* SettingsService;
+    const defaults = yield* settings.loadGlobal();
+
+    yield* saveDefaultsWith({ testingTint: true });
+    const saved = yield* settings.loadGlobal();
+
+    expect(defaults.cardTestingTint).toBe(false);
+    expect(saved.cardTestingTint).toBe(true);
+    expect(yield* globalRows).toEqual([{ Key: "cardTestingTint", Value: "true" }]);
   }).pipe(withServices, withSchema),
 );
 
