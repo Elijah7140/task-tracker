@@ -617,17 +617,34 @@ describe("Workspace priority card grid", () => {
     expect(moved.priorityLevelId).toBeNull();
   });
 
-  it("Draws a card in Testing dark green and other cards on the theme's surface", async () => {
+  it("Keeps a card in Testing on the theme's surface and shows its status as a green badge", async () => {
     await openProject(STATUS_PROJECT);
 
     const background = (name: string) => getComputedStyle(surface(name).element()).backgroundColor;
+    const chip = (name: string) => surface(name).getByTestId("item-status-chip").first();
 
     await expect.element(surface("Testing card")).toHaveAttribute("data-status-testing", "");
-    await expect.element(surface("Queued card")).not.toHaveAttribute("data-status-testing");
-    expect(background("Testing card")).toBe("rgb(29, 74, 42)");
-    expect(background("Queued card")).not.toBe("rgb(29, 74, 42)");
-    const title = surface("Testing card").getByTestId("item-title").first().element();
-    expect(getComputedStyle(title).color).toBe("rgb(238, 246, 240)");
+    expect(background("Testing card")).toBe(background("Queued card"));
+    await expect.element(chip("Testing card")).toHaveAttribute("data-status-testing", "");
+    await expect.element(chip("Queued card")).not.toHaveAttribute("data-status-testing");
+    expect(getComputedStyle(chip("Testing card").element()).backgroundColor).toBe(
+      "rgb(229, 244, 233)",
+    );
+    expect(getComputedStyle(chip("Testing card").element()).color).toBe("rgb(29, 112, 52)");
+  });
+
+  it("Tints a Testing card's header green only when Tint card headers is on", async () => {
+    const header = () => surface("Testing card").getByTestId("item-card-header").first();
+    const headerBackground = () => getComputedStyle(header().element()).backgroundColor;
+    const plain = await openProject(STATUS_PROJECT);
+    expect(headerBackground()).toBe("rgba(0, 0, 0, 0)");
+    await plain.screen.unmount();
+
+    await openProject(STATUS_PROJECT, (store) =>
+      store.settingsAndLookups.setGlobalSettings({ cardUrgencyTint: true }),
+    );
+
+    expect(headerBackground()).toBe("rgb(229, 244, 233)");
   });
 
   it("Puts the add bar above the sections by default and below them when set to Bottom", async () => {

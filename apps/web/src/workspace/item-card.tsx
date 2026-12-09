@@ -90,12 +90,15 @@ const HEADER_TINTS: Partial<Record<Urgency, string>> = {
   Overdue: "bg-urgency-overdue-soft",
 };
 
-/** Urgency tints an open card's header when the Tint card headers setting is on (§6.3, §7.17). */
-function headerTint(node: ItemNode, tinted: boolean) {
+/**
+ * Urgency tints an open card's header when the Tint card headers setting is on (§6.3, §7.17).
+ * A Testing card without urgency takes its badge's green the same way.
+ */
+function headerTint(node: ItemNode, tinted: boolean, testing: boolean) {
   if (!tinted || node.item.completedAtUtc !== null) {
     return undefined;
   }
-  return HEADER_TINTS[node.displayedUrgency.value];
+  return HEADER_TINTS[node.displayedUrgency.value] ?? (testing ? "bg-testing-soft" : undefined);
 }
 
 function CardMetadata({
@@ -108,11 +111,10 @@ function CardMetadata({
   readonly date: ItemDate;
 }) {
   const source = urgencySourceTitle(node, lookups);
-  const urgency = node.displayedUrgency.value;
   const DateIcon = date?.icon;
   const repeat = repeatSummary(node);
   const empty = node.item.ticketNumber === null && date === null;
-  if (empty && urgency === "None" && repeat === null) {
+  if (empty && source === undefined && repeat === null) {
     return null;
   }
   return (
@@ -133,7 +135,6 @@ function CardMetadata({
           {date.text}
         </span>
       )}
-      <UrgencyBadge urgency={urgency} />
       {source === undefined ? null : <UrgencySource title={source} />}
       {repeat === null ? null : <RepeatMarker summary={repeat} />}
     </div>
@@ -157,14 +158,46 @@ function CardTitle({ node }: { readonly node: ItemNode }) {
   );
 }
 
+/**
+ * The status chip with the urgency badge under it, both against the header's right side
+ * (owner, 9 Dec 2026). Nothing shows when the card has neither.
+ */
+function CardBadges({
+  node,
+  lookups,
+}: {
+  readonly node: ItemNode;
+  readonly lookups: ItemRowLookups;
+}) {
+  const status = statusName(node, lookups);
+  const urgency = node.displayedUrgency.value;
+  if (status === undefined && urgency === "None") {
+    return null;
+  }
+  return (
+    <div
+      data-testid="item-card-badges"
+      className="ml-auto flex max-w-[45%] shrink-0 flex-col items-end gap-1"
+    >
+      <ItemStatusChip name={status} wrap stacked />
+      <UrgencyBadge urgency={urgency} />
+    </div>
+  );
+}
+
 function CardHeader(props: ItemCardProps & { readonly date: ItemDate; readonly hasBody: boolean }) {
   const { node, lookups, actions, date, hasBody } = props;
   const surface = useItemSurface();
   const tinted = useCardUrgencyTint();
+  const testing = isTestingStatus(lookups.statuses, node.item.statusId);
   return (
     <div
       data-testid="item-card-header"
-      className={cx("px-3 py-2.5", headerTint(node, tinted), hasBody && "border-b border-line")}
+      className={cx(
+        "px-3 py-2.5",
+        headerTint(node, tinted, testing),
+        hasBody && "border-b border-line",
+      )}
     >
       <div className="flex items-start gap-1.5">
         <span className="pt-px">
@@ -176,7 +209,7 @@ function CardHeader(props: ItemCardProps & { readonly date: ItemDate; readonly h
           />
         </span>
         <CardTitle node={node} />
-        <ItemStatusChip name={statusName(node, lookups)} wrap />
+        <CardBadges node={node} lookups={lookups} />
         <CardActions {...props} />
       </div>
       <CardMetadata node={node} lookups={lookups} date={date} />
@@ -255,9 +288,8 @@ function CardAddLine({ node, actions }: Pick<ItemCardProps, "node" | "actions">)
 /**
  * A top-level item as a workspace card (§7.17): an urgency-tinted header with the completion
  * button, the full title, the status chip and a line with the ticket, date and urgency. A card
- * in Testing is dark green. The
- * body reads like a dotted list: a ticket's Detail when the card shows it, the Markdown notes
- * and every descendant nested under its parent, with an add line above or below the outline.
+ * in Testing sorts last and its status chip is a green badge. The body reads like a dotted
+ * list: a ticket's Detail when the card shows it, the Markdown notes and every descendant nested under its parent, with an add line above or below the outline.
  * No text is cut off; the card grows to fit.
  */
 export function ItemCard(props: ItemCardProps) {
@@ -302,8 +334,6 @@ export function ItemCard(props: ItemCardProps) {
               ? "border-accent ring-1 ring-accent"
               : "border-line hover:border-line-strong hover:shadow-card-hover",
           node.isFinished && "text-fg-muted",
-          // The page's text color is inherited, so a green card sets its own light one.
-          testing && "text-fg",
           dragging && "opacity-45",
         )}
       >

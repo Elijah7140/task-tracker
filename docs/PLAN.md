@@ -1636,8 +1636,9 @@ grouped by priority. The owner chose what a card holds, which cards share a heig
 below were made while building it and are listed for review.
 
 - **Cards.** Each open top-level item in the area is one card. The card header has the
-  completion checkbox, the title, the status chip, and a line with the ticket number, due
-  date, urgency label, the "from sub-item" marker and the repeat marker. Urgency tints the
+  completion checkbox, the title, the status chip with the urgency badge under it (both
+  right-aligned, owner 9 Dec 2026), and a line with the ticket number, due date, the "from
+  sub-item" marker and the repeat marker. Urgency tints the
   header only when Tint card headers is on (§6.3). Sub-items never get cards of their own.
 - **Card body.** The owner's request from 2026-11-23: the body reads like a simple dotted list.
   In order:
@@ -1686,8 +1687,10 @@ below were made while building it and are listed for review.
   the Completed section keeps its own order.
 - **Testing** (owner, 8 Dec 2026). A card whose status is Testing (matched by name, ignoring
   case) sorts after every other card of its priority section in every Card order, Manual
-  included; the chosen order applies among the Testing cards. Its card is dark green with light
-  text in both themes, on the workspace grid and the tray alike. The tray stack orders it the
+  included; the chosen order applies among the Testing cards. The card itself keeps the theme's
+  surface; its status chip is a green badge with a dot and the word, like the urgency badges,
+  wherever a status chip shows. With **Tint card headers** on, an open Testing card with no
+  urgency tints its header the same green (owner, 9 Dec 2026). The tray stack orders it the
   same way.
 - **Columns.** A global setting, **Cards per row** (1–8, default 4), in App Settings (§6.5).
   With **Scale cards per row with window width** on (the default, owner 25 Nov 2026), the
@@ -2343,8 +2346,8 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
     next patch version of the newest stable tag when it has changed beyond Markdown since
     that tag and CI passed on its newest checked commit. Otherwise the night is skipped.
     Nightly releases are stable, so installed builds offer them (§7.13).
-32. **Testing cards, tray menu and equal heights (8 Dec 2026).** Cards in Testing are dark
-    green and sort last in their priority section. Tray cards get a context menu for status,
+32. **Testing cards, tray menu and equal heights (8 Dec 2026).** Cards in Testing get a green
+    status badge (no longer a green card, 9 Dec 2026) and sort last in their priority section. Tray cards get a context menu for status,
     priority, completion, dates and repeats. Cards in a grid row stretch to the tallest card
     again, in the workspace and the tray's pop-out window (§7.17, §7.18).
 33. **Opt-in usage tracking (8 Dec 2026).** To decide what to cut, the app can count which
