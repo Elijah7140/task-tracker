@@ -3,7 +3,7 @@ import type { ReactNode, Ref } from "react";
 import { ClearableInput } from "../editor/clearable-input.js";
 import { useWorkdayEndSuggestion } from "../editor/use-workday-end.js";
 import { EditorField } from "../editor/editor-field.js";
-import { REMINDER_OFFSETS } from "../editor/reminder-draft.js";
+import { ReminderPicker } from "../editor/reminder-picker.js";
 import { fieldStyles } from "../ui/field-styles.js";
 import { Select, type SelectOption } from "../ui/select.js";
 import type { AddDraftTextKey, AddItemDraft } from "./add-item-draft.js";
@@ -137,26 +137,14 @@ export function DraftDate({
   );
 }
 
-const REMINDER_OPTIONS: ReadonlyArray<SelectOption<string>> = [
-  { value: "default", label: "Default" },
-  { value: "none", label: "None" },
-  ...REMINDER_OFFSETS.map(({ minutes, label }) => ({ value: String(minutes), label })),
-];
-
 /** The reminder choice (§7.12), which needs a due date to fire. */
 export function DraftReminder({ draft, onChange }: DraftProps) {
   return (
-    <EditorField label="Reminder">
-      <Select
-        value={draft.reminder}
-        onValueChange={(reminder) => onChange({ reminder })}
-        options={REMINDER_OPTIONS}
-        ariaLabel="Reminder"
-        testId="add-reminder"
-        size="sm"
-        className="w-full"
-      />
-    </EditorField>
+    <ReminderPicker
+      value={draft.reminder}
+      onChange={(reminder) => onChange({ reminder })}
+      testId="add-reminder"
+    />
   );
 }
 

@@ -3,7 +3,6 @@ import {
   isReminderDue,
   itemReminderBase,
   itemReminderInstant,
-  REMINDER_OFFSET_MINUTES,
   reminderBaseInstant,
   resolveReminderSettings,
   type ReminderChoice,
@@ -64,7 +63,7 @@ describe("itemReminderBase", () => {
     expect(itemReminderBase(dated, resolveReminderSettings(global, disabled), "UTC")).toBeNull();
   });
 
-  it.each(REMINDER_OFFSET_MINUTES)(
+  it.each([0, 5, 90, 1440, 3 * 10080])(
     "An explicit offset of %i minutes overrides the project default",
     (minutes) => {
       const timed = item("A", {

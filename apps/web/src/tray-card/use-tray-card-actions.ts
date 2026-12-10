@@ -97,7 +97,6 @@ const UNOFFERED = {
   restoreBatch: nothing,
   indentItem: nothing,
   outdentItem: nothing,
-  moveItemParent: nothing,
   moveItemToArea: nothing,
   reorderByOffset: nothing,
   dropItem: nothing,

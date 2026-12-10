@@ -37,8 +37,6 @@ export interface ItemCardProps {
   readonly node: ItemNode;
   readonly selected: boolean;
   readonly menuOpen: boolean;
-  readonly canIndent: boolean;
-  readonly hasFolders: boolean;
   readonly dragging: boolean;
   /** Drop feedback while this card is the target of an item drag. */
   readonly dropIndicator: ItemDropPosition | null;
@@ -301,8 +299,7 @@ function CardAddLine({ node, actions }: Pick<ItemCardProps, "node" | "actions">)
  * No text is cut off; the card grows to fit.
  */
 export function ItemCard(props: ItemCardProps) {
-  const { node, selected, canIndent, hasFolders, dragging, dropIndicator, lookups, actions } =
-    props;
+  const { node, selected, dragging, dropIndicator, lookups, actions } = props;
   const date = dateCell(node, lookups.timeZone);
   const hasNotes = !isBlankText(node.item.notes ?? "");
   const open = !node.isFinished;
@@ -370,8 +367,6 @@ export function ItemCard(props: ItemCardProps) {
       <ContextMenuContent testId="item-context-menu">
         <ItemMenuItems
           node={node}
-          canIndent={canIndent}
-          hasFolders={hasFolders}
           priorityLevels={lookups.priorityLevels}
           statuses={lookups.statuses}
           actions={actions}

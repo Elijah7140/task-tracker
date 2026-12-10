@@ -1,11 +1,16 @@
 import { MetadataRuleError } from "../metadata/metadata-rule-error.js";
 
-/** The offsets, in minutes before the due moment, that an item can choose (§7.12). */
-export const REMINDER_OFFSET_MINUTES = [0, 5, 15, 30, 60, 120, 1440, 2880, 10080] as const;
+/** The largest offset an item can choose: 60 weeks, in minutes (§7.12). */
+export const MAX_REMINDER_OFFSET_MINUTES = 60 * 7 * 24 * 60;
+
+/** Whether an item may remind this many minutes before its due moment: 0 up to 60 weeks. */
+export function isSupportedReminderOffset(minutes: number): boolean {
+  return Number.isInteger(minutes) && minutes >= 0 && minutes <= MAX_REMINDER_OFFSET_MINUTES;
+}
 
 /**
- * An item's reminder choice: the effective default, no reminder, or a listed
- * offset before the due moment.
+ * An item's reminder choice: the effective default, no reminder, or a whole
+ * number of minutes before the due moment.
  */
 export type ReminderChoice =
   | { readonly kind: "default" }
@@ -15,11 +20,10 @@ export type ReminderChoice =
 /** The choice of a new item, which follows the effective settings. */
 export const DEFAULT_REMINDER: ReminderChoice = { kind: "default" };
 
-/** Returns the choice unchanged when its offset is one of the listed offsets. */
+/** Returns the choice unchanged when its offset is supported. */
 export function validateReminderChoice(choice: ReminderChoice): ReminderChoice {
-  const listed = REMINDER_OFFSET_MINUTES as readonly number[];
-  if (choice.kind === "offset" && !listed.includes(choice.minutes)) {
-    throw new MetadataRuleError("Choose one of the listed reminder offsets.");
+  if (choice.kind === "offset" && !isSupportedReminderOffset(choice.minutes)) {
+    throw new MetadataRuleError("Choose a reminder offset from 0 minutes to 60 weeks.");
   }
   return choice;
 }

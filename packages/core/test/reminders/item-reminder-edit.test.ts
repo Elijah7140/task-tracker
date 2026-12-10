@@ -37,11 +37,11 @@ describe("editItem reminder choice", () => {
     expect(kept.reminder).toEqual({ kind: "offset", minutes: 15 });
   });
 
-  it("Refuses an offset outside the list", () => {
+  it("Refuses an offset past 60 weeks", () => {
     const task = item("A");
 
     const attempt = () =>
-      editItem(task, edit(task, { reminder: { kind: "offset", minutes: 7 } }), now);
+      editItem(task, edit(task, { reminder: { kind: "offset", minutes: 604801 } }), now);
 
     expect(attempt).toThrow(MetadataRuleError);
   });

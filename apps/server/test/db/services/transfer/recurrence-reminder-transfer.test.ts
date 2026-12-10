@@ -149,7 +149,7 @@ describe("Recurrence and reminder transfer", () => {
     emptyWorld((world) =>
       Effect.gen(function* () {
         const text = editJson(seed, (edited) => {
-          itemTitled(edited, "Call vendor").reminderOffsetMinutes = 12;
+          itemTitled(edited, "Call vendor").reminderOffsetMinutes = 604801;
           projectNamed(edited, "Home Lab").settings.dateOnlyReminderTime = "25:00";
         });
 

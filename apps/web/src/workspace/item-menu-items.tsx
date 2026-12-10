@@ -1,12 +1,10 @@
 import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
   CircleCheck,
-  CornerDownRight,
   Eye,
   EyeOff,
   Flag,
-  FolderInput,
-  IndentDecrease,
-  IndentIncrease,
   ListPlus,
   RepeatOff,
   RotateCcw,
@@ -19,6 +17,7 @@ import { MenuItem, MenuSeparator } from "../ui/menu.js";
 import type { ItemNode } from "./item-outline.js";
 import { ItemStatusMenu } from "./item-status-menu.js";
 import { useItemSurface } from "./item-surface.js";
+import { pluckChoice } from "./pluck-status.js";
 import { itemPushBackState } from "./push-back-availability.js";
 import { PushBackMenuItem } from "./push-back-menu-item.js";
 import { RowLookupMenu } from "./row-lookup-menu.js";
@@ -28,8 +27,6 @@ import type { ItemActions } from "./use-item-actions.js";
 /** Props for {@link ItemMenuItems}. */
 export interface ItemMenuItemsProps {
   readonly node: ItemNode;
-  readonly canIndent: boolean;
-  readonly hasFolders: boolean;
   readonly priorityLevels: ReadonlyArray<typeof PriorityLevelProjection.Type>;
   readonly statuses: ReadonlyArray<typeof StatusProjection.Type>;
   readonly actions: ItemActions;
@@ -81,13 +78,34 @@ function DetailOnCardMenuItem({ node, actions }: Pick<ItemMenuItemsProps, "node"
   );
 }
 
-/** Add sub-item, the moves and Delete: the workspace's structure changes. */
-function StructureMenuItems({
+/**
+ * Pluck, which puts an open item In progress, or Drop, which takes it back out (§7.18).
+ * A completed item has neither.
+ */
+function PluckMenuItem({
   node,
-  canIndent,
-  hasFolders,
+  statuses,
   actions,
-}: Pick<ItemMenuItemsProps, "node" | "canIndent" | "hasFolders" | "actions">) {
+}: Pick<ItemMenuItemsProps, "node" | "statuses" | "actions">) {
+  const choice =
+    node.item.completedAtUtc === null ? pluckChoice(statuses, node.item.statusId) : null;
+  if (choice === null) {
+    return null;
+  }
+  const pluck = choice.kind === "pluck";
+  return (
+    <MenuItem
+      icon={pluck ? <ArrowUpFromLine size={14} /> : <ArrowDownToLine size={14} />}
+      onClick={() => void actions.setStatus(node, choice.statusId)}
+      testId={pluck ? "item-menu-pluck" : "item-menu-drop"}
+    >
+      {pluck ? "Pluck" : "Drop"}
+    </MenuItem>
+  );
+}
+
+/** Add sub-item and Delete: the workspace's structure changes. Moves are drags (§7.5). */
+function StructureMenuItems({ node, actions }: Pick<ItemMenuItemsProps, "node" | "actions">) {
   return (
     <>
       <MenuItem
@@ -97,40 +115,6 @@ function StructureMenuItems({
       >
         Add sub-item
       </MenuItem>
-      <MenuSeparator />
-      <MenuItem
-        icon={<IndentIncrease size={14} />}
-        disabled={!canIndent}
-        onClick={() => void actions.indentItem(node)}
-        testId="item-menu-indent"
-      >
-        Indent
-      </MenuItem>
-      <MenuItem
-        icon={<IndentDecrease size={14} />}
-        disabled={node.item.parentItemId === null}
-        onClick={() => void actions.outdentItem(node)}
-        testId="item-menu-outdent"
-      >
-        Outdent
-      </MenuItem>
-      <MenuItem
-        icon={<CornerDownRight size={14} />}
-        onClick={() => void actions.moveItemParent(node)}
-        testId="item-menu-move-parent"
-      >
-        Move under…
-      </MenuItem>
-      {node.item.parentItemId === null ? (
-        <MenuItem
-          icon={<FolderInput size={14} />}
-          disabled={!hasFolders}
-          onClick={() => void actions.moveItemToArea(node)}
-          testId="item-menu-move-area"
-        >
-          Move to area…
-        </MenuItem>
-      ) : null}
       <MenuSeparator />
       <MenuItem
         icon={<Trash2 size={14} />}
@@ -162,17 +146,10 @@ function WorkspaceEditItems({ node, actions }: Pick<ItemMenuItemsProps, "node" |
 
 /**
  * Item actions shared by an item row's overflow menu and context menu. A tray card's menu
- * (§7.18) only changes the item: priority, completion, status, dates and repeats. It has no
- * Edit…, Detail toggle, moves or Delete, which need the main window's dialogs.
+ * (§7.18) only changes the item: priority, Pluck or Drop, completion, status, dates and
+ * repeats. It has no Edit…, Detail toggle, Add sub-item or Delete, which need the main window.
  */
-export function ItemMenuItems({
-  node,
-  canIndent,
-  hasFolders,
-  priorityLevels,
-  statuses,
-  actions,
-}: ItemMenuItemsProps) {
+export function ItemMenuItems({ node, priorityLevels, statuses, actions }: ItemMenuItemsProps) {
   const completed = node.item.completedAtUtc !== null;
   const workspace = useItemSurface() === "workspace";
   return (
@@ -187,6 +164,7 @@ export function ItemMenuItems({
         testId="item-menu-set-priority"
       />
       {workspace ? <MenuSeparator /> : null}
+      <PluckMenuItem node={node} statuses={statuses} actions={actions} />
       <MenuItem
         icon={completed ? <RotateCcw size={14} /> : <CircleCheck size={14} />}
         onClick={() => void actions.toggleComplete(node)}
@@ -209,14 +187,7 @@ export function ItemMenuItems({
         onSelect={(dueDate) => void actions.setDueDate(node, dueDate)}
       />
       <RepeatMenuItems node={node} actions={actions} />
-      {workspace ? (
-        <StructureMenuItems
-          node={node}
-          canIndent={canIndent}
-          hasFolders={hasFolders}
-          actions={actions}
-        />
-      ) : null}
+      {workspace ? <StructureMenuItems node={node} actions={actions} /> : null}
     </>
   );
 }

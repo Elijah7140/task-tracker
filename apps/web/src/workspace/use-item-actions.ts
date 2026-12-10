@@ -405,7 +405,6 @@ export function useItemActions(scope: ItemActionScope) {
     restoreBatch,
     indentItem: once("indentItem", structure.indentItem),
     outdentItem: once("outdentItem", structure.outdentItem),
-    moveItemParent: once("moveItemParent", structure.moveItemParent),
     moveItemToArea: once("moveItemToArea", structure.moveItemToArea),
     reorderByOffset: structure.reorderByOffset,
     dropItem: useItemDropActions(scope),

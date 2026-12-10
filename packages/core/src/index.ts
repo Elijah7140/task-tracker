@@ -130,7 +130,8 @@ export {
 } from "./settings/workspace-layout-choices.js";
 export {
   DEFAULT_REMINDER,
-  REMINDER_OFFSET_MINUTES,
+  MAX_REMINDER_OFFSET_MINUTES,
+  isSupportedReminderOffset,
   sameReminderChoice,
   validateReminderChoice,
   type ReminderChoice,

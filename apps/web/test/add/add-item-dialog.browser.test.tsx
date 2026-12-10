@@ -66,6 +66,24 @@ describe("AddItemDialog", () => {
     await expect.element(page.getByText("Call Melissa", { exact: true })).toBeVisible();
   });
 
+  it("Saves a reminder an amount and unit before the due moment", async () => {
+    const { store } = await openProject();
+    await clickCardButton("Employee training conversion", "item-card-add-todo");
+    await dialog().getByTestId("add-title").fill("Renew badge");
+
+    await pick("Reminder", "Before the due moment");
+    await pick("Reminder amount", "3");
+    await pick("Reminder unit", "Weeks");
+    await dialog().getByTestId("add-title").click();
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect(store.ticketFields.lastAdd).toMatchObject({
+      fields: { title: "Renew badge" },
+      reminder: { kind: "offset", minutes: 3 * 10080 },
+    });
+  });
+
   it("Asks for a ticket number first, then saves a ticket with its levels and dispatcher", async () => {
     const { store } = await openProject(seedLists);
     await clickCardButton("Employee training conversion", "item-card-add-ticket");

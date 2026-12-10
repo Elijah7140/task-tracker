@@ -1210,7 +1210,12 @@ Decisions (made autonomously per the owner's 2026-11-14 instruction; listed for 
 - **Per item.** The editor has a **Reminder** choice:
   - **Default**, which uses the effective setting;
   - **None**;
-  - an offset: at the due moment, 5/15/30 minutes, 1/2 hours, 1/2 days or 1 week before.
+  - **At the due moment**;
+  - **Before the due moment**, which shows two lists: an amount from 1 to 60 and a unit of
+    minutes, hours, days or weeks (owner request, 10 Dec 2026). It starts at 1 hour. A stored
+    offset shows in the largest unit that divides it evenly, so 120 minutes reads as 2 hours.
+  - The server accepts any whole number of minutes from 0 up to 60 weeks. The add views
+    (§7.19) offer the same choice.
 
   It is stored as nullable `ReminderMode` and `ReminderOffsetMinutes` columns on `TodoItem`. The
   migration is additive and preserves the FTS mapping and triggers (§7.2). Recurring copies (§7.11) and
@@ -1297,7 +1302,7 @@ Decisions (made autonomously per the owner's 2026-11-14 instruction; listed for 
     It does not stop every reminder.
   - The due query first skips items whose due date is later than a horizon, so it does not
     resolve every open dated item. The horizon is the local date plus the largest possible
-    offset (the 1-week item maximum, or any larger stored default), plus one day of time-zone
+    offset (the 60-week item maximum, or any larger stored default), plus one day of time-zone
     slack. Results are unchanged.
 - **Tests.**
   - **Core:** instant calculation (timed and date-only, offsets, DST gap and repeat in fixed zones,
@@ -1648,8 +1653,11 @@ below were made while building it and are listed for review.
   header only when Tint card headers is on (§6.3). Sub-items never get cards of their own.
 - **Card body.** The owner's request from 2026-11-23: the body reads like a simple dotted list.
   In order:
-  - **Detail.** A ticket's Detail, rendered in full as Markdown and never clamped, when its card
-    shows it (owner request, 25 Nov 2026). In-progress cards clamp it instead (§7.18). App Settings › **Show description on ticket cards**
+  - **Detail.** A ticket's Detail, rendered as Markdown, when its card shows it (owner request,
+    25 Nov 2026). Like an in-progress card (§7.18), it is cut to two lines ending in "…" with
+    **Show more**, which becomes **Show less** (owner request, 10 Dec 2026). The choice is kept
+    per item in the renderer's local storage, apart from the in-progress cards' choice.
+    App Settings › **Show description on ticket cards**
     (`showTicketDetailOnCards`, global, default on) decides for every ticket that has not chosen
     for itself. Right-clicking a ticket card (or its ⋯ menu) offers **Show description** or
     **Hide description** by what the card shows now; the choice is stored on the ticket
@@ -1826,10 +1834,10 @@ workspace card, so in-progress work can be viewed, checked off and added to from
     keys beyond Space (complete or reopen) and Enter (open); the editor in the main window
     covers the rest.
   - **Context menu** (owner, 8 Dec 2026): right-clicking a card or an outline row opens the
-    item menu's changes: Set priority, Complete or Reopen, Set status, Push back one day, Set
-    due date, and Skip this one and Stop repeating for a repeating item. Edit…, the Detail
-    toggle, Add sub-item, the moves and Delete stay in the main window, since they need its
-    dialogs. A Done status asks about open sub-items under the card, as the circle does.
+    item menu's changes: Set priority, Pluck or Drop, Complete or Reopen, Set status, Push
+    back one day, Set due date, and Skip this one and Stop repeating for a repeating item.
+    Edit…, the Detail toggle, Add sub-item and Delete stay in the main window, since they
+    need its dialogs. A Done status asks about open sub-items under the card, as the circle does.
   - **Opening:** **Open**, double-clicking a card's header, double-clicking an outline row
     or Enter on a focused card or row brings the main window forward with that item opened.
   - **Keyboard:** each card is its own tree and one Tab stop, followed by its header circle
@@ -1852,6 +1860,12 @@ workspace card, so in-progress work can be viewed, checked off and added to from
     area of that screen. Elsewhere, where the cursor position isn't read, it goes in the top-right
     corner of the primary screen.
   - When the desktop exposes only the tray menu, Open and Quit remain available.
+- **Pluck and Drop** (owner request, 10 Dec 2026). Every item menu offers **Pluck** above
+  Complete on an open item whose status is not marked In progress: it sets the first active
+  In progress status in list order, which puts the item on the stack. On an item that is In
+  progress the entry reads **Drop** and sets the first active Open status that is not, or no
+  status. A completed item has neither, and neither shows when no active status is marked.
+  Each is the same request and undo step as Set status.
 - **Pop-out window.** **Pop out** hides the card and shows the same cards in an ordinary,
   resizable window (840 × 640 at first) that stays open when it loses focus. The cards fill
   as many columns, at least 19 rem wide, as its width fits. Its header has **Keep on top** in place
@@ -1974,7 +1988,9 @@ folders and item chain. Routes are `/projects/$projectId/items/$itemId` and
 `…/folders/$folderId/items/$itemId`. `MoveItemToPriorityGroup` takes the level's parent.
 Edit stays on the card and row menus and Enter. On 23 Nov 2026 the owner removed **Open**,
 **Rename**, **Add ToDo…** and **Add Ticket…** from the item menu: the card buttons and
-double-click cover them, and F2 still renames. A ticket's editor shows its ticket number and
+double-click cover them, and F2 still renames. On 10 Dec 2026 the owner removed **Indent**,
+**Outdent**, **Move under…** and **Move to area…** from it: drag and drop moves items (§7.5),
+and the Tab, Shift+Tab and Ctrl+Shift+L keys remain. A ticket's editor shows its ticket number and
 fixed fields, the parent ticket with its paperclip among them, in place of repeat and custom
 fields. A ToDo's editor shows no ticket fields.
 
@@ -2366,6 +2382,12 @@ CI runs on GitHub-hosted runners for every pull request and push to `main`. The 
     work days. Urgency runs yellow (3 days), orange (1 day) and red (past due), each color
     and lead time a setting. Cards show a badge by default; header tinting is an opt-in
     setting. An empty due time offers the work day end as a one-click suggestion (§6.3).
+35. **Leaner item menu, Pluck and any reminder offset (10 Dec 2026).** The item menu drops
+    Indent, Outdent, Move under… and Move to area…, since drags move items, and gains Pluck or
+    Drop above Complete to put an item In progress or take it out (§7.18, §7.19). Workspace
+    cards cut a shown Detail to two lines with Show more, as tray cards do (§7.17). An item's
+    reminder can be any amount of minutes, hours, days or weeks before the due moment, up to
+    60 weeks (§7.12).
 
 ## Appendix A. Historical review log
 

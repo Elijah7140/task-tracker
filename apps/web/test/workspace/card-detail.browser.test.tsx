@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { useWorkspaceExpandedDetailsStore } from "../../src/state/expanded-details-store.js";
 import { openMenu } from "../support/menu-bar.js";
 import type { SeedProject } from "../support/fake-task-tracker-server.js";
 import { renderApp } from "../support/render-app.js";
@@ -35,6 +36,11 @@ const header = (title: string) => card(title).getByTestId("item-card-header").fi
 const detail = (title: string) => card(title).getByTestId("item-card-detail");
 const contextMenu = () => page.getByTestId("item-context-menu");
 
+afterEach(() => {
+  useWorkspaceExpandedDetailsStore.setState({ ids: new Set() });
+  localStorage.removeItem("task-tracker.expanded-workspace-card-details");
+});
+
 async function openProject() {
   const app = await renderApp({ projects: [PROJECT] });
   const projectId = app.store.summaries[0]!.project.id;
@@ -44,14 +50,13 @@ async function openProject() {
 }
 
 describe("Ticket Detail on cards", () => {
-  it("Shows a ticket's Detail as Markdown above its notes, whole", async () => {
+  it("Shows a ticket's Detail as Markdown above its notes, cut to two lines", async () => {
     await openProject();
 
     await expect.element(detail("Employee training data")).toBeVisible();
     await expect
       .element(detail("Employee training data").getByText("missing", { exact: true }))
       .toBeVisible();
-    await expect.element(detail("Employee training data").getByText("Ask HR")).toBeVisible();
     const detailBox = detail("Employee training data").element();
     const notesBox = card("Employee training data")
       .getByTestId("item-card-notes-preview")
@@ -59,7 +64,35 @@ describe("Ticket Detail on cards", () => {
     expect(detailBox.compareDocumentPosition(notesBox) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    expect(getComputedStyle(detailBox.firstElementChild!).webkitLineClamp).toMatch(/none|^$/);
+    expect(getComputedStyle(detailBox.firstElementChild!).webkitLineClamp).toBe("2");
+  });
+
+  it("Show more shows the whole Detail on a workspace card and Show less cuts it back", async () => {
+    await openProject();
+    const toggle = detail("Employee training data").getByTestId("item-card-detail-toggle");
+    const text = detail("Employee training data").getByTestId("item-card-detail-text");
+    await expect.element(toggle).toHaveTextContent("Show more");
+
+    await toggle.click();
+
+    await expect.element(toggle).toHaveTextContent("Show less");
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(getComputedStyle(text.element()).webkitLineClamp).toMatch(/none|^$/);
+    await toggle.click();
+    await expect.element(toggle).toHaveTextContent("Show more");
+    expect(getComputedStyle(text.element()).webkitLineClamp).toBe("2");
+  });
+
+  it("Shows no Show more for a Detail that fits in two lines", async () => {
+    await openProject();
+    await header("Payroll export").click({ button: "right" });
+    await contextMenu().getByTestId("item-menu-toggle-detail").click();
+
+    await expect.element(detail("Payroll export")).toHaveTextContent("Stops at the contractor.");
+
+    await expect
+      .element(detail("Payroll export").getByTestId("item-card-detail-toggle"))
+      .not.toBeInTheDocument();
   });
 
   it("Leaves the Detail off a ticket that hides it and off every ToDo", async () => {

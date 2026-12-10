@@ -28,7 +28,6 @@ import { areaChoiceOptions, type Folder, ROOT_AREA_CHOICE } from "./folder-outli
 import {
   departureFocusIds,
   findItemNode,
-  flattenItemNodes,
   itemAncestorIds,
   type ItemFocusRequest,
   type ItemNode,
@@ -43,8 +42,6 @@ import { swapWithVisibleNeighbor } from "./reorder-plan.js";
 import { cardOrderOf } from "./card-order.js";
 import { useSaveCardMove } from "./use-card-move.js";
 import { type MoveResult, useItemMoveRunner } from "./use-item-move-runner.js";
-
-const TOP_LEVEL_CHOICE = "top-level";
 
 /** Context needed by item hierarchy and order mutations. */
 export interface ItemStructureScope {
@@ -224,24 +221,6 @@ function useIndentAndOutdent(scope: ItemStructureScope) {
   return { indentItem, outdentItem };
 }
 
-function chooseParent(scope: ItemStructureScope, node: ItemNode) {
-  const options = [
-    { value: TOP_LEVEL_CHOICE, label: `${scope.areaName} (top level)` },
-    ...flattenItemNodes(scope.items).map(({ node: candidate, depth }) => ({
-      value: candidate.item.id,
-      label: candidate.item.title,
-      depth: depth + 1,
-    })),
-  ];
-  return choose({
-    title: "Move item",
-    label: "Destination",
-    options,
-    initialValue: node.item.parentItemId ?? TOP_LEVEL_CHOICE,
-    confirmLabel: "Move",
-  });
-}
-
 function chooseArea(scope: ItemStructureScope) {
   return choose({
     title: "Move to area",
@@ -253,36 +232,10 @@ function chooseArea(scope: ItemStructureScope) {
 }
 
 function useMoveItems(scope: ItemStructureScope) {
-  const move = useAtomSet(moveItemAtom, { mode: "promiseExit" });
   const moveToArea = useMoveToArea(scope);
   const run = useItemMoveRunner();
 
-  const moveItemParent = async (node: ItemNode) => {
-    let parentItemId: string | null = null;
-    await run({
-      itemId: node.item.id,
-      save: async () => {
-        const choice = await chooseParent(scope, node);
-        if (choice === null || choice === (node.item.parentItemId ?? TOP_LEVEL_CHOICE)) {
-          return null;
-        }
-        parentItemId = choice === TOP_LEVEL_CHOICE ? null : choice;
-        return move({
-          payload: {
-            projectId: scope.projectId,
-            folderId: scope.folderId,
-            itemId: node.item.id,
-            parentItemId,
-          },
-          reactivityKeys: [HISTORY_KEY, areaKey(scope.projectId, scope.folderId), PROJECTS_KEY],
-        });
-      },
-      onSaved: (result) => showMovedItem(scope, node, parentItemId, result),
-      onFailed: reportItemFailure,
-    });
-  };
-
-  /** Ctrl+Shift+L and the row menu: picks an area, then moves the whole branch there. */
+  /** Ctrl+Shift+L: picks an area, then moves the whole branch there. */
   const moveItemToArea = async (node: ItemNode) => {
     if (node.item.parentItemId !== null) {
       return;
@@ -304,7 +257,7 @@ function useMoveItems(scope: ItemStructureScope) {
     });
   };
 
-  return { moveItemParent, moveItemToArea };
+  return { moveItemToArea };
 }
 
 function useReorderItems(scope: ItemStructureScope) {

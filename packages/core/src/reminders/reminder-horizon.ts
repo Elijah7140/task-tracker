@@ -1,14 +1,14 @@
 import { SettingsCatalogue } from "../settings/settings-catalogue.js";
 import { ticksPerDay, ticksPerMinute, type DurationTicks } from "../time/duration-ticks.js";
 import { toFloating } from "../time/floating-time.js";
-import { REMINDER_OFFSET_MINUTES } from "./reminder-choice.js";
+import { MAX_REMINDER_OFFSET_MINUTES } from "./reminder-choice.js";
 import { parseOrDefault } from "./reminder-settings.js";
 
-const itemMaximum = BigInt(Math.max(...REMINDER_OFFSET_MINUTES)) * ticksPerMinute;
+const itemMaximum = BigInt(MAX_REMINDER_OFFSET_MINUTES) * ticksPerMinute;
 const lastDate = Temporal.PlainDate.from("9999-12-31");
 
 /**
- * The largest offset any item can use: the one-week item maximum, the default,
+ * The largest offset any item can use: the 60-week item maximum, the default,
  * or any larger stored default offset text. Malformed text counts as the default.
  */
 export function largestReminderOffset(storedDefaults: readonly string[]): DurationTicks {

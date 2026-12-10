@@ -2,7 +2,7 @@ import type { Item, ReminderChoice } from "@task-tracker/contracts";
 
 type Choice = typeof ReminderChoice.Type;
 
-/** The offsets an item can choose, in minutes, with their labels (§7.12). */
+/** The preset offsets, in minutes, that the default reminder offset setting lists (§7.12). */
 export const REMINDER_OFFSETS: ReadonlyArray<{ readonly minutes: number; readonly label: string }> =
   [
     { minutes: 0, label: "At the due moment" },
@@ -35,15 +35,6 @@ export function reminderFromValue(value: ReminderValue): Choice {
     return { kind: value };
   }
   return { kind: "offset", minutes: Number(value) };
-}
-
-/** Labels a stored offset outside the list, as legacy data may hold. */
-export function describeOffset(minutes: number): string {
-  const listed = REMINDER_OFFSETS.find((offset) => offset.minutes === minutes);
-  if (listed !== undefined) {
-    return listed.label;
-  }
-  return `${minutes} ${minutes === 1 ? "minute" : "minutes"} before`;
 }
 
 /** Whether the draft changes the stored choice. */

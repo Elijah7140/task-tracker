@@ -66,11 +66,26 @@ it("Lists an archived current status, checked, at its place in list order", asyn
     .toHaveTextContent("NoneQueuedIn progressTesting (archived)Completed");
 });
 
+it("Pluck puts an open item In progress and Drop sets it back to the first other Open status", async () => {
+  await openWorkspace();
+  await itemRow(TASK).getByTestId("item-title").first().click({ button: "right" });
+  await expect.element(page.getByTestId("item-menu-drop")).not.toBeInTheDocument();
+
+  await page.getByTestId("item-menu-pluck").click();
+
+  const chip = itemRow(TASK).getByTestId("item-status-chip");
+  await expect.element(chip).toHaveTextContent("In progress");
+  await itemRow(TASK).getByTestId("item-title").first().click({ button: "right" });
+  await expect.element(page.getByTestId("item-menu-pluck")).not.toBeInTheDocument();
+  await page.getByTestId("item-menu-drop").click();
+  await expect.element(chip).toHaveTextContent("Queued");
+});
+
 it("Selects a status from the keyboard submenu", async () => {
   await openWorkspace();
   await itemRow(TASK).getByTestId("item-title").first().click();
   await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-  await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+  await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
   await expect.element(page.getByTestId("item-menu-set-status")).toHaveFocus();
 
   await userEvent.keyboard("{ArrowRight}");

@@ -181,8 +181,6 @@ export function ItemDescription({
 export interface ItemOverflowMenuProps {
   readonly node: ItemNode;
   readonly menuOpen: boolean;
-  readonly canIndent: boolean;
-  readonly hasFolders: boolean;
   readonly lookups: ItemRowLookups;
   readonly actions: ItemActions;
   readonly onMenuOpenChange: (open: boolean) => void;
@@ -202,8 +200,6 @@ const REVEAL_CLASSES = {
 export function ItemOverflowMenu({
   node,
   menuOpen,
-  canIndent,
-  hasFolders,
   lookups,
   actions,
   onMenuOpenChange,
@@ -230,8 +226,6 @@ export function ItemOverflowMenu({
       <MenuContent testId="item-menu-popup">
         <ItemMenuItems
           node={node}
-          canIndent={canIndent}
-          hasFolders={hasFolders}
           priorityLevels={lookups.priorityLevels}
           statuses={lookups.statuses}
           actions={actions}

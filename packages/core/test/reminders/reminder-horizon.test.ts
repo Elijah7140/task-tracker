@@ -3,12 +3,12 @@ import { largestReminderOffset, reminderDueHorizon } from "../../src/index.js";
 import { ticksPerDay, ticksPerMinute } from "../../src/time/duration-ticks.js";
 
 describe("largestReminderOffset", () => {
-  it("Uses the one-week item maximum unless a stored default is larger", () => {
+  it("Uses the 60-week item maximum unless a stored default is larger", () => {
     const small = largestReminderOffset(["PT1H", "not a duration"]);
-    const large = largestReminderOffset(["P30D", "PT2H"]);
+    const large = largestReminderOffset(["P500D", "PT2H"]);
 
-    expect(small).toBe(10080n * ticksPerMinute);
-    expect(large).toBe(30n * ticksPerDay);
+    expect(small).toBe(604800n * ticksPerMinute);
+    expect(large).toBe(500n * ticksPerDay);
   });
 });
 

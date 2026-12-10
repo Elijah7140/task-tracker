@@ -1,7 +1,6 @@
 import type { Item } from "@task-tracker/contracts";
 import { describe, expect, it } from "vitest";
 import {
-  describeOffset,
   isReminderChanged,
   reminderFromValue,
   reminderValue,
@@ -62,13 +61,5 @@ describe("isReminderChanged", () => {
     ];
 
     expect(results).toEqual([false, false, true]);
-  });
-});
-
-describe("describeOffset", () => {
-  it("Uses the listed label or names an unlisted offset in minutes", () => {
-    const labels = [describeOffset(1440), describeOffset(45), describeOffset(1)];
-
-    expect(labels).toEqual(["1 day before", "45 minutes before", "1 minute before"]);
   });
 });
