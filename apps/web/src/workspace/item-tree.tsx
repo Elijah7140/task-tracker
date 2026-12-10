@@ -52,7 +52,6 @@ interface TreeContext {
   readonly addLinePosition: typeof AddLinePosition.Type;
   readonly lookups: ItemRowLookups;
   readonly actions: ItemActions;
-  readonly hasFolders: boolean;
   readonly expandedCompleted: ReadonlySet<string>;
   readonly inlineAdd: InlineAdd;
   readonly selectedItemId: string | null;
@@ -220,8 +219,6 @@ function CardBranch({ node, context }: { readonly node: ItemNode; readonly conte
         node={node}
         selected={selected}
         menuOpen={context.menuFor === id}
-        canIndent={canIndentNode(context.allNodes, node)}
-        hasFolders={context.hasFolders}
         dragging={context.dragState?.sourceId === id}
         dropIndicator={cardDropIndicator(context.dragState, id)}
         addLinePosition={context.addLinePosition}
@@ -278,8 +275,6 @@ function ItemBranch({
         depth={depth}
         selected={selected}
         menuOpen={context.menuFor === id}
-        canIndent={canIndentNode(context.allNodes, node)}
-        hasFolders={context.hasFolders}
         dragging={context.dragState?.sourceId === id}
         dropIndicator={dropIndicator}
         lookups={context.lookups}
@@ -507,7 +502,6 @@ export interface ItemTreeProps {
   readonly cardSortOrder?: typeof CardSortOrder.Type | undefined;
   readonly lookups: ItemRowLookups;
   readonly actions: ItemActions;
-  readonly hasFolders: boolean;
   readonly quickAdd?: ReactNode | undefined;
 }
 
@@ -561,7 +555,6 @@ function useTreeContext(
     addLinePosition: props.addLinePosition ?? "Bottom",
     lookups: props.lookups,
     actions,
-    hasFolders: props.hasFolders,
     expandedCompleted: store.expandedCompleted,
     inlineAdd: useInlineAdd(props.allNodes ?? nodes, actions, treeRef),
     selectedItemId: store.selectedItemId,
@@ -725,7 +718,6 @@ function useCardTreeContext(props: ItemCardTreeProps, treeRef: RefObject<HTMLULi
     addLinePosition,
     lookups: props.lookups,
     actions,
-    hasFolders: false,
     expandedCompleted: store.expandedCompleted,
     inlineAdd: useInlineAdd(allNodes, actions, treeRef),
     selectedItemId: selected,

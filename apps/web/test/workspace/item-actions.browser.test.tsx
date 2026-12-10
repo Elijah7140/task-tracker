@@ -397,55 +397,6 @@ describe("Item actions and reorder", () => {
     await expect.element(page.getByRole("menuitem", { name: "Edit…" })).toBeVisible();
   });
 
-  it("Moves a top-level item to another area and hides Move to area on sub-items", async () => {
-    const { store } = await openRoot([BILLING_PROJECT]);
-
-    await row(PARENT).getByTestId("item-menu").first().click();
-    await page.getByTestId("item-menu-move-area").click();
-    const dialog = page.getByRole("dialog", { name: "Move to area" });
-    await dialog.getByRole("radio", { name: "Views" }).click();
-    await dialog.getByRole("button", { name: "Move" }).click();
-
-    const viewsTree = page.getByRole("tree", { name: "Items in Views" });
-    await expect.element(viewsTree.getByRole("treeitem", { name: PARENT })).toBeVisible();
-
-    await viewsTree
-      .getByRole("treeitem", { name: "Check query plan before/after" })
-      .getByTestId("item-menu")
-      .first()
-      .click();
-    await expect.element(page.getByTestId("item-menu-move-area")).not.toBeInTheDocument();
-    expect(store.calls).toContain("MoveItemToArea");
-  });
-
-  it("Moves an item under another item and reports cycle violations", async () => {
-    await openRoot([
-      {
-        name: "Billing DB",
-        items: [{ title: "Alpha", children: [{ title: "Nested" }] }, { title: "Beta" }],
-      },
-    ]);
-
-    await row("Beta").getByTestId("item-menu").first().click();
-    await page.getByTestId("item-menu-move-parent").click();
-    const dialog = page.getByRole("dialog", { name: "Move item" });
-    await dialog.getByRole("radio", { name: "Alpha" }).click();
-    await dialog.getByRole("button", { name: "Move" }).click();
-
-    await expect.element(row("Alpha")).toHaveAttribute("aria-expanded", "true");
-    await expect.element(row("Beta")).toHaveAttribute("aria-level", "2");
-
-    await row("Alpha").getByTestId("item-menu").first().click();
-    await page.getByTestId("item-menu-move-parent").click();
-    const cycleDialog = page.getByRole("dialog", { name: "Move item" });
-    await cycleDialog.getByRole("radio", { name: "Nested" }).click();
-    await cycleDialog.getByRole("button", { name: "Move" }).click();
-
-    await expect
-      .element(page.getByRole("alertdialog", { name: "Item action failed" }))
-      .toHaveAccessibleDescription("Item move would create a cycle.");
-  });
-
   it("Indents and outdents a focused item row with Tab and Shift+Tab while preserving focus", async () => {
     await openRoot([{ name: "Billing DB", items: [{ title: "First" }, { title: "Second" }] }]);
     await focusRow("Second");
@@ -702,8 +653,7 @@ describe("Item actions and reorder", () => {
     await openRoot([BILLING_PROJECT]);
     await focusRow(PARENT);
 
-    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-    await page.getByTestId("item-menu-move-area").click();
+    await userEvent.keyboard("{Control>}{Shift>}l{/Shift}{/Control}");
     const dialog = page.getByRole("dialog", { name: "Move to area" });
     await dialog.getByRole("radio", { name: "Views" }).click();
     await dialog.getByRole("button", { name: "Move" }).click();
@@ -802,8 +752,8 @@ describe("Item actions and reorder", () => {
 
     it("Matches the reviewed move item area dialog baseline", async () => {
       await openRoot([BILLING_PROJECT]);
-      await row(SECOND).getByTestId("item-menu").first().click();
-      await page.getByTestId("item-menu-move-area").click();
+      await focusRow(SECOND);
+      await userEvent.keyboard("{Control>}{Shift>}l{/Shift}{/Control}");
       await expect.element(page.getByRole("dialog", { name: "Move to area" })).toBeVisible();
 
       await settleTheme(theme);

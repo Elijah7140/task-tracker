@@ -1,5 +1,5 @@
 import { recurrenceErrors, type RecurrenceRule } from "../../items/recurrence/recurrence-rule.js";
-import { REMINDER_OFFSET_MINUTES } from "../../reminders/reminder-choice.js";
+import { isSupportedReminderOffset } from "../../reminders/reminder-choice.js";
 import { parseTransferDate, parseTransferTime } from "../transfer-time-format.js";
 import type { IssueList } from "../transfer-issue.js";
 import type { ItemDocument, ProjectDocument } from "./export-document.js";
@@ -29,7 +29,7 @@ export function isValidReminder(mode: string | null, minutes: number | null): bo
   if (mode === null || mode === "none") {
     return minutes === null;
   }
-  return minutes !== null && (REMINDER_OFFSET_MINUTES as readonly number[]).includes(minutes);
+  return minutes !== null && isSupportedReminderOffset(minutes);
 }
 
 /**

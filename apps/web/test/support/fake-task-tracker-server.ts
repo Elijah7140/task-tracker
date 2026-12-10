@@ -717,7 +717,11 @@ function editItemHandler(store: FakeProjectStore, record: (tag: string) => Effec
   };
 }
 
-const REMINDER_OFFSETS = [0, 5, 15, 30, 60, 120, 1440, 2880, 10080];
+/** The server's largest item reminder offset: 60 weeks, in minutes. */
+const MAX_REMINDER_OFFSET_MINUTES = 604800;
+
+const isSupportedOffset = (minutes: number) =>
+  Number.isInteger(minutes) && minutes >= 0 && minutes <= MAX_REMINDER_OFFSET_MINUTES;
 
 /** Validates an editor's reminder choice like the server and returns its write (§7.12). */
 function planReminder(
@@ -725,9 +729,9 @@ function planReminder(
   itemId: string,
   reminder: typeof ReminderChoice.Type | undefined,
 ) {
-  if (reminder?.kind === "offset" && !REMINDER_OFFSETS.includes(reminder.minutes)) {
+  if (reminder?.kind === "offset" && !isSupportedOffset(reminder.minutes)) {
     return Effect.fail(
-      new RuleViolation({ message: "Choose one of the listed reminder offsets." }),
+      new RuleViolation({ message: "Choose a reminder offset from 0 minutes to 60 weeks." }),
     );
   }
   return Effect.succeed(() => {

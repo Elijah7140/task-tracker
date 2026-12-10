@@ -36,8 +36,6 @@ export interface ItemRowProps {
   readonly depth: number;
   readonly selected: boolean;
   readonly menuOpen: boolean;
-  readonly canIndent: boolean;
-  readonly hasFolders: boolean;
   readonly dragging: boolean;
   /** Drop feedback while this row is the target of an item drag. */
   readonly dropIndicator: ItemDropPosition | null;
@@ -250,7 +248,7 @@ function RowContent(props: ItemRowProps) {
  * as a dotted list: one circle per item, and each nesting level only indents the row.
  */
 export function ItemRow(props: ItemRowProps) {
-  const { node, depth, selected, canIndent, hasFolders, dragging, dropIndicator } = props;
+  const { node, depth, selected, dragging, dropIndicator } = props;
   const { lookups, actions, onSelect, onStartDrag } = props;
   return (
     <ContextMenu.Root>
@@ -284,8 +282,6 @@ export function ItemRow(props: ItemRowProps) {
       <ContextMenuContent testId="item-context-menu">
         <ItemMenuItems
           node={node}
-          canIndent={canIndent}
-          hasFolders={hasFolders}
           priorityLevels={lookups.priorityLevels}
           statuses={lookups.statuses}
           actions={actions}

@@ -12,6 +12,8 @@ import { settleTheme, THEMES } from "../support/screenshots.js";
 
 const reminder = () => editor().getByRole("region", { name: "Reminder" });
 const choice = () => reminder().getByRole("combobox", { name: "Reminder", exact: true });
+const amount = () => reminder().getByRole("combobox", { name: "Reminder amount" });
+const unit = () => reminder().getByRole("combobox", { name: "Reminder unit" });
 const saveButton = () => editor().getByTestId("item-editor-save");
 
 async function openReminder(configure?: Parameters<typeof openEditorWorkspace>[0]) {
@@ -22,15 +24,19 @@ async function openReminder(configure?: Parameters<typeof openEditorWorkspace>[0
 }
 
 describe("Reminder section", () => {
-  it("Saves a reminder choice selected with the mouse", async () => {
+  it("Saves an amount and unit before the due moment selected with the mouse", async () => {
     const { stored, store } = await openReminder();
     await expect.element(choice()).toHaveTextContent("Default");
 
-    await pick("Reminder", "15 minutes before");
+    await pick("Reminder", "Before the due moment");
+    await expect.element(amount()).toHaveTextContent("1");
+    await expect.element(unit()).toHaveTextContent("Hours");
+    await pick("Reminder amount", "4");
+    await pick("Reminder unit", "Days");
     await saveButton().click();
 
     await expect.element(editor()).not.toBeInTheDocument();
-    expect(stored()?.reminder).toEqual({ kind: "offset", minutes: 15 });
+    expect(stored()?.reminder).toEqual({ kind: "offset", minutes: 4 * 1440 });
     expect(store.calls).toContain("EditItem");
   });
 
@@ -63,7 +69,7 @@ describe("Reminder section", () => {
     await expect.element(choice()).toHaveFocus();
   });
 
-  it("Shows a stored offset outside the list and says a reminder needs a due date", async () => {
+  it("Shows a stored offset as an amount and unit and says a reminder needs a due date", async () => {
     const app = await openEditorWorkspace({
       configure: (store, projectId) => {
         const other = store.findItemByTitle(projectId, null, OTHER_ITEM)!;
@@ -76,7 +82,9 @@ describe("Reminder section", () => {
 
     await openEditor(OTHER_ITEM);
 
-    await expect.element(choice()).toHaveTextContent("45 minutes before");
+    await expect.element(choice()).toHaveTextContent("Before the due moment");
+    await expect.element(amount()).toHaveTextContent("45");
+    await expect.element(unit()).toHaveTextContent("Minutes");
     await expect
       .element(reminder().getByTestId("item-editor-reminder-hint"))
       .toHaveTextContent("Reminders need a due date.");
@@ -84,7 +92,18 @@ describe("Reminder section", () => {
     await expect
       .element(reminder().getByTestId("item-editor-reminder-hint"))
       .not.toBeInTheDocument();
+    await expect.element(amount()).not.toBeInTheDocument();
     expect(app.store.calls).not.toContain("EditItem");
+  });
+
+  it("Saves a reminder at the due moment", async () => {
+    const { stored } = await openReminder();
+
+    await pick("Reminder", "At the due moment");
+    await saveButton().click();
+
+    await expect.element(editor()).not.toBeInTheDocument();
+    expect(stored()?.reminder).toEqual({ kind: "offset", minutes: 0 });
   });
 
   it.each(THEMES)("Matches the editor reminder baseline in %s", async (theme) => {

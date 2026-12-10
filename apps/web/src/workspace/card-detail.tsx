@@ -1,7 +1,12 @@
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { type MouseEvent, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { MarkdownPreview } from "../editor/markdown-preview.js";
-import { setDetailExpanded, useExpandedDetailsStore } from "../state/expanded-details-store.js";
+import {
+  setDetailExpanded,
+  setWorkspaceDetailExpanded,
+  useExpandedDetailsStore,
+  useWorkspaceExpandedDetailsStore,
+} from "../state/expanded-details-store.js";
 import type { ItemNode } from "./item-outline.js";
 import { useItemSurface } from "./item-surface.js";
 
@@ -79,14 +84,25 @@ function DetailToggle({
   );
 }
 
+/** Whether the card's Detail is expanded and how to change it, kept apart per surface. */
+function useDetailExpansion(itemId: string) {
+  const tray = useItemSurface() === "tray";
+  const trayExpanded = useExpandedDetailsStore((state) => state.ids.has(itemId));
+  const workspaceExpanded = useWorkspaceExpandedDetailsStore((state) => state.ids.has(itemId));
+  const expanded = tray ? trayExpanded : workspaceExpanded;
+  const setExpanded = tray ? setDetailExpanded : setWorkspaceDetailExpanded;
+  return { expanded, toggle: () => setExpanded(itemId, !expanded) };
+}
+
 /**
- * An in-progress card's Detail (§7.18): two lines ending in "…" with Show more, or the
- * whole text with Show less. The choice is kept per item until the user changes it.
+ * A ticket card's Detail as rendered Markdown above its notes: two lines ending in "…"
+ * with Show more, or the whole text with Show less (§7.17, §7.18). The choice is kept per
+ * item until the user changes it.
  */
-function ClampedDetail({ node }: { readonly node: ItemNode }) {
+export function CardDetail({ node }: { readonly node: ItemNode }) {
   const text = useRef<HTMLDivElement>(null);
   const itemId = node.item.id;
-  const expanded = useExpandedDetailsStore((state) => state.ids.has(itemId));
+  const { expanded, toggle } = useDetailExpansion(itemId);
   const overflows = useOverflowsClamp(text, node.item.description ?? "");
   const textId = `item-card-detail-text-${itemId}`;
   return (
@@ -110,26 +126,9 @@ function ClampedDetail({ node }: { readonly node: ItemNode }) {
           title={node.item.title}
           expanded={expanded}
           controls={textId}
-          onToggle={() => setDetailExpanded(itemId, !expanded)}
+          onToggle={toggle}
         />
       ) : null}
-    </div>
-  );
-}
-
-/**
- * The ticket's Detail as rendered Markdown above its notes, when the card shows it. The
- * workspace shows the whole text and the card grows to fit it (§7.17); an in-progress
- * card clamps it to two lines until expanded (§7.18).
- */
-export function CardDetail({ node }: { readonly node: ItemNode }) {
-  const surface = useItemSurface();
-  if (surface === "tray") {
-    return <ClampedDetail node={node} />;
-  }
-  return (
-    <div data-testid="item-card-detail" className="px-1 py-0.5">
-      <DetailPreview node={node} />
     </div>
   );
 }

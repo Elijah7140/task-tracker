@@ -269,9 +269,12 @@ it.effect("The editor saves the reminder choice and undo restores the previous o
       const restored = yield* readReminderColumns(item.id);
       expect([restored.ReminderMode, restored.ReminderOffsetMinutes]).toEqual([null, null]);
       const invalid = yield* Effect.flip(
-        svc.items.edit(item.id, editFields("Choice", { reminder: { kind: "offset", minutes: 7 } })),
+        svc.items.edit(
+          item.id,
+          editFields("Choice", { reminder: { kind: "offset", minutes: 604801 } }),
+        ),
       );
-      expect(invalid.message).toBe("Choose one of the listed reminder offsets.");
+      expect(invalid.message).toBe("Choose a reminder offset from 0 minutes to 60 weeks.");
     }),
   ),
 );

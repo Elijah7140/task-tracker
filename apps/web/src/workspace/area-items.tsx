@@ -170,7 +170,6 @@ interface AreaContentProps {
   readonly areaName: string;
   readonly sectionKey: string;
   readonly timeZone: string;
-  readonly hasFolders: boolean;
   readonly actions: ItemActions;
   readonly quickAdd: ReactNode;
   readonly onRetry: () => void;
@@ -214,7 +213,6 @@ function LevelTree({
       cardSortOrder={layout.cardSortOrder}
       lookups={lookupsFor(snapshot, props.timeZone)}
       actions={actions}
-      hasFolders={props.hasFolders}
       quickAdd={quickAdd}
     />
   );
@@ -484,7 +482,6 @@ export function AreaItems(props: AreaItemsProps) {
             areaName={props.areaName}
             sectionKey={key}
             timeZone={props.timeZone}
-            hasFolders={props.folders.length > 0}
             actions={actions}
             quickAdd={<QuickAddRow inputRef={focus.quickAddRef} onSubmit={handleQuickAdd} />}
             onRetry={refresh}

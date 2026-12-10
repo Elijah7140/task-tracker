@@ -368,14 +368,7 @@ describe("context menu", () => {
     await expect.element(menu().getByTestId("item-menu-set-priority")).toBeVisible();
     await expect.element(menu().getByTestId("item-menu-toggle-complete")).toBeVisible();
     await expect.element(menu().getByTestId("item-menu-set-due-date")).toBeVisible();
-    for (const testId of [
-      "item-menu-edit",
-      "item-menu-add-subitem",
-      "item-menu-indent",
-      "item-menu-move-parent",
-      "item-menu-move-area",
-      "item-menu-delete",
-    ]) {
+    for (const testId of ["item-menu-edit", "item-menu-add-subitem", "item-menu-delete"]) {
       await expect.element(menu().getByTestId(testId)).not.toBeInTheDocument();
     }
   });
