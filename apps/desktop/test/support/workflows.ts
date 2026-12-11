@@ -200,6 +200,24 @@ export function shownDate(isoDate: string) {
 }
 
 /**
+ * The first default work day (Monday to Friday) after today plus `days`, as
+ * `localDate` formats it: where Push back one day lands (§7.14).
+ */
+export function localWorkDayAfter(days = 0) {
+  let offset = days + 1;
+  while (isWeekend(offset)) {
+    offset += 1;
+  }
+  return localDate(offset);
+}
+
+function isWeekend(days: number) {
+  const date = new Date(Date.now());
+  date.setDate(date.getDate() + days);
+  return date.getDay() === 0 || date.getDay() === 6;
+}
+
+/**
  * The local calendar date `days` from now on the real clock in the OS zone,
  * which the packaged app also reads, as `YYYY-MM-DD`.
  */

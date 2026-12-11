@@ -11,6 +11,7 @@ import {
   expectGone,
   itemRow,
   localDate,
+  localWorkDayAfter,
   openItemEditor,
   openProject,
   saveItemEditor,
@@ -166,7 +167,7 @@ desktopTest(
         .filter({ hasNotText: exactText(savedDateText) })
         .first()
         .waitFor();
-      expect(await shownDueDate(page, moved)).toBe(fieldDate(localDate(1)));
+      expect(await shownDueDate(page, moved)).toBe(fieldDate(localWorkDayAfter(0)));
     });
 
     await withDesktop(desktop, async (page) => {
@@ -176,7 +177,7 @@ desktopTest(
       await expectGone(page.getByTestId("today-page"));
       await openProject(page);
 
-      expect(await shownDueDate(page, moved)).toBe(fieldDate(localDate(1)));
+      expect(await shownDueDate(page, moved)).toBe(fieldDate(localWorkDayAfter(0)));
     });
   },
 );
