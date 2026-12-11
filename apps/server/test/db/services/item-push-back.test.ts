@@ -86,6 +86,25 @@ test("Push back shifts the floating due date and keeps the repeat rule and child
     expect((yield* world.read(parent.id)).DueDate).toBe("2026-11-11");
   }));
 
+test("Push back skips days that are not work days in the saved schedule", (svc, world) =>
+  Effect.gen(function* () {
+    const friday = Temporal.PlainDate.from("2026-11-13");
+    const weekday = yield* world.create("Weekday");
+    const sixDay = yield* world.create("Six-day");
+    yield* svc.items.edit(weekday.id, editFields("Weekday", { dueDate: friday, dueTime }));
+    yield* svc.items.edit(sixDay.id, editFields("Six-day", { dueDate: friday }));
+
+    yield* svc.items.pushBackOneDay(weekday.id);
+    yield* svc.sql`INSERT INTO GlobalSetting (Key, Value) VALUES ('workdays', '1,2,3,4,5,6')`;
+    yield* svc.items.pushBackOneDay(sixDay.id);
+
+    expect(yield* world.read(weekday.id)).toMatchObject({
+      DueDate: "2026-11-16",
+      DueTime: "15:30:00",
+    });
+    expect((yield* world.read(sixDay.id)).DueDate).toBe("2026-11-14");
+  }));
+
 test("Push back rejects completed, undated and overflowing items without saving", (svc, world) =>
   Effect.gen(function* () {
     const undated = yield* world.create("Undated");

@@ -1,4 +1,5 @@
 import { MetadataRuleError } from "../metadata/metadata-rule-error.js";
+import type { WorkSchedule } from "../urgency/work-schedule.js";
 import { shiftItemDates } from "./recurrence/occurrence-dates.js";
 import type { TodoItem } from "./todo-item.js";
 
@@ -26,11 +27,16 @@ export function pushBackUnavailableReason({ isCompleted, hasDates }: PushBackEli
 }
 
 /**
- * "Push back one day" (§7.14): moves the item's own due date one floating
- * calendar day later, keeping the due time. Sub-items, the repeat rule and the
- * series are left alone.
+ * "Push back one day" (§7.14): moves the item's own due date to the next work
+ * day after it in `schedule` (§6.3), keeping the due time, so Friday moves to
+ * Monday under the default schedule. Sub-items, the repeat rule and the series
+ * are left alone.
  */
-export function pushBackOneDay(item: TodoItem, now: Temporal.Instant): TodoItem {
+export function pushBackOneDay(
+  item: TodoItem,
+  now: Temporal.Instant,
+  schedule: WorkSchedule,
+): TodoItem {
   const reason = pushBackUnavailableReason({
     isCompleted: item.completedAtUtc !== null,
     hasDates: item.dueDate !== null,
@@ -38,5 +44,15 @@ export function pushBackOneDay(item: TodoItem, now: Temporal.Instant): TodoItem 
   if (reason !== null) {
     throw new MetadataRuleError(reason);
   }
-  return { ...shiftItemDates(item, 1, PUSH_BACK_OVERFLOW), updatedAtUtc: now };
+  const days = daysToNextWorkDay(item.dueDate!, schedule);
+  return { ...shiftItemDates(item, days, PUSH_BACK_OVERFLOW), updatedAtUtc: now };
+}
+
+/** Days from `date` to the first later work day. A schedule always has one in the next week. */
+function daysToNextWorkDay(date: Temporal.PlainDate, schedule: WorkSchedule): number {
+  let days = 1;
+  while (!schedule.isWorkDay(date.add({ days }))) {
+    days += 1;
+  }
+  return days;
 }

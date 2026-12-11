@@ -1390,7 +1390,9 @@ were made autonomously; they are listed for review.
   tree, search results, calendar entries and the Today view. The keyboard shortcut is
   **Ctrl+Shift+P** on the selected item. It is not handled while a text box has focus.
 - **What it moves.**
-  - The item's due date moves one day later, and the due time stays the same.
+  - The item's due date moves to the next work day after it (§6.3), and the due time stays the
+    same. Under the default Monday-to-Friday schedule a Friday, Saturday or Sunday date moves to
+    Monday (owner request, 11 Dec 2026). With every day a work day it moves one calendar day.
   - The move counts from the item's own current date, not from today, so an item three days
     overdue becomes two days overdue.
   - Only that item moves. Its sub-items keep their dates.
