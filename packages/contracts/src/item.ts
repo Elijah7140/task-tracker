@@ -28,6 +28,12 @@ export const ItemEdit = Schema.Struct({
   statusId: Schema.optionalKey(Schema.NullOr(Guid)),
 });
 
+/** The shared fields converting a ToDo to a ticket replaces; the status stays (§7.19). */
+export const TicketConversionFields = Schema.Struct({
+  ...itemFields,
+  notes: Schema.NullOr(Schema.String),
+});
+
 /** An item record with floating user dates and UTC system timestamps. */
 export const Item = Schema.Struct({
   ...itemFields,

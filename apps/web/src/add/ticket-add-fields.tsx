@@ -17,6 +17,8 @@ export interface TicketAddFieldsProps extends DraftProps {
   readonly detailed: boolean;
   readonly lookups: AddLookups;
   readonly firstFieldRef: Ref<HTMLInputElement>;
+  /** Converting a ToDo keeps its status and reminder, so neither is offered (§7.19). */
+  readonly converting?: boolean;
 }
 
 type LevelProps = DraftProps & { readonly lookups: AddLookups };
@@ -104,6 +106,7 @@ function ParentTicketField(draft: DraftProps) {
 function QuickTicketFields({
   lookups,
   firstFieldRef,
+  converting: _converting,
   ...draft
 }: Omit<TicketAddFieldsProps, "detailed">) {
   return (
@@ -141,6 +144,7 @@ function QuickTicketFields({
 function DetailedTicketFields({
   lookups,
   firstFieldRef,
+  converting = false,
   ...draft
 }: Omit<TicketAddFieldsProps, "detailed">) {
   const people = (selected: string) => personOptions(lookups, selected);
@@ -198,13 +202,15 @@ function DetailedTicketFields({
           testId="add-priority"
           options={lookups.priorityOptions}
         />
-        <DraftSelect
-          {...draft}
-          field="statusId"
-          label="Status"
-          testId="add-status"
-          options={lookups.statusOptions}
-        />
+        {converting ? null : (
+          <DraftSelect
+            {...draft}
+            field="statusId"
+            label="Status"
+            testId="add-status"
+            options={lookups.statusOptions}
+          />
+        )}
         <DraftSelect
           {...draft}
           field="pendingPersonId"
@@ -212,7 +218,7 @@ function DetailedTicketFields({
           testId="add-pending-user"
           options={people(draft.draft.pendingPersonId)}
         />
-        <DraftReminder {...draft} />
+        {converting ? null : <DraftReminder {...draft} />}
       </FieldColumn>
     </div>
   );

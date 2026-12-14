@@ -21,7 +21,7 @@ const structureFields = {
   folderId: Schema.NullOr(Guid),
   parentItemId: Schema.NullOr(Guid),
 };
-/** The kind is written on insert only, because it never changes (§7.19). */
+/** The kind is written on insert; only converting a ToDo to a ticket changes it (§7.19). */
 const kindField = { kind: Schema.Literals(["Todo", "Ticket"]) };
 const editFields = {
   title: Schema.String,

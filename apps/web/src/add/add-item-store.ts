@@ -9,6 +9,8 @@ export interface AddItemRequest {
   readonly parentItemId: string | null;
   /** Whether every field shows. Null follows the App Settings choice for the kind (§7.19). */
   readonly detailed: boolean | null;
+  /** The ToDo a "Convert to ticket…" request turns into this ticket; absent when adding. */
+  readonly convertItemId?: string;
 }
 
 /** The workspace's add dialog (§7.19). One is open at a time, in the open area. */

@@ -1,7 +1,9 @@
 import {
   isBlankText,
   trimText,
+  type Item,
   type ItemEdit,
+  type TicketConversionFields,
   type ReminderChoice,
   type TicketDetailInput,
 } from "@task-tracker/contracts";
@@ -73,6 +75,26 @@ export function emptyAddDraft(
     dispatchedToId: "",
     pendingPersonId: "",
     ticketTypeId: "",
+  };
+}
+
+/**
+ * The convert dialog's starting draft (§7.19): the ToDo's text becomes the Summary and its
+ * notes, priority, due date and legacy ticket number carry over. Its status and reminder
+ * stay on the item, so the dialog does not offer them.
+ */
+export function convertDraft(
+  item: typeof Item.Type,
+  parentTicketNumber: string | null,
+): AddItemDraft {
+  return {
+    ...emptyAddDraft(item.parentItemId, parentTicketNumber),
+    title: item.title,
+    notes: item.notes ?? "",
+    ticketNumber: item.ticketNumber ?? "",
+    priorityLevelId: item.priorityLevelId ?? "",
+    dueDate: item.dueDate ?? "",
+    dueTime: item.dueTime ?? "",
   };
 }
 
@@ -152,5 +174,28 @@ export function buildAddPayload(kind: AddKind, draft: AddItemDraft): AddPayload 
     fields: itemFields(kind, draft),
     reminder: reminderChoice(draft.reminder),
     ticket,
+  };
+}
+
+/** The ConvertToTicket payload fields a draft produces, or the first reason it cannot be saved. */
+export type ConvertPayload =
+  | {
+      readonly ok: true;
+      readonly fields: typeof TicketConversionFields.Type;
+      readonly ticket: typeof TicketDetailInput.Type;
+    }
+  | { readonly ok: false; readonly message: string };
+
+/** Builds the ConvertToTicket fields from a draft; the item keeps its status (§7.19). */
+export function buildConvertPayload(draft: AddItemDraft): ConvertPayload {
+  const missing = missingField("Ticket", draft);
+  if (missing !== null) {
+    return { ok: false, message: missing };
+  }
+  const { statusId: _statusId, ...fields } = itemFields("Ticket", draft);
+  return {
+    ok: true,
+    fields: { ...fields, notes: fields.notes ?? null },
+    ticket: ticketFields(draft),
   };
 }

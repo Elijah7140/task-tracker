@@ -30,6 +30,12 @@ export const itemRpcHandlers = (timeZone: string) =>
             customValues: customValues?.map(parseFieldValueInput) ?? [],
             ticket: ticket ?? null,
           })).pipe(Effect.flatMap(items.add), Effect.map(projectItem), mapOperationError),
+        ConvertToTicket: ({ itemId, fields, ticket }) =>
+          Effect.sync(() => ({ itemId, fields: parseItemEdit(fields), ticket })).pipe(
+            Effect.flatMap(items.convertToTicket),
+            Effect.map(projectItem),
+            mapOperationError,
+          ),
         AddTickets: ({ tickets, ...area }) =>
           Effect.sync(() => ({
             ...area,

@@ -5,7 +5,7 @@ import { CompletionResult } from "./completion-result.js";
 import { FieldValueInput, ItemFieldValue } from "./field-value.js";
 import { Guid } from "./guid.js";
 import { IsoDate } from "./iso-date-time.js";
-import { Item, ItemEdit } from "./item.js";
+import { Item, ItemEdit, TicketConversionFields } from "./item.js";
 import { ItemLink, ItemLinkInput } from "./item-link.js";
 import { RecurrenceRule } from "./recurrence-rule.js";
 import { ReminderChoice } from "./reminder.js";
@@ -58,6 +58,19 @@ export const ItemRpcs = RpcGroup.make(
     },
     success: Schema.Array(Item),
     error: AddTicketsError,
+  }),
+  /**
+   * Converts a ToDo to a ticket with the convert dialog's fields as one undo step. The item
+   * keeps its place, status and completion; it stops repeating and drops its custom values.
+   */
+  Rpc.make("ConvertToTicket", {
+    payload: {
+      itemId: Guid,
+      fields: TicketConversionFields,
+      ticket: TicketDetailInput,
+    },
+    success: Item,
+    error: RpcOperationError,
   }),
   /** A ticket's fixed fields (§7.19). */
   Rpc.make("LoadTicket", {

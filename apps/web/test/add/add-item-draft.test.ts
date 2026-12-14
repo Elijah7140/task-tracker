@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildAddPayload, emptyAddDraft } from "../../src/add/add-item-draft.js";
+import {
+  buildAddPayload,
+  buildConvertPayload,
+  convertDraft,
+  emptyAddDraft,
+} from "../../src/add/add-item-draft.js";
 
 const draft = (overrides: Partial<ReturnType<typeof emptyAddDraft>> = {}) => ({
   ...emptyAddDraft(null),
@@ -104,5 +109,54 @@ describe("buildAddPayload", () => {
 
     expect(under).toMatchObject({ parentItemId: "PARENT-ID", parentTicketNumber: "385400" });
     expect(top).toMatchObject({ parentItemId: "", parentTicketNumber: "" });
+  });
+});
+
+describe("convertDraft", () => {
+  it("Starts a ticket from the ToDo's text, notes, priority, dates and parent ticket", () => {
+    const item = {
+      id: "item",
+      projectId: "project",
+      folderId: null,
+      parentItemId: "parent",
+      kind: "Todo" as const,
+      title: "Check the totals",
+      description: null,
+      notes: "Compare",
+      ticketNumber: null,
+      priorityLevelId: "high",
+      statusId: "queued",
+      dueDate: "2026-11-27",
+      dueTime: "09:30:00",
+      sortOrder: 0,
+      createdAtUtc: "2026-11-20T12:00:00Z",
+      updatedAtUtc: "2026-11-20T12:00:00Z",
+      completedAtUtc: null,
+    };
+
+    const started = convertDraft(item as Parameters<typeof convertDraft>[0], "385400");
+
+    expect(started).toMatchObject({
+      title: "Check the totals",
+      notes: "Compare",
+      ticketNumber: "",
+      parentItemId: "parent",
+      parentTicketNumber: "385400",
+      priorityLevelId: "high",
+      statusId: "",
+      dueDate: "2026-11-27",
+      dueTime: "09:30:00",
+    });
+  });
+});
+
+describe("buildConvertPayload", () => {
+  it("Sends the ticket fields without a status and needs a ticket number", () => {
+    const missing = buildConvertPayload(draft({ title: "Call" }));
+    const built = buildConvertPayload(draft({ title: "Call", ticketNumber: "1", statusId: "s" }));
+
+    expect(missing).toEqual({ ok: false, message: "A ticket needs a ticket number." });
+    expect(built).toMatchObject({ ok: true, fields: { ticketNumber: "1", notes: null } });
+    expect(built.ok && "statusId" in built.fields).toBe(false);
   });
 });

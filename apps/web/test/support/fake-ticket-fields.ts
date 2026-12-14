@@ -28,6 +28,7 @@ type Payload<Group, Tag extends string> = Group extends {
   : never;
 type AddItemPayload = Payload<typeof ItemRpcs, "AddItem">;
 type AddTicketsPayload = Payload<typeof ItemRpcs, "AddTickets">;
+type ConvertPayload = Payload<typeof ItemRpcs, "ConvertToTicket">;
 type SetIconPayload = Payload<typeof ProjectWorkspaceRpcs, "SetProjectIcon">;
 type AddEntryPayload = Payload<typeof TicketListRpcs, "AddTicketListEntry">;
 
@@ -55,6 +56,9 @@ export class FakeTicketFields {
 
   /** A refusal the next AddTickets returns for one ticket, as the server's rules would. */
   rejectNextBatch: { readonly index: number; readonly message: string } | null = null;
+
+  /** The last ConvertToTicket payload, so tests can assert what the convert dialog sent. */
+  lastConvert: ConvertPayload | null = null;
 
   /** The ticket fields the last editor save sent, or undefined when it sent none. */
   lastEditTicket: Detail | undefined = undefined;
@@ -188,6 +192,53 @@ function addItem(store: TicketFieldsStore, record: (tag: string) => Effect.Effec
     );
 }
 
+/** Makes a ToDo a ticket in place, keeping its status, as the server does (§7.19). */
+function convertToTicket(
+  store: TicketFieldsStore,
+  record: (tag: string) => Effect.Effect<unknown>,
+) {
+  return (payload: ConvertPayload) =>
+    record("ConvertToTicket").pipe(
+      Effect.andThen(() => {
+        store.ticketFields.lastConvert = payload;
+        const node = allNodes(store).find((candidate) => candidate.item.id === payload.itemId);
+        if (node === undefined || node.item.kind === "Ticket") {
+          return Effect.fail(
+            new RuleViolation({ message: "Only a ToDo can be converted to a ticket." }),
+          );
+        }
+        if (!payload.fields.ticketNumber?.trim()) {
+          return Effect.fail(new RuleViolation({ message: "A ticket needs a ticket number." }));
+        }
+        return Effect.succeed(node);
+      }),
+      Effect.map((node) => {
+        const { fields } = payload;
+        const converted = {
+          ...node.item,
+          kind: "Ticket" as const,
+          title: fields.title.trim(),
+          description: fields.description,
+          notes: fields.notes,
+          ticketNumber: fields.ticketNumber?.trim() || null,
+          priorityLevelId: fields.priorityLevelId,
+          dueDate: fields.dueDate,
+          dueTime: fields.dueTime,
+          recurrence: null,
+        };
+        for (const area of store.allAreas()) {
+          area.nodes = mapTree(area.nodes, (candidate) =>
+            candidate.item.id === payload.itemId
+              ? { ...candidate, showsDetailOnCard: true, item: converted }
+              : candidate,
+          );
+        }
+        store.ticketFields.details.set(payload.itemId, payload.ticket);
+        return converted;
+      }),
+    );
+}
+
 /** The first ticket of a batch the fake refuses, with the server's message. */
 function batchRejection(data: FakeTicketFields, payload: AddTicketsPayload) {
   const planned = data.rejectNextBatch;
@@ -262,7 +313,7 @@ function listHandlers(store: TicketFieldsStore, record: (tag: string) => Effect.
   };
 }
 
-/** Handlers for AddItem, AddTickets, tickets, ticket lists and project icons, recorded as history steps. */
+/** Handlers for AddItem, ConvertToTicket, AddTickets, tickets, ticket lists and project icons, recorded as history steps. */
 export function ticketFieldHandlers(
   store: TicketFieldsStore,
   record: (tag: string) => Effect.Effect<unknown>,
@@ -276,6 +327,10 @@ export function ticketFieldHandlers(
     ...listHandlers(store, record),
     AddItem: (payload: AddItemPayload) =>
       track(addItem(store, record)(payload), () => `Create '${payload.fields.title.trim()}'`),
+    ConvertToTicket: (payload: ConvertPayload) => {
+      const title = allNodes(store).find((node) => node.item.id === payload.itemId)?.item.title;
+      return track(convertToTicket(store, record)(payload), () => `Convert to ticket '${title}'`);
+    },
     AddTickets: (payload: AddTicketsPayload) =>
       track(addTickets(store, record)(payload), () => batchLabel(payload)),
     LoadTicket: ({ itemId }: { readonly itemId: string }) =>
