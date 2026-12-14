@@ -68,5 +68,10 @@ export function itemFieldValueRepository(sql: SqlClient.SqlClient) {
       execute: ({ itemId, fieldDefinitionId }) =>
         sql`DELETE FROM ItemFieldValue WHERE ItemId = ${itemId} AND FieldDefinitionId = ${fieldDefinitionId}`,
     }),
+    /** Removes every value of one item, as converting a ToDo to a ticket does (§7.19). */
+    removeAll: SqlSchema.void({
+      Request: Guid,
+      execute: (itemId) => sql`DELETE FROM ItemFieldValue WHERE ItemId = ${itemId}`,
+    }),
   };
 }

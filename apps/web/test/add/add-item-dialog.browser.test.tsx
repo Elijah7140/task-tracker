@@ -240,3 +240,95 @@ describe("AddItemDialog", () => {
     }
   });
 });
+
+describe("Convert to ticket", () => {
+  const CONVERT_PROJECT = {
+    name: "ClockTower",
+    items: [
+      {
+        title: "Payroll export",
+        kind: "Ticket" as const,
+        ticketNumber: "385400",
+        children: [
+          {
+            title: "Check the totals",
+            notes: "Compare with **March**",
+            priority: "High" as const,
+            dueDate: "2026-11-27",
+          },
+        ],
+      },
+    ],
+  };
+
+  async function openConvertProject() {
+    const app = await renderApp({ projects: [CONVERT_PROJECT], configure: seedLists });
+    const projectId = app.store.summaries[0]?.project.id ?? "";
+    app.history.push(`/projects/${projectId}`);
+    await expect.element(page.getByTestId("quick-add-input")).toBeVisible();
+    return app;
+  }
+
+  async function openMenu(title: string) {
+    await card(title).getByTestId("item-title").first().click({ button: "right" });
+    await expect.element(page.getByTestId("item-context-menu")).toBeVisible();
+  }
+
+  it("Offers Convert to ticket… on a ToDo's menu and not on a ticket's", async () => {
+    await openConvertProject();
+
+    await openMenu("Payroll export");
+    await expect.element(page.getByTestId("item-menu-convert-to-ticket")).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await openMenu("Check the totals");
+
+    await expect.element(page.getByTestId("item-menu-convert-to-ticket")).toBeVisible();
+  });
+
+  it("Starts from the ToDo's fields, asks for a ticket number and saves it as a ticket", async () => {
+    const { store } = await openConvertProject();
+    await openMenu("Check the totals");
+    await page.getByTestId("item-menu-convert-to-ticket").click();
+
+    await expect.element(content()).toHaveAttribute("data-converting", "true");
+    await expect.element(dialog().getByText("Convert to Ticket")).toBeVisible();
+    await expect.element(dialog().getByTestId("add-ticket-number")).toHaveFocus();
+    await expect.element(dialog().getByTestId("add-title")).toHaveValue("Check the totals");
+    await expect.element(dialog().getByTestId("add-parent")).toHaveValue("385400");
+    await dialog().getByTestId("add-item-save").click();
+    await expect
+      .element(dialog().getByTestId("add-item-error"))
+      .toHaveTextContent("A ticket needs a ticket number.");
+    await dialog().getByTestId("add-ticket-number").fill("385406");
+    await pick("Dispatched to", "Elijah Harris");
+    await dialog().getByTestId("add-item-save").click();
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    const sent = store.ticketFields.lastConvert;
+    expect(sent).toMatchObject({
+      fields: {
+        title: "Check the totals",
+        ticketNumber: "385406",
+        notes: "Compare with **March**",
+        dueDate: "2026-11-27",
+      },
+      ticket: { parentTicketNumber: "385400" },
+    });
+    expect(sent?.fields.priorityLevelId).not.toBeNull();
+    expect(sent?.ticket.dispatchedToId).not.toBeNull();
+    await expect.element(page.getByText("385406", { exact: true })).toBeVisible();
+  });
+
+  it("Leaves status and reminder off the detailed convert view", async () => {
+    await openConvertProject();
+    await openMenu("Check the totals");
+    await page.getByTestId("item-menu-convert-to-ticket").click();
+
+    await dialog().getByTestId("add-item-expand").click();
+
+    await expect.element(content()).toHaveAttribute("data-detailed", "true");
+    await expect.element(dialog().getByTestId("add-requestor")).toBeVisible();
+    await expect.element(dialog().getByTestId("add-status")).not.toBeInTheDocument();
+    await expect.element(dialog().getByText("Reminder", { exact: true })).not.toBeInTheDocument();
+  });
+});

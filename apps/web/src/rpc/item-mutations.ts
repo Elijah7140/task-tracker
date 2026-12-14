@@ -57,6 +57,9 @@ export const setDueDateAtom = TaskTrackerClient.mutation("SetDueDate");
 /** Adds a ToDo or Ticket with its fields from quick add or the detailed add view (§7.19). */
 export const addItemAtom = TaskTrackerClient.mutation("AddItem");
 
+/** Converts a ToDo to a ticket with the convert dialog's fields (§7.19). */
+export const convertToTicketAtom = TaskTrackerClient.mutation("ConvertToTicket");
+
 /** Adds the tray's batch of tickets to one area as one undo step (§7.20). */
 export const addTicketsAtom = TaskTrackerClient.mutation("AddTickets");
 

@@ -5,6 +5,7 @@ import {
   Eye,
   EyeOff,
   Flag,
+  Ticket,
   ListPlus,
   RepeatOff,
   RotateCcw,
@@ -104,7 +105,10 @@ function PluckMenuItem({
   );
 }
 
-/** Add sub-item and Delete: the workspace's structure changes. Moves are drags (§7.5). */
+/**
+ * Add sub-item, Convert to ticket… and Delete: the workspace's structure changes. Moves are
+ * drags (§7.5).
+ */
 function StructureMenuItems({ node, actions }: Pick<ItemMenuItemsProps, "node" | "actions">) {
   return (
     <>
@@ -115,6 +119,7 @@ function StructureMenuItems({ node, actions }: Pick<ItemMenuItemsProps, "node" |
       >
         Add sub-item
       </MenuItem>
+      <ConvertMenuItem node={node} actions={actions} />
       <MenuSeparator />
       <MenuItem
         icon={<Trash2 size={14} />}
@@ -125,6 +130,22 @@ function StructureMenuItems({ node, actions }: Pick<ItemMenuItemsProps, "node" |
         Delete
       </MenuItem>
     </>
+  );
+}
+
+/** "Convert to ticket…" for a ToDo, which opens the ticket fields to fill in (§7.19). */
+function ConvertMenuItem({ node, actions }: Pick<ItemMenuItemsProps, "node" | "actions">) {
+  if ((node.item.kind ?? "Todo") !== "Todo") {
+    return null;
+  }
+  return (
+    <MenuItem
+      icon={<Ticket size={14} />}
+      onClick={() => actions.convertToTicket(node)}
+      testId="item-menu-convert-to-ticket"
+    >
+      Convert to ticket…
+    </MenuItem>
   );
 }
 

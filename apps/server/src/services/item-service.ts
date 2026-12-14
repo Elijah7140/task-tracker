@@ -33,6 +33,7 @@ import { addsTicketOccurrence, areaUndoSources } from "./area-undo-sources.js";
 import { readEffectiveSettings } from "./effective-settings-service.js";
 import { checkRules } from "./check-rules.js";
 import { itemAddOperation } from "./item-add-operation.js";
+import { itemConvertOperation } from "./item-convert-operation.js";
 import { itemCompletionOperations } from "./item-completion-operations.js";
 import { activePriorityCheck, itemCustomValues } from "./item-custom-values.js";
 import { itemPushBackOperation } from "./item-push-back-operation.js";
@@ -68,6 +69,7 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
   const recurrence = itemRecurrenceOperations(sql, undo, timeZone);
   const pushBack = itemPushBackOperation(sql, undo);
   const dueDate = itemSetDueDateOperation(sql, undo);
+  const convert = itemConvertOperation(sql, undo);
   const { loadAreaTree, saveStructure, ...structure } = itemStructureOperations(
     sql,
     completion,
@@ -462,6 +464,7 @@ const make = Effect.fnUntraced(function* (timeZone: string) {
     ...recurrence,
     ...pushBack,
     ...dueDate,
+    ...convert,
     add,
     addTickets,
     loadTicket,

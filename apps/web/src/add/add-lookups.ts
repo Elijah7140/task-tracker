@@ -38,16 +38,18 @@ function parentOptions(items: ItemSiblings): ReadonlyArray<SelectOption<string>>
 
 /**
  * Builds the dialog's dropdown lists from the area snapshot, the ticket lists and the name
- * of the area's project.
+ * of the area's project. A converted ToDo's archived priority stays on offer, as the editor
+ * keeps a stored one.
  */
 export function addLookups(
   snapshot: Snapshot,
   ticketLists: AddLookups["ticketLists"],
   projectName: string,
+  storedPriorityId = "",
 ): AddLookups {
   const openStatuses = snapshot.statuses.filter((status) => status.kind === "Open");
   return {
-    priorityOptions: lookupOptions(snapshot.priorityLevels, null),
+    priorityOptions: lookupOptions(snapshot.priorityLevels, storedPriorityId || null),
     statusOptions: lookupOptions(openStatuses, null),
     parentOptions: parentOptions(snapshot.items),
     ticketLists,

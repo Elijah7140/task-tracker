@@ -84,12 +84,13 @@ const openInMainWindow = (node: ItemNode) => void openItemFromTrayCard(node.item
 const nothing = async () => undefined;
 
 /**
- * Card controls the tray card does not offer (§7.18): drags, add dialogs, renames, deletes,
+ * Card controls the tray card does not offer (§7.18): drags, add and convert dialogs, renames, deletes,
  * moves and the Detail toggle, since a tray card always shows the Detail. Its cards and
  * menus never call them.
  */
 const UNOFFERED = {
   addItem: () => undefined,
+  convertToTicket: () => undefined,
   quickAdd: async () => false,
   addSubItem: nothing,
   renameItem: nothing,

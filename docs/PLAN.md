@@ -1902,7 +1902,8 @@ item's main text. Other decisions are listed for review.
 
 **Two kinds of item.** `TodoItem.ItemKind` is `Todo` (default) or `Ticket`. Both kinds share
 the tree, completion, urgency, status, priority, reminders, trash and undo. Either kind can
-be the parent of either kind. A kind is chosen when the item is added and does not change.
+be the parent of either kind. A kind is chosen when the item is added. The one change is
+**Convert to ticket…** on a ToDo (below); a ticket never becomes a ToDo.
 
 - **ToDo fields** are today's built-in fields plus the custom fields from the field manager
   (§7.1). The ToDo's main text is `Title`; the UI labels it **Description**. Its longer
@@ -1993,7 +1994,19 @@ local storage. Double-clicking
 a child card goes one level deeper, with no depth limit. Breadcrumbs show the project,
 folders and item chain. Routes are `/projects/$projectId/items/$itemId` and
 `…/folders/$folderId/items/$itemId`. `MoveItemToPriorityGroup` takes the level's parent.
-Edit stays on the card and row menus and Enter. On 23 Nov 2026 the owner removed **Open**,
+Edit stays on the card and row menus and Enter.
+
+**Convert to ticket** (owner request, 14 Dec 2026). A ToDo's card and row menus offer
+**Convert to ticket…** below Add sub-item; a ticket's menus and the tray card do not. It opens the
+add dialog as **Convert to Ticket**, quick add or detailed by the Ticket setting, with the
+expand button. The draft starts from the ToDo: its text as the Summary, its notes, priority,
+due date and time, any legacy ticket number, and the ticket number of its tree parent as the
+parent ticket. The ticket number is still required. Saving (`ConvertToTicket`) is one undo
+step, "Convert to ticket ⟨title⟩", and revalidates on the server. Decisions made for review:
+the item keeps its id, place, sub-items, completion, status, reminder and links, so the
+dialog offers neither Status nor Reminder; it stops repeating and its custom field values
+are removed, since tickets have neither (undo restores both); and it joins the bottom of
+its Tickets section when it gains a number or a new priority (§7.16). On 23 Nov 2026 the owner removed **Open**,
 **Rename**, **Add ToDo…** and **Add Ticket…** from the item menu: the card buttons and
 double-click cover them, and F2 still renames. On 10 Dec 2026 the owner removed **Indent**,
 **Outdent**, **Move under…** and **Move to area…** from it: drag and drop moves items (§7.5),

@@ -110,6 +110,12 @@ export function itemRepository(sql: SqlClient.SqlClient) {
         ReminderOffsetMinutes = (SELECT ReminderOffsetMinutes FROM TodoItem WHERE Id = ${sourceId})
         WHERE Id = ${copyId}`,
     }),
+    /** Makes an active ToDo a ticket, the one kind change there is (§7.19). */
+    convertToTicket: SqlSchema.void({
+      Request: Guid,
+      execute: (id) =>
+        sql`UPDATE TodoItem SET ItemKind = 'Ticket' WHERE Id = ${id} AND ${activeRow(sql)}`,
+    }),
     updateEdit: SqlSchema.void({
       Request: ItemEditRow,
       // SET expressions read the previous row, so a changed priority or a removed ticket

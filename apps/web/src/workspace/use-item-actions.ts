@@ -340,6 +340,17 @@ function addItem(kind: AddKind, parentItemId: string | null) {
   useAddItemStore.getState().open({ kind, parentItemId, detailed: null });
 }
 
+/** Opens the convert dialog: the ticket fields, filled in from the ToDo (§7.19). */
+function convertToTicket(node: ItemNode) {
+  useWorkspaceStore.getState().selectItem(node.item.id);
+  useAddItemStore.getState().open({
+    kind: "Ticket",
+    parentItemId: node.item.parentItemId,
+    detailed: null,
+    convertItemId: node.item.id,
+  });
+}
+
 /** Selects an item and opens it in the floating editor (§8). */
 function openEditor(node: ItemNode) {
   useWorkspaceStore.getState().selectItem(node.item.id);
@@ -371,6 +382,7 @@ export function useItemActions(scope: ItemActionScope) {
     editItem: openEditor,
     openItem: useOpenItem(scope),
     addItem,
+    convertToTicket,
     quickAdd,
     addSubItem: once("addSubItem", addSubItem),
     addOutlineItem,

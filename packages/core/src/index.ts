@@ -225,6 +225,7 @@ export * from "./items/imported-item-text.js";
 export * from "./tickets/ticket-list-entry.js";
 export * from "./tickets/ticket-detail.js";
 export { editItem, type ItemEdit } from "./items/item-edit.js";
+export { convertToTicket } from "./items/convert-to-ticket.js";
 export type { ItemLink, ItemLinkInput } from "./items/item-link.js";
 export { planItemLinkEdits, type ItemLinkEdits } from "./items/item-link-edits.js";
 export * as LinkPolicy from "./items/link-policy.js";
