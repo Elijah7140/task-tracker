@@ -135,7 +135,7 @@ function EditorContent({
   onCloseRequest,
 }: ItemEditorProps & {
   readonly node: ItemNode;
-  readonly titleRef: RefObject<HTMLInputElement | null>;
+  readonly titleRef: RefObject<HTMLTextAreaElement | null>;
   readonly onCloseRequest: (request: () => void) => void;
 }) {
   const store = useItemEditorStore();
@@ -270,7 +270,7 @@ export function ItemEditor({ snapshot, onAddSubItem }: ItemEditorProps) {
   const covered = useReturnPageStore((state) => state.covering !== null);
   const node = openItemId === null ? undefined : findItemNode(snapshot.items, openItemId);
   const lastNode = useRef<ItemNode | undefined>(undefined);
-  const titleRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
   const closeRequest = useRef<() => void>(() => {});
   if (node !== undefined) {
     lastNode.current = node;
