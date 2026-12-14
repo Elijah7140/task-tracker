@@ -132,6 +132,31 @@ describe("Item editor", () => {
   });
 
   describe("Built-in fields", () => {
+    it("Shows the title in a box at least three lines tall that wraps long text", async () => {
+      await openEditorWorkspace();
+      await openEditor();
+      const longTitle = "Follow up with the vendor about the renewal terms ".repeat(4).trim();
+
+      await editorTitle().fill(longTitle);
+
+      const box = editorTitle().element();
+      const lineHeight = Number.parseFloat(getComputedStyle(box).lineHeight);
+      expect(box.tagName).toBe("TEXTAREA");
+      expect(box.clientHeight).toBeGreaterThanOrEqual(lineHeight * 3);
+      expect(box.scrollHeight).toBeLessThanOrEqual(box.clientHeight);
+    });
+
+    it("Keeps the title on one line when Enter is pressed or text with line breaks is typed", async () => {
+      await openEditorWorkspace();
+      await openEditor();
+      await editorTitle().fill("");
+
+      await userEvent.type(editorTitle(), "First{Enter}Second");
+      await editorTitle().fill("Pasted\nacross\r\nlines");
+
+      await expect.element(editorTitle()).toHaveValue("Pasted across lines");
+    });
+
     it("Saves every edited built-in field and closes", async () => {
       const app = await openEditorWorkspace();
       await openEditor(OTHER_ITEM);

@@ -1,7 +1,7 @@
 import { Field } from "@base-ui/react/field";
 import { Input } from "@base-ui/react/input";
 import type { AreaSnapshot, Item } from "@task-tracker/contracts";
-import type { Ref } from "react";
+import type { KeyboardEvent, Ref } from "react";
 import { fieldStyles } from "../ui/field-styles.js";
 import { Select } from "../ui/select.js";
 import { ClearableInput } from "./clearable-input.js";
@@ -20,12 +20,29 @@ export interface BuiltInFieldsProps {
   readonly texts: BuiltInTexts;
   readonly priorityLevels: Snapshot["priorityLevels"];
   readonly statuses: Snapshot["statuses"];
-  readonly titleRef: Ref<HTMLInputElement>;
+  readonly titleRef: Ref<HTMLTextAreaElement>;
   readonly onChange: (key: BuiltInKey, value: string) => void;
 }
 
 /** True for a ticket, whose fields are fixed: a ticket number and only one date (§7.19). */
 const isTicket = (item: typeof Item.Type) => item.kind === "Ticket";
+
+/**
+ * The title box grows with its text from three lines up to about ten, then scrolls,
+ * so a long ToDo title stays readable while it is edited.
+ */
+const TITLE_CLASS =
+  "field-sizing-content min-h-[6.5rem] max-h-[18rem] resize-none overflow-y-auto rounded-control border border-transparent bg-transparent px-2 py-1.5 -mx-2 text-xl leading-snug font-semibold tracking-tight text-fg outline-none placeholder:text-fg-subtle hover:bg-hover focus-visible:border-accent focus-visible:bg-canvas focus-visible:ring-3 focus-visible:ring-focus";
+
+/** A title is one line: pasted line breaks become spaces. The box only wraps it. */
+const singleLineTitle = (value: string) => value.replace(/\r\n|\r|\n/g, " ");
+
+/** Enter does not start a new line in the title. */
+function blockLineBreak(event: KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key === "Enter") {
+    event.preventDefault();
+  }
+}
 
 type ChangeProps = Pick<BuiltInFieldsProps, "texts" | "onChange">;
 
@@ -45,14 +62,15 @@ export function TitleFields({
     <div className="flex flex-col gap-3">
       <Field.Root className="flex flex-col">
         <Field.Label className="sr-only">Title</Field.Label>
-        <Input
+        <Field.Control
+          render={<textarea rows={3} onKeyDown={blockLineBreak} />}
           ref={titleRef}
           value={texts.title}
-          onValueChange={(value: string) => onChange("title", value)}
+          onValueChange={(value: string) => onChange("title", singleLineTitle(value))}
           placeholder={placeholder}
           data-testid="item-editor-title"
           autoComplete="off"
-          className="h-10 rounded-control border border-transparent bg-transparent px-2 -mx-2 text-xl font-semibold tracking-tight text-fg outline-none placeholder:text-fg-subtle hover:bg-hover focus-visible:border-accent focus-visible:bg-canvas focus-visible:ring-3 focus-visible:ring-focus"
+          className={TITLE_CLASS}
         />
       </Field.Root>
       {isTicket(item) ? (
