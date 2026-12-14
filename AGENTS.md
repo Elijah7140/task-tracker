@@ -78,6 +78,16 @@ The work is done when CI is green on `main` for your commit:
 - When `git push` is rejected because `main` moved, run
   `git pull --rebase origin main`, repeat the static check and push again.
 
+Every session ends the same way, whatever the size of the change:
+
+1. Get the changes onto `main`, by a direct push or a merged pull request.
+2. Confirm CI passed on `main` for that commit (or that it changed only Markdown).
+3. Settle the thread. In T3 Code, call `t3_thread_organize` with action `settle`
+   and no thread id; it applies when the turn ends. A thread settles itself only
+   when a linked pull request merges or after days of inactivity, so a direct push
+   to `main` needs this step. Leave the thread active only when a question waits
+   for the owner.
+
 ## Starting a session
 
 Run `git fetch origin` and branch from `origin/main`. If the session started on a
