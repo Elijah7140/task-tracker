@@ -8,7 +8,7 @@ SQLite in `apps/server`, a React renderer in `apps/web` and an Electron shell in
 ## Standing authorization
 
 The owner starts agents and walks away. This file is the owner's standing approval
-to commit, push to `main`, open pull requests and merge them once CI is green, as
+to commit, push branches, open pull requests and merge them once CI is green, as
 Shipping changes describes. Finish the task and land it without asking first.
 
 Three things wait for the owner:
@@ -56,37 +56,34 @@ was built the way it was.
 ## Shipping changes
 
 Shipping beats polishing. Commit each working step and land finished work on
-`main` in the same session.
+`main` in the same session. Every change, small or big, lands through a pull
+request that the project lead opens, merges and follows to green CI without the
+owner. The owner never needs to review, approve or click anything on it.
 
-- **Small change** (docs, a bug fix, a contained feature or refactor): run the
-  static check and the tests for what you touched, then commit and push straight
-  to `main`.
-- **Big change**: open a pull request and merge it once CI is green. A change is
-  big when it touches database schema or migrations, packaging, release or the
-  updater, or shared dependency versions, or when it spans several packages.
+Every session ends the same way:
 
-When unsure, treat it as small.
+1. **Open a pull request.** Run the static check and the tests for what you
+   touched, push a branch and open a pull request against `main`. In T3 Code,
+   open it with `pull_request_create`, which links it to the thread; for one
+   opened another way, call `link_pull_request`.
+2. **Merge it when its CI is green.** Wait for the pull request's CI run, about six
+   minutes (in T3 Code, `watch_pull_request` and end the turn; elsewhere
+   `gh pr checks <number> --watch`). If it is red, fix forward on the branch and
+   wait again. When it is green, merge it with a merge commit, which deletes the
+   branch. A pull request that changes only Markdown starts no CI run, so merge it
+   at once.
+3. **Confirm CI passed on `main`.** Wait for the merge commit's run:
+   `gh run list --commit <sha> --workflow CI`, then
+   `gh run watch <run-id> --exit-status`. If it is red, fix forward through a new
+   pull request. A Markdown-only merge starts no run.
+4. **Settle the thread.** T3 Code settles a thread when its linked pull request
+   merges. If the thread is still active once `main` is green, call
+   `t3_thread_organize` with action `settle` and no thread id; it applies when
+   the turn ends. Leave the thread active only when a question waits for the
+   owner.
 
-The work is done when CI is green on `main` for your commit:
-
-- After a push to `main` or a merge, wait for that commit's CI run, about six
-  minutes: `gh run list --commit <sha> --workflow CI`, then
-  `gh run watch <run-id> --exit-status`. If it is red, fix forward with a new
-  commit and wait again.
-- A push that changes only Markdown starts no CI run, so there is nothing to
-  wait for.
-- When `git push` is rejected because `main` moved, run
-  `git pull --rebase origin main`, repeat the static check and push again.
-
-Every session ends the same way, whatever the size of the change:
-
-1. Get the changes onto `main`, by a direct push or a merged pull request.
-2. Confirm CI passed on `main` for that commit (or that it changed only Markdown).
-3. Settle the thread. In T3 Code, call `t3_thread_organize` with action `settle`
-   and no thread id; it applies when the turn ends. A thread settles itself only
-   when a linked pull request merges or after days of inactivity, so a direct push
-   to `main` needs this step. Leave the thread active only when a question waits
-   for the owner.
+When the branch falls behind `main` and conflicts, run
+`git pull --rebase origin main`, repeat the static check and push again.
 
 ## Starting a session
 
