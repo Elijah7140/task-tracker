@@ -93,6 +93,25 @@ describe("adding tickets", () => {
     await expect.element(list().getByRole("heading")).toHaveTextContent("To add (1)");
   });
 
+  it("Offers the destination project's application modules by name alone", async () => {
+    await renderTicketBatch({ projects: PROJECTS, configure: seedLists });
+    const moduleBox = form().getByRole("combobox", { name: "Module", exact: true });
+    const optionLabels = () =>
+      page
+        .getByRole("option")
+        .elements()
+        .map((option) => option.textContent);
+    await pick("Project", "ClockTower");
+
+    await moduleBox.click();
+
+    await expect.poll(optionLabels).toEqual(["None", "Train"]);
+    await userEvent.keyboard("{Escape}");
+    await pick("Project", "Billing");
+    await moduleBox.click();
+    await expect.poll(optionLabels).toEqual(["None", "ClockTower › Train"]);
+  });
+
   it("Add refuses a ticket without a number or summary and keeps what was typed", async () => {
     await renderTicketBatch({ projects: PROJECTS });
     await form().getByTestId("add-title").fill("No number yet");

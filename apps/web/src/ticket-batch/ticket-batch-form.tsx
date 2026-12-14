@@ -5,26 +5,34 @@ import type { FormEvent, RefObject } from "react";
 import type { AddItemDraft } from "../add/add-item-draft.js";
 import type { AddLookups } from "../add/add-lookups.js";
 import { TicketAddFields } from "../add/ticket-add-fields.js";
+import { projectApplicationId } from "../add/ticket-list-options.js";
 import { lookupOptions } from "../editor/editor-options.js";
 import { priorityLevelsAtom } from "../rpc/lookup-queries.js";
 import { ticketListsAtom } from "../rpc/ticket-field-queries.js";
 import { Button } from "../ui/button.js";
 
-/** The pickers the tray's form offers: quick add's ticket lists and priorities (§7.20). */
-function useBatchLookups(): AddLookups {
+/**
+ * The pickers the tray's form offers: quick add's ticket lists and priorities, with the
+ * modules of the Application named like the destination project (§7.19, §7.20).
+ */
+function useBatchLookups(projectName: string): AddLookups {
   const lists = useAtomValue(ticketListsAtom);
   const priorities = useAtomValue(priorityLevelsAtom);
+  const ticketLists = AsyncResult.isSuccess(lists) ? lists.value : [];
   return {
     priorityOptions: lookupOptions(AsyncResult.isSuccess(priorities) ? priorities.value : [], null),
     statusOptions: [],
     parentOptions: [],
-    ticketLists: AsyncResult.isSuccess(lists) ? lists.value : [],
+    ticketLists,
+    projectApplicationId: projectApplicationId(ticketLists, projectName),
   };
 }
 
 /** Props for {@link TicketBatchForm}. */
 export interface TicketBatchFormProps {
   readonly draft: AddItemDraft;
+  /** The destination project's name, which picks the Application whose modules show. */
+  readonly projectName: string;
   readonly onChange: (change: Partial<AddItemDraft>) => void;
   readonly onAdd: () => void;
   readonly error: string | null;
@@ -37,12 +45,13 @@ export interface TicketBatchFormProps {
  */
 export function TicketBatchForm({
   draft,
+  projectName,
   onChange,
   onAdd,
   error,
   firstFieldRef,
 }: TicketBatchFormProps) {
-  const lookups = useBatchLookups();
+  const lookups = useBatchLookups(projectName);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onAdd();

@@ -43,8 +43,9 @@ function useDestination(
   const projectId = resolveProjectId(chosen, projects) ?? "";
   const workspace = useAtomValue(projectWorkspaceAtom(projectId));
   const folders = AsyncResult.isSuccess(workspace) ? workspace.value.folders : [];
+  const projectName = AsyncResult.isSuccess(workspace) ? workspace.value.name : "";
   const destination = { projectId, folderId: resolveFolderId(chosen, projectId, folders) };
-  return { destination, folders };
+  return { destination, folders, projectName };
 }
 
 /** Done: saves the listed tickets, or marks the refused one and explains why. */
@@ -82,7 +83,7 @@ export function TicketBatchView(props: TicketBatchViewProps) {
   const firstFieldRef = useRef<HTMLInputElement>(null);
   const nextKey = useRef(0);
   const [formError, setFormError] = useState<string | null>(null);
-  const { destination, folders } = useDestination(props.chosen, projects);
+  const { destination, folders, projectName } = useDestination(props.chosen, projects);
   const { done, saving, error } = useDone(props, destination);
   useEffect(() => {
     firstFieldRef.current?.focus();
@@ -120,6 +121,7 @@ export function TicketBatchView(props: TicketBatchViewProps) {
       <div className="grid min-h-0 flex-1 grid-cols-2">
         <TicketBatchForm
           draft={batch.draft}
+          projectName={projectName}
           onChange={onChange}
           onAdd={onAdd}
           error={formError}

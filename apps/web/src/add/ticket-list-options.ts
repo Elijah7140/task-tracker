@@ -1,4 +1,8 @@
-import type { TicketListEntryProjection, TicketListKind } from "@task-tracker/contracts";
+import {
+  type TicketListEntryProjection,
+  type TicketListKind,
+  trimText,
+} from "@task-tracker/contracts";
 import type { SelectOption } from "../ui/select.js";
 
 type Entry = typeof TicketListEntryProjection.Type;
@@ -71,6 +75,44 @@ export function moduleOptions(
       label: label(module, applications.get(module.parentId ?? "")?.name),
     })),
   ];
+}
+
+/**
+ * Interfaces for the add views: the chosen module's, else those of the application's
+ * modules, else every interface.
+ */
+export function interfaceOptions(
+  entries: ReadonlyArray<Entry>,
+  selectedId: string,
+  moduleId: string,
+  applicationId: string,
+): ReadonlyArray<SelectOption<string>> {
+  if (moduleId !== "" || applicationId === "") {
+    return entryOptions(entries, "Interface", selectedId, moduleId === "" ? undefined : moduleId);
+  }
+  const modules = new Set(
+    entries.filter((entry) => entry.parentId === applicationId).map((entry) => entry.id),
+  );
+  const offered = offeredEntries(entries, "Interface", selectedId).filter(
+    (entry) => entry.id === selectedId || modules.has(entry.parentId ?? ""),
+  );
+  return [
+    { value: NO_ENTRY, label: "None" },
+    ...offered.map((entry) => ({ value: entry.id, label: label(entry) })),
+  ];
+}
+
+/**
+ * The active Application named like the project a ticket is added in, ignoring case, or ""
+ * when none matches. Quick add, which has no Application box, offers only its modules.
+ */
+export function projectApplicationId(entries: ReadonlyArray<Entry>, projectName: string): string {
+  const wanted = trimText(projectName).toUpperCase();
+  const match = entries.find(
+    (entry) =>
+      entry.listKind === "Application" && !entry.isArchived && entry.name.toUpperCase() === wanted,
+  );
+  return match?.id ?? "";
 }
 
 /** The parent entry of a level entry, or "" when it has none or is unknown. */

@@ -10,7 +10,7 @@ import {
 } from "./add-fields.js";
 import type { AddItemDraft } from "./add-item-draft.js";
 import type { AddLookups } from "./add-lookups.js";
-import { entryOptions, moduleOptions, parentOf } from "./ticket-list-options.js";
+import { entryOptions, interfaceOptions, moduleOptions, parentOf } from "./ticket-list-options.js";
 
 /** Props for {@link TicketAddFields}. */
 export interface TicketAddFieldsProps extends DraftProps {
@@ -20,6 +20,17 @@ export interface TicketAddFieldsProps extends DraftProps {
 }
 
 type LevelProps = DraftProps & { readonly lookups: AddLookups };
+
+/**
+ * The application whose modules the Module box offers: the chosen one, or in quick add, which
+ * has no Application box, the one named like the project the ticket is added in (§7.19).
+ */
+function levelScope(draft: AddItemDraft, lookups: AddLookups, withApplication: boolean): string {
+  if (withApplication || draft.applicationId !== "") {
+    return draft.applicationId;
+  }
+  return lookups.projectApplicationId;
+}
 
 /**
  * Module then Interface. Choosing a module fills in its application and clears an interface
@@ -46,6 +57,7 @@ function LevelFields({
     return { moduleId, applicationId: parentOf(entries, moduleId) };
   };
   const shared = { draft, onChange };
+  const scopeId = levelScope(draft, lookups, withApplication);
   return (
     <>
       {withApplication ? (
@@ -63,7 +75,7 @@ function LevelFields({
         field="moduleId"
         label="Module"
         testId="add-module"
-        options={moduleOptions(entries, draft.moduleId, withApplication ? draft.applicationId : "")}
+        options={moduleOptions(entries, draft.moduleId, scopeId)}
         onSelected={onModule}
       />
       <DraftSelect
@@ -71,12 +83,7 @@ function LevelFields({
         field="interfaceId"
         label="Interface"
         testId="add-interface"
-        options={entryOptions(
-          entries,
-          "Interface",
-          draft.interfaceId,
-          draft.moduleId === "" ? undefined : draft.moduleId,
-        )}
+        options={interfaceOptions(entries, draft.interfaceId, draft.moduleId, scopeId)}
         onSelected={onInterface}
       />
     </>

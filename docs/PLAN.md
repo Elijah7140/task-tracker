@@ -1968,7 +1968,12 @@ workspace header has the same two buttons, which add to the area, or to the dril
 - **Quick add** opens a small dialog. ToDo: Description, Priority, Due date and time,
   Reminder. Ticket: Ticket #, Summary, Detail, Module, Interface, Dispatched to, Parent
   ticket (text; a ticket added under a ticket starts with that ticket's number), Priority.
-  Enter in a single-line box saves.
+  Enter in a single-line box saves. Quick add has no Application box, so its Module box
+  offers the modules of the Application named like the project the ticket is added in
+  (ignoring case; owner, 14 Dec 2026), by module name alone, and Interface the interfaces
+  of those modules. In a project with no such Application it offers every module, named
+  "Application › Module". The multi-ticket add view (§7.20) follows its destination project.
+  Choosing a module still fills in its Application.
 - An **expand** button at its top right switches to the **detailed add view**, keeping what
   was typed. The ToDo view adds Notes, Parent (its place in the tree), Status and custom
   fields. The Ticket view has every ticket field above and Notes.

@@ -2,7 +2,7 @@ import type { AreaSnapshot, TicketListEntryProjection } from "@task-tracker/cont
 import { lookupOptions } from "../editor/editor-options.js";
 import { findItemNode, flattenItemNodes, type ItemSiblings } from "../workspace/item-outline.js";
 import type { SelectOption } from "../ui/select.js";
-import { NO_ENTRY } from "./ticket-list-options.js";
+import { NO_ENTRY, projectApplicationId } from "./ticket-list-options.js";
 
 type Snapshot = typeof AreaSnapshot.Type;
 
@@ -12,6 +12,8 @@ export interface AddLookups {
   readonly statusOptions: ReadonlyArray<SelectOption<string>>;
   readonly parentOptions: ReadonlyArray<SelectOption<string>>;
   readonly ticketLists: ReadonlyArray<typeof TicketListEntryProjection.Type>;
+  /** The Application named like the destination project, or "" when none is (§7.19). */
+  readonly projectApplicationId: string;
 }
 
 /** A ticket reads "#385405 · Summary" in pickers; a ToDo by its text. */
@@ -34,14 +36,22 @@ function parentOptions(items: ItemSiblings): ReadonlyArray<SelectOption<string>>
   ];
 }
 
-/** Builds the dialog's dropdown lists from the area snapshot and the ticket lists. */
-export function addLookups(snapshot: Snapshot, ticketLists: AddLookups["ticketLists"]): AddLookups {
+/**
+ * Builds the dialog's dropdown lists from the area snapshot, the ticket lists and the name
+ * of the area's project.
+ */
+export function addLookups(
+  snapshot: Snapshot,
+  ticketLists: AddLookups["ticketLists"],
+  projectName: string,
+): AddLookups {
   const openStatuses = snapshot.statuses.filter((status) => status.kind === "Open");
   return {
     priorityOptions: lookupOptions(snapshot.priorityLevels, null),
     statusOptions: lookupOptions(openStatuses, null),
     parentOptions: parentOptions(snapshot.items),
     ticketLists,
+    projectApplicationId: projectApplicationId(ticketLists, projectName),
   };
 }
 

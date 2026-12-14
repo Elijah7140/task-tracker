@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { entryOptions, moduleOptions, parentOf } from "../../src/add/ticket-list-options.js";
+import {
+  entryOptions,
+  interfaceOptions,
+  moduleOptions,
+  parentOf,
+  projectApplicationId,
+} from "../../src/add/ticket-list-options.js";
 
 const entry = (
   id: string,
@@ -44,6 +50,41 @@ describe("moduleOptions", () => {
     const options = moduleOptions(entries, "", "app-b");
 
     expect(options.map((option) => option.label)).toEqual(["None", "Pay"]);
+  });
+});
+
+describe("interfaceOptions", () => {
+  const levels = [
+    ...entries,
+    entry("badge", "Interface", "Badge", "train"),
+    entry("export", "Interface", "Export", "pay"),
+  ];
+
+  it("Lists the interfaces of the application's modules when no module is chosen", () => {
+    const options = interfaceOptions(levels, "", "", "app-a");
+
+    expect(options.map((option) => option.label)).toEqual(["None", "Badge"]);
+  });
+
+  it("Lists the chosen module's interfaces, or every interface without a scope", () => {
+    const ofModule = interfaceOptions(levels, "", "pay", "app-a");
+    const all = interfaceOptions(levels, "", "", "");
+
+    expect(ofModule.map((option) => option.label)).toEqual(["None", "Export"]);
+    expect(all.map((option) => option.label)).toEqual(["None", "Badge", "Export"]);
+  });
+});
+
+describe("projectApplicationId", () => {
+  it("Finds the active application named like the project, ignoring case and spaces", () => {
+    expect(projectApplicationId(entries, " clocktower ")).toBe("app-a");
+  });
+
+  it("Returns an empty string when no active application has the project's name", () => {
+    const archived = [entry("app-c", "Application", "Billing", null, 2, true)];
+
+    expect(projectApplicationId([...entries, ...archived], "Billing")).toBe("");
+    expect(projectApplicationId(entries, "Wayne")).toBe("");
   });
 });
 

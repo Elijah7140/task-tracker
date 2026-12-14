@@ -6,6 +6,7 @@ import { Maximize2, Minimize2, X } from "lucide-react";
 import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
 import type { CustomFieldDraft } from "../editor/custom-field-drafts.js";
 import { effectiveFieldsAtom } from "../rpc/field-queries.js";
+import { projectWorkspaceAtom } from "../rpc/project-queries.js";
 import { globalSettingsAtom } from "../rpc/settings-queries.js";
 import { ticketListsAtom } from "../rpc/ticket-field-queries.js";
 import { useWorkspaceStore } from "../state/workspace-store.js";
@@ -97,10 +98,12 @@ function AddItemForm({
     firstFieldRef.current?.focus();
   }, [firstFieldRef]);
   const lists = useAtomValue(ticketListsAtom);
+  const project = useAtomValue(projectWorkspaceAtom(snapshot.projectId));
   const fields = useAtomValue(effectiveFieldsAtom(snapshot.projectId));
   const save = useSaveNewItem(snapshot.projectId, snapshot.folderId);
   const ticketLists = AsyncResult.isSuccess(lists) ? lists.value : [];
-  const lookups = addLookups(snapshot, ticketLists);
+  const projectName = AsyncResult.isSuccess(project) ? project.value.name : "";
+  const lookups = addLookups(snapshot, ticketLists, projectName);
   const onChange = (change: Partial<AddItemDraft>) => {
     setDraft((current) => ({ ...current, ...change }));
     setError(null);

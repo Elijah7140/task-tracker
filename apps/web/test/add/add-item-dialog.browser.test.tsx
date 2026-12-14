@@ -99,7 +99,7 @@ describe("AddItemDialog", () => {
     await pick("Interface", "Conversion");
     await expect
       .element(dialog().getByRole("combobox", { name: "Module" }))
-      .toHaveTextContent("ClockTower › Train");
+      .toHaveTextContent("Train");
     await pick("Dispatched to", "Elijah Harris");
     await dialog().getByTestId("add-item-save").click();
 
@@ -109,6 +109,24 @@ describe("AddItemDialog", () => {
     expect(added?.ticket?.interfaceId).not.toBeNull();
     expect(added?.ticket?.moduleId).not.toBeNull();
     expect(added?.ticket?.dispatchedToId).not.toBeNull();
+  });
+
+  it("Offers only the modules of the application named like the project, without its name", async () => {
+    await openProject((store) => {
+      seedLists(store);
+      const payroll = store.ticketFields.seed("Application", "Payroll");
+      store.ticketFields.seed("Module", "Pay", payroll.id);
+    });
+    await page.getByTestId("workspace-add-ticket").click();
+
+    await dialog().getByRole("combobox", { name: "Module", exact: true }).click();
+
+    const labels = () =>
+      page
+        .getByRole("option")
+        .elements()
+        .map((option) => option.textContent);
+    await expect.poll(labels).toEqual(["None", "Train"]);
   });
 
   it("Focuses the ticket number, the first field, when Add Ticket opens", async () => {
